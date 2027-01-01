@@ -24,6 +24,18 @@ Use Russian labels, high contrast and large touch targets. Fit the layout withou
 
 Keep the primary action reachable while offline, without a memory card and after a sync failure. Avoid animations. Redraw only changed regions where possible. Do not wake the device to refresh the clock.
 
+## Shared controls
+
+Build a small set of native controls on InkView as the first screen needs them. Keep them inside the launcher. Share text styles, spacing, monochrome colors, focus indicators and touch bounds. Use the same bounds for painting and hit testing.
+
+- Buttons cover primary, secondary and destructive actions. Show a pressed state and prevent duplicate activation while busy.
+- Toggle rows expose the current state in text or with a check mark. Never rely on color alone.
+- Sliders accept a tap or drag. Keep the numerical value readable. Disable warmth adjustment while SMARTlight owns it.
+- Status rows pair a label with a value, optional detail and a single action. Preserve space for a longer error message.
+- Choice lists and confirmation dialogs share Back behavior. Restore focus to the invoking control on close.
+
+Keep device calls outside drawing functions. Update only the affected control when a value changes. Verify touch bounds and contrast in both themes on the physical panel.
+
 ## Reader selection
 
 1. **Настройки → Читалка** lists available readers. Include Kaft and KOReader when installed. Allow another installed application with a known launch action.
