@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**No fresh startup record.** The owner saw the desktop after restart. Both logs still ended before the foreground fix. The installed wrapper matched the previous commit. No evidence yet that the new focus code ran. A retained temporary directory reproduced the missing log in simulation. The device cause remains unknown.
+
+Saved the previous `system/bin/bookshelf.app` privately, updated that file alone and verified it after transfer. ShellCheck and simulations passed with and without a kernel boot ID. Check for a dated desktop request after a full power cycle. To revert, restore the wrapper from `933c760`. [Decision](adr/0008-boot-marker.md).
+
 **Foreground and shutdown fix.** The boot log confirmed the task manager was ready and the wrapper started Kaft. The reader log confirmed book rendering while the owner still saw the native desktop. The manual task had flags 0x80. The boot task had flags 0. Both shutdown and USB export coincided with a killed reader and the launcher's fallback code 42.
 
 Backed up and updated `system/bin/bookshelf.app`, `applications/kaft.app` and `applications/kaft/frontend/device/pocketbook/device.lua`. Compared all three with staging. On macOS an isolated shell process killed by signal 9 exited with 137 without a crash restart. An ordinary failure still entered crash handling. Simulated one activation request for an inactive boot task and none for manual or already active tasks. Verify foreground, shutdown and USB on hardware. [Decision](adr/0007-foreground.md) · [Rollback](recovery.md#undo-foreground-and-shutdown-changes).

@@ -1,15 +1,27 @@
 #!/bin/sh
 # The stock desktop starts USB and task management. Never wait for Kaft here.
 (
-    mkdir /tmp/kaft-boot.once || exit 0
     reader=/mnt/ext1/applications/kaft.app
     disabled=/mnt/ext1/system/kaft-autostart.disabled
     log=/mnt/ext1/applications/kaft/boot.log
     record() {
-        echo "$1" >> "$log"
+        echo "$(date '+%Y-%m-%d %H:%M:%S') $1" >> "$log"
     }
 
-    echo "Desktop requested" > "$log"
+    record "Desktop requested (v2)"
+    boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)
+    case "$boot" in
+        ''|*[!0-9a-fA-F-]*) boot=once; record "Using temporary marker" ;;
+    esac
+    marker="/tmp/kaft-boot.$boot"
+    if ! mkdir "$marker"; then
+        if [ -d "$marker" ]; then
+            record "Skipped: already attempted this boot"
+        else
+            record "Skipped: cannot create boot marker"
+        fi
+        exit 0
+    fi
     sleep 8
     attempts=0
     until pidof taskmgr.app >/dev/null; do
