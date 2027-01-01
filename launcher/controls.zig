@@ -65,7 +65,6 @@ pub fn row(y: i32, h: i32) Box {
 
 pub const Input = struct {
     held: ?Control = null,
-    opening: bool = false,
     last: i32 = 25,
     level: i32 = 0,
     warmth: i32 = -1,
@@ -97,24 +96,9 @@ pub const Input = struct {
         defer self.held = null;
         const id = self.held orelse return null;
         if (!self.enabled(id) or Control.hit(x, y) != id) return null;
-        if (id == .read) {
-            if (self.opening) return null;
-            self.opening = true;
-        }
         return id;
     }
 };
-
-test "a second tap while opening does not request another reader" {
-    // #given
-    var input: Input = .{};
-    input.down(400, 400);
-    try std.testing.expectEqual(Control.read, input.up(400, 400));
-    // #when
-    input.down(400, 400);
-    // #then
-    try std.testing.expectEqual(null, input.up(400, 400));
-}
 
 test "turning the light back on restores the previous intensity" {
     // #given

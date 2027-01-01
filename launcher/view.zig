@@ -1,3 +1,5 @@
+const std = @import("std");
+const model = @import("state.zig");
 const sync = @import("sync.zig");
 const wifi = @import("wifi.zig");
 const iv = @import("ink.zig").iv;
@@ -82,7 +84,7 @@ fn toggle(id: Control, name: [*:0]const u8, on: bool) void {
     pill(if (on) 1274 else 1202, cy - 29, 58, 58, if (on) paper else ink);
 }
 
-pub fn primary(opening: bool, notice: [*:0]const u8) void {
+fn primary(opening: bool, notice: [*:0]const u8) void {
     const b = Control.read.box();
     iv.FillArea(b.x, b.y, b.w, b.h, ink);
     for (0..6) |line| {
@@ -104,6 +106,7 @@ pub fn primary(opening: bool, notice: [*:0]const u8) void {
         }
     }
     text(.{ .x = 482, .y = b.y, .w = 842, .h = b.h }, title, paper, iv.ALIGN_LEFT, if (opening) "Открываем…" else "Открыть читалку");
+    if (opening) return;
     const area = controls.notice_area;
     iv.FillArea(area.x, area.y, area.w, area.h, paper);
     text(area, small, ink, iv.ALIGN_CENTER, notice);
@@ -133,7 +136,7 @@ fn gray() i32 {
     return if (paper == iv.BLACK) 0xaaaaaa else 0x777777;
 }
 
-pub fn lighting(input: controls.Input) void {
+fn lighting(input: controls.Input) void {
     const area = controls.light_area;
     iv.FillArea(area.x, area.y, area.w, area.h, paper);
     toggle(.light, "Подсветка", input.level > 0);
@@ -165,10 +168,10 @@ pub fn portrait() bool {
     return iv.ScreenWidth() == 1404 and iv.ScreenHeight() == 1872;
 }
 
-pub fn status() void {
+fn status(header: model.Header) void {
     iv.FillArea(60, 24, 1284, 104, paper);
     var buf: [96]u8 = undefined;
-    const now = iv.time(null);
+    const now = header.now;
     const days = [_][*:0]const u8{ "Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб" };
     const months = [_][*:0]const u8{ "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря" };
     if (iv.localtime(&now)) |time| {
@@ -178,22 +181,20 @@ pub fn status() void {
         _ = iv.snprintf(&buf, buf.len, "%s, %d %s", days[@intCast(t.tm_wday)], t.tm_mday, months[@intCast(t.tm_mon)]);
         text(.{ .x = 228, .y = 24, .w = 435, .h = 104 }, small, ink, iv.ALIGN_LEFT, @ptrCast(&buf));
     }
-    var fs: iv.struct_statvfs = undefined;
-    if (iv.statvfs("/mnt/ext1", &fs) == 0) {
-        const tenths = @as(u64, fs.f_bavail) * fs.f_frsize / 100000000;
+    if (header.free_tenths) |tenths| {
         const gb: c_uint = @intCast(tenths / 10);
         const part: c_uint = @intCast(tenths % 10);
         _ = iv.snprintf(&buf, buf.len, "Свободно %u,%u ГБ", gb, part);
         text(.{ .x = 646, .y = 24, .w = 402, .h = 104 }, small, ink, iv.ALIGN_RIGHT, @ptrCast(&buf));
     }
-    const battery = iv.GetBatteryPower();
+    const battery = header.battery;
     if (battery >= 0 and battery <= 100) {
         _ = iv.snprintf(&buf, buf.len, "%d %%", battery);
         text(.{ .x = 1060, .y = 24, .w = 166, .h = 104 }, small, ink, iv.ALIGN_RIGHT, @ptrCast(&buf));
         frame(.{ .x = 1252, .y = 53, .w = 82, .h = 46 }, 4);
         iv.FillArea(1334, 65, 10, 22, ink);
         if (battery > 0) iv.FillArea(1260, 61, @divTrunc(66 * battery + 99, 100), 30, ink);
-        if (iv.IsCharging() > 0) {
+        if (header.charging) {
             iv.FillArea(1280, 56, 28, 40, paper);
             for (0..5) |n| {
                 const i: i32 = @intCast(n);
@@ -205,16 +206,14 @@ pub fn status() void {
     }
 }
 
-pub fn network(display: wifi.Display) void {
+fn network(display: wifi.Display) void {
     const b = Control.wifi.box();
     iv.FillArea(b.x, b.y, b.w, b.h, paper);
     toggle(.wifi, "Wi-Fi", display.powered());
     text(controls.network_status, small, ink, iv.ALIGN_RIGHT | iv.DOTS, display.label());
 }
 
-pub fn syncRow() void {
-    if (!sync.available) return;
-    const state = sync.status;
+fn syncRow(state: sync.Status) void {
     const area = controls.sync_content;
     iv.FillArea(area.x, area.y, area.w, area.h, paper);
     const changes = state.count > 0 or state.phase == .done;
@@ -237,24 +236,56 @@ pub fn syncRow() void {
     text(b, small, ink, iv.ALIGN_CENTER, if (state.phase == .stopping) "Остановка…" else if (state.running()) "Остановить" else "Синхронизировать");
 }
 
-pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8, display: wifi.Display) void {
+fn partial(b: Box) void {
+    iv.PartialUpdate(b.x, b.y, b.w, b.h);
+}
+
+pub fn render(previous: *const model.State, state: *const model.State, force: bool) void {
+    if (!state.visible) return;
+    if (force or state.night != previous.night or state.busy() != previous.busy()) {
+        draw(state);
+        return;
+    }
+    if (!state.portrait or state.busy()) return;
+    if (!std.meta.eql(state.header, previous.header)) {
+        status(state.header);
+        partial(row(24, 104));
+    }
+    const before = previous.input;
+    const after = state.input;
+    if (before.level != after.level or before.warmth != after.warmth or before.automatic != after.automatic) {
+        lighting(after);
+        partial(controls.light_area);
+    }
+    if (!std.meta.eql(previous.network, state.network)) {
+        network(state.network);
+        partial(Control.wifi.box());
+    }
+    if (!std.meta.eql(previous.session, state.session)) {
+        if (state.session) |session| syncRow(session);
+        partial(controls.sync_content);
+    }
+}
+
+fn draw(state: *const model.State) void {
+    const night = state.night;
+    const input = state.input;
     paper = if (night) iv.BLACK else iv.WHITE;
     ink = if (night) iv.WHITE else iv.BLACK;
     iv.FillArea(0, 0, iv.ScreenWidth(), iv.ScreenHeight(), paper);
-    if (!portrait()) {
+    if (!state.portrait) {
         text(.{ .x = 0, .y = 0, .w = iv.ScreenWidth(), .h = iv.ScreenHeight() }, label, ink, iv.ALIGN_CENTER, "Нужен портретный режим. Коснитесь экрана для выхода.");
         iv.FullUpdate();
         return;
     }
-    status();
-    primary(input.opening, notice);
+    status(state.header);
     lighting(input);
     iv.FillArea(60, controls.Control.theme.box().y - 4, 1284, 3, gray());
     toggle(.theme, "Тёмная тема", night);
     iv.FillArea(60, controls.Control.wifi.box().y - 4, 1284, 3, gray());
-    network(display);
+    network(state.network);
     iv.FillArea(60, controls.sync_area.y, 1284, 3, gray());
-    syncRow();
+    if (state.session) |session| syncRow(session);
     iv.FillArea(60, controls.footer_top, 1284, 4, ink);
     inline for (.{ Control.apps, Control.settings, Control.power }, .{ "Приложения", "Настройки", "Питание" }) |id, name| {
         const b = id.box();
@@ -281,5 +312,7 @@ pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8, display: 
         }
         text(.{ .x = b.x, .y = b.y + 122, .w = b.w, .h = 58 }, small, ink, iv.ALIGN_CENTER, name);
     }
+    if (state.busy()) iv.DimArea(0, 0, iv.ScreenWidth(), iv.ScreenHeight(), if (night) iv.BLACK else iv.DGRAY);
+    primary(state.busy(), if (state.reader == .failed) "Читалка не открылась. Нажмите ещё раз." else "");
     iv.FullUpdate();
 }

@@ -1,3 +1,4 @@
+const model = @import("state.zig");
 const home = @import("home.zig");
 const iv = @import("ink.zig").iv;
 const sync = @import("sync.zig");
@@ -20,10 +21,12 @@ fn open(path: [*:0]const u8) bool {
         iv.OpenTask(path, 0, null, iv.TASK_MAKEACTIVE | iv.TASK_SINGLEINSTANCE) >= 0;
 }
 
-pub fn openReader() enum { opened, missing, reboot } {
-    const app = catalog.selected() orelse return .missing;
-    if (isReboot(&app)) return .reboot;
-    return if (open(app.file())) .opened else .missing;
+const kaft = "/mnt/ext1/applications/kaft.app";
+pub fn openReader(target: model.Target, selected: *const ?catalog.App) enum { opened, missing, reboot, failed } {
+    if (target == .kaft) return if (open(kaft)) .opened else .failed;
+    const app = if (selected.*) |*app| app else return .missing;
+    if (isReboot(app)) return .reboot;
+    return if (open(app.file())) .opened else .failed;
 }
 
 fn isReboot(app: *const catalog.App) bool {
@@ -41,10 +44,9 @@ pub fn chooseReader() void {
 var reader_label: [320]u8 = undefined;
 var options = [_]iv.imenu{ item(0, "Настройки"), item(1, "Читалка · Kaft"), item(2, "Настройки PocketBook"), item(3, "Выйти из Launcher"), iv.imenu{}, .{} };
 
-pub fn settings() void {
+pub fn settings(selected: *const ?catalog.App) void {
     home.trace("settings");
-    const selected = catalog.selected();
-    const name = if (selected) |*app| app.name() else "Выбрать";
+    const name = if (selected.*) |*app| app.name() else "Выбрать";
     options[1] = item(1, std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
     options[3] = item(3, if (home.persistent or home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
     options[4] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
@@ -94,6 +96,12 @@ var menu: [page_size + 5]iv.imenu = undefined;
 var entries: []const catalog.App = &.{};
 var choosing = false;
 var offset: usize = 0;
+
+var dispatch: *const fn (model.Action) void = undefined;
+
+pub fn init(send: *const fn (model.Action) void) void {
+    dispatch = send;
+}
 
 pub fn applications() void {
     browse(false);
@@ -155,9 +163,11 @@ fn pick(id: c_int) callconv(.c) void {
             if (index >= entries.len) return;
             const app = &entries[index];
             if (choosing) {
-                if (!catalog.save(app)) iv.Message(iv.ICON_ERROR, "Читалка", "Не удалось сохранить выбор", 2500);
+                dispatch(.{ .choose = app.* });
             } else if (isReboot(app)) {
                 confirmReboot();
+            } else if (std.ascii.eqlIgnoreCase(app.file(), kaft)) {
+                dispatch(.open_kaft);
             } else launchApp(app.file());
         },
         else => {},

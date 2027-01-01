@@ -4,142 +4,123 @@ const wifi = @import("wifi.zig");
 const std = @import("std");
 const ink = @import("ink.zig");
 const iv = ink.iv;
-const controls = @import("controls.zig");
+const catalog = @import("catalog.zig");
 const view = @import("view.zig");
 
 const footer = @import("footer.zig");
 const data = "/mnt/ext1/applications/launcher-poc/";
-var input: controls.Input = .{};
-var night = false;
-var visible = false;
-var closing = false;
+const model = @import("state.zig");
+var state: model.State = .{};
 var ready = false;
-var notice: [*:0]const u8 = "";
 var start: iv.struct_timespec = undefined;
 var measured = false;
+var settling: u8 = 0;
 
-fn readLight() void {
-    input.automatic = ink.scheduled();
-    input.warmth = iv.GetFrontlightColor();
-    input.observe(iv.GetFrontlightEnabled() > 0, iv.GetFrontlightState());
+fn header() model.Header {
+    var fs: iv.struct_statvfs = undefined;
+    return .{
+        .now = iv.time(null),
+        .free_tenths = if (iv.statvfs("/mnt/ext1", &fs) == 0) @as(u64, fs.f_bavail) * fs.f_frsize / 100000000 else null,
+        .battery = iv.GetBatteryPower(),
+        .charging = iv.IsCharging() > 0,
+    };
 }
 
-fn refreshPrimary() void {
-    view.primary(input.opening, notice);
-    const b = controls.Control.read.box();
-    iv.PartialUpdate(b.x, b.y, b.w, b.h + controls.notice_area.h);
+fn readLight() model.Light {
+    return .{ .automatic = ink.scheduled(), .warmth = iv.GetFrontlightColor(), .on = iv.GetFrontlightEnabled() > 0, .value = iv.GetFrontlightState() };
+}
+
+fn dispatch(action: model.Action) void {
+    const previous = state;
+    const effect = state.reduce(action);
+    view.render(&previous, &state, action == .show);
+    perform(effect);
+}
+
+fn servicesReady() void {
+    dispatch(.services_ready);
 }
 
 fn timeout(_: ?*anyopaque) callconv(.c) void {
-    if (!visible or !input.opening or !view.portrait()) return;
-    input.opening = false;
-    notice = "Читалка не открылась. Нажмите ещё раз.";
-    refreshPrimary();
+    dispatch(.timeout);
 }
 
-fn launch() void {
-    notice = "";
-    refreshPrimary();
-    const result = footer.openReader();
-    if (result != .opened) {
-        input.opening = false;
-        refreshPrimary();
-        if (result == .reboot) footer.confirmReboot() else footer.chooseReader();
-    } else {
-        iv.SetWeakTimerEx("launcher-open", timeout, null, 15000);
-    }
-}
-
-var network: wifi.Display = .{};
-var settling: u8 = 0;
-var last_sync: sync.Status = .{};
-
-fn refreshSync() void {
-    if (!sync.available) return;
-    sync.poll();
-    if (sync.status.running()) iv.BanSleep(6);
-    if (!std.meta.eql(sync.status, last_sync)) {
-        last_sync = sync.status;
-        view.syncRow();
-        const b = controls.sync_content;
-        iv.PartialUpdate(b.x, b.y, b.w, b.h);
-    }
-}
-
-fn pollNetwork(_: ?*anyopaque) callconv(.c) void {
-    iv.ClearTimerEx(pollNetwork, null);
-    if (!visible or closing or !view.portrait()) return;
-    refreshSync();
-    const next = wifi.observe();
-    if (!std.meta.eql(next, network)) {
-        network = next;
-        view.network(network);
-        const b = controls.Control.wifi.box();
-        iv.PartialUpdate(b.x, b.y, b.w, b.h);
-    }
-    if (settling > 0) settling -= 1;
-    if (sync.status.running() or wifi.active() or settling > 0 or network.state == .connecting)
-        iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 1000);
-}
-
-fn action(id: controls.Control, x: i32) void {
-    switch (id) {
-        .read => launch(),
+fn perform(effect: model.Effect) void {
+    switch (effect) {
+        .none => {},
+        .launch => |target| {
+            const result = footer.openReader(target, &state.selected);
+            if (target == .kaft) home.trace(if (result == .opened) "Kaft requested" else "Kaft failed");
+            switch (result) {
+                .opened => if (state.busy()) {
+                    iv.SetWeakTimerEx("launcher-open", timeout, null, 15000);
+                },
+                .failed => dispatch(.failed),
+                .missing, .reboot => {
+                    dispatch(.dismiss);
+                    if (result == .reboot) footer.confirmReboot() else footer.chooseReader();
+                },
+            }
+        },
         .sync => {
             sync.tap();
             pollNetwork(null);
         },
-        .wifi => {
+        .toggle_wifi => {
             sync.manualWifi();
             wifi.toggle();
             settling = 10;
             pollNetwork(null);
         },
         .apps => footer.applications(),
-        .settings => footer.settings(),
+        .settings => footer.settings(&state.selected),
+        .save_reader => |app| {
+            if (catalog.save(&app)) {
+                dispatch(.{ .selected = app });
+            } else {
+                iv.Message(iv.ICON_ERROR, "Читалка", "Не удалось сохранить выбор", 2500);
+            }
+        },
         .power => footer.power(),
-        .theme => {
-            night = !night;
-            if (night) {
+        .save_theme => {
+            if (state.night) {
                 const f = iv.fopen(data ++ "night", "w");
                 if (f != null) _ = iv.fclose(f);
             } else {
                 _ = iv.unlink(data ++ "night");
             }
-            view.draw(input, night, notice, network);
-            painted = input;
         },
-        .brightness, .light, .warmth, .schedule => {
-            readLight();
-            if (input.enabled(id)) switch (id) {
+        .brightness, .warmth, .schedule => {
+            const light = state.input;
+            switch (effect) {
                 .schedule => ink.changeSchedule(),
-                .warmth => {
-                    const value = controls.intensity(x);
-                    if (value != input.warmth) iv.SetFrontlightColor(value);
+                .warmth => |value| if (value != light.warmth) {
+                    iv.SetFrontlightColor(value);
                 },
-                .brightness, .light => {
-                    const target = if (id == .light) input.toggle() else controls.intensity(x);
-                    if (target != input.level) {
-                        if (target == 0 or input.level == 0) iv.SetFrontlightEnabled(@intFromBool(target > 0));
-                        if (target > 0) iv.SetFrontlightState(target);
-                    }
+                .brightness => |target| if (target != light.level) {
+                    if (target == 0 or light.level == 0) iv.SetFrontlightEnabled(@intFromBool(target > 0));
+                    if (target > 0) iv.SetFrontlightState(target);
                 },
                 else => unreachable,
-            };
-            readLight();
-            repaintLight();
+            }
+            dispatch(.{ .light = readLight() });
         },
     }
 }
 
-var painted: controls.Input = .{};
+fn session() ?sync.Status {
+    return if (sync.available) sync.status else null;
+}
 
-fn repaintLight() void {
-    if (input.level == painted.level and input.automatic == painted.automatic and input.warmth == painted.warmth) return;
-    view.lighting(input);
-    painted = input;
-    const b = controls.light_area;
-    iv.PartialUpdate(b.x, b.y, b.w, b.h);
+fn pollNetwork(_: ?*anyopaque) callconv(.c) void {
+    iv.ClearTimerEx(pollNetwork, null);
+    if (!state.visible or !state.portrait) return;
+    sync.poll();
+    if (sync.status.running()) iv.BanSleep(6);
+    dispatch(.{ .observed = .{ .session = session(), .network = wifi.observe() } });
+    if (settling > 0) settling -= 1;
+    if (sync.status.running() or wifi.active() or settling > 0 or state.network.state == .connecting)
+        iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 1000);
 }
 
 fn scheduleRefresh() void {
@@ -149,11 +130,9 @@ fn scheduleRefresh() void {
 }
 
 fn refresh(_: ?*anyopaque) callconv(.c) void {
-    if (!visible or closing or !view.portrait()) return;
-    view.status();
-    iv.PartialUpdate(60, 24, 1284, 104);
-    readLight();
-    repaintLight();
+    if (!state.visible or !state.portrait) return;
+    dispatch(.{ .minute = header() });
+    dispatch(.{ .light = readLight() });
     pollNetwork(null);
     scheduleRefresh();
 }
@@ -170,50 +149,41 @@ fn recordStart() void {
 }
 
 fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
-    switch (kind) {
-        iv.EVT_POINTERDOWN, iv.EVT_KEYPRESS, iv.EVT_HIDE, iv.EVT_BACKGROUND, iv.EVT_USBSTORE_IN => home.cancelResume(),
-        else => {},
-    }
-    if (closing and kind != iv.EVT_EXIT) return 0;
+    if (state.closing and kind != iv.EVT_EXIT) return 0;
     switch (kind) {
         iv.EVT_INIT => {
             iv.OpenScreen();
-            home.init();
+            const auto_open = home.init(servicesReady);
             iv.SetPanelType(iv.PANEL_DISABLED);
             ink.initSchedule();
             sync.init();
+            footer.init(dispatch);
             ready = view.init();
             if (!ready) iv.CloseApp();
-            night = iv.access(data ++ "night", iv.F_OK) == 0;
+            dispatch(.{ .init = .{ .night = iv.access(data ++ "night", iv.F_OK) == 0, .auto_open = auto_open, .session = session() } });
         },
         iv.EVT_FOREGROUND, iv.EVT_SHOW, iv.EVT_REPAINT, iv.EVT_ORIENTATION => {
             if (!ready) return 0;
-            if ((kind == iv.EVT_REPAINT or kind == iv.EVT_ORIENTATION) and !visible) return 0;
-            if (kind == iv.EVT_FOREGROUND and visible) return 0;
-            if (!visible) {
+            if ((kind == iv.EVT_REPAINT or kind == iv.EVT_ORIENTATION) and !state.visible) return 0;
+            if (kind == iv.EVT_FOREGROUND and state.visible) return 0;
+            if (!state.visible) {
                 home.trace("visible");
-                input.opening = false;
-                notice = "";
-                visible = true;
+                dispatch(.{ .selected = catalog.selected() });
             }
-            input.held = null;
-            readLight();
-            view.draw(input, night, notice, network);
-            painted = input;
-            if (view.portrait()) {
+            dispatch(.{ .show = .{ .portrait = view.portrait(), .header = header(), .light = readLight() } });
+            if (state.portrait) {
                 scheduleRefresh();
                 iv.ClearTimerEx(pollNetwork, null);
                 iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 100);
             }
-            if (!measured and view.portrait()) {
+            if (!measured and state.portrait) {
                 measured = true;
                 recordStart();
                 home.firstFrame();
             }
         },
         iv.EVT_HIDE, iv.EVT_BACKGROUND, iv.EVT_USBSTORE_IN => {
-            visible = false;
-            input.held = null;
+            dispatch(if (kind == iv.EVT_USBSTORE_IN) .usb else .hide);
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
@@ -225,7 +195,6 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             if (kind == iv.EVT_USBSTORE_IN or ink.usbConnected() > 0) sync.handoff();
             if (kind == iv.EVT_USBSTORE_IN) {
                 home.usbStoreIn();
-                closing = true;
                 iv.CloseApp();
             }
         },
@@ -235,26 +204,28 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
         iv.EVT_USBSTORE_OUT => home.trace("USB storage out"),
         iv.EVT_NET_CONNECTED, iv.EVT_NET_DISCONNECTED, iv.EVT_PANEL_NETWORK => pollNetwork(null),
         iv.EVT_PANEL_FRONT_LIGHT, iv.EVT_FOCUS => {
-            if (ready and visible and view.portrait()) {
-                readLight();
-                repaintLight();
+            if (ready and state.visible and state.portrait) {
+                dispatch(.{ .light = readLight() });
                 pollNetwork(null);
             }
         },
-        iv.EVT_POINTERDOWN => if (visible) {
-            input.down(x, y);
-        },
-        iv.EVT_POINTERCANCEL => input.held = null,
+        iv.EVT_POINTERDOWN => dispatch(.{ .down = .{ .x = x, .y = y } }),
+        iv.EVT_POINTERCANCEL => dispatch(.cancel),
         iv.EVT_POINTERUP => {
-            if (!visible) return 0;
-            if (!view.portrait()) iv.CloseApp() else if (input.up(x, y)) |id| action(id, x);
+            if (!state.visible) return 0;
+            if (!state.portrait) {
+                iv.CloseApp();
+            } else {
+                if (!state.busy() and state.input.held != null) dispatch(.{ .light = readLight() });
+                dispatch(.{ .up = .{ .x = x, .y = y } });
+            }
         },
         iv.EVT_KEYPRESS => if (x == iv.IV_KEY_BACK) {
             iv.CloseApp();
         },
         iv.EVT_EXIT => {
             home.trace("exit");
-            if (!closing and ink.usbConnected() > 0) sync.handoff();
+            if (!state.closing and ink.usbConnected() > 0) sync.handoff();
             home.stop();
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);

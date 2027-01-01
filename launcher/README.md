@@ -8,6 +8,8 @@ Run from the repository root with Python 3, pip, curl and shasum. The script dow
 
 ```sh
 ./launcher/build.sh
+build/launcher/tools/ziglang/zig test launcher/state.zig
+build/launcher/tools/ziglang/zig test launcher/state.zig -O ReleaseSmall
 build/launcher/tools/ziglang/zig test launcher/controls.zig
 build/launcher/tools/ziglang/zig test launcher/controls.zig -O ReleaseSmall
 build/launcher/tools/ziglang/zig test launcher/radio.zig

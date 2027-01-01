@@ -1,6 +1,6 @@
 # Resume Kaft once per boot
 
-2027-01-01. Proposed for [persistent Home](0020-persistent-home.md). Local ARM simulation only.
+2027-01-01. Confirmed cold start for [persistent Home](0020-persistent-home.md). [0029](0029-launcher-state.md) supersedes the original preference timing and tap cancellation below.
 
 PocketBook preloads its reader even when the owner selects the main menu. Its controller uses messages to open books. Keep that protocol intact. File associations already handle direct book opens.
 
