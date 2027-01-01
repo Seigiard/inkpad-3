@@ -1,3 +1,4 @@
+const home = @import("home.zig");
 const iv = @import("ink.zig").iv;
 const sync = @import("sync.zig");
 const std = @import("std");
@@ -38,12 +39,14 @@ pub fn chooseReader() void {
 }
 
 var reader_label: [320]u8 = undefined;
-var options = [_]iv.imenu{ item(0, "Настройки"), item(1, "Читалка · Kaft"), item(2, "Настройки PocketBook"), item(3, "Выйти из Launcher"), .{} };
+var options = [_]iv.imenu{ item(0, "Настройки"), item(1, "Читалка · Kaft"), item(2, "Настройки PocketBook"), item(3, "Выйти из Launcher"), iv.imenu{}, .{} };
 
 pub fn settings() void {
     const selected = catalog.selected();
     const name = if (selected) |*app| app.name() else "Выбрать";
     options[1] = item(1, std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
+    options[3] = item(3, if (home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
+    options[4] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
     show(&options, setting);
 }
 
@@ -52,7 +55,19 @@ fn setting(id: c_int) callconv(.c) void {
         1 => chooseReader(),
         2 => launchApp("/ebrmain/bin/settings.app"),
         3 => iv.CloseApp(),
+        4 => if (home.available() and !blocked()) show(&trial_menu, startTrial),
         else => {},
+    }
+}
+
+var trial_menu = [_]iv.imenu{ item(0, "Launcher на одну загрузку?"), item(1, "Отмена"), item(2, "Перезагрузить и попробовать"), .{} };
+
+fn startTrial(id: c_int) callconv(.c) void {
+    if (id != 2 or blocked()) return;
+    if (home.arm()) {
+        _ = iv.iv_ipc_request(iv.MSG_REBOOT, 1, null, 0, 0);
+    } else {
+        iv.Message(iv.ICON_WARNING, "Пробный запуск", "Проверка не пройдена. Запуск отменён.", 3500);
     }
 }
 

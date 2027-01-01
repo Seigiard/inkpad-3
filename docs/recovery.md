@@ -52,3 +52,19 @@ For diagnosis, inspect `applications/kaft/boot.log` after reboot. A missing log 
 Restore the three files from the private pre-focus backup. Alternatively reverse patch 04 on a fresh local build and restore the autostart wrapper from commit `e6b3fb6`. Copy the matching versions together. Reverse patch 04 before 03 when rolling back further.
 
 For diagnostics, check `applications/kaft/boot.log` for the launch attempt. Check `applications/kaft/crash.log` for `Kaft boot focus request` and `Kaft boot active`. A rendered book alone does not establish that it was visible.
+
+## One-shot Home trial
+
+Run `./launcher/build.sh` and `sh launcher/test-home.sh` on the Mac. The second command uses an isolated ARM Docker container. Check the installed wrapper against [the previous version](../optional/autostart/system/bin/bookshelf.app). Require the disabled Kaft startup flag and a working stock desktop. Back up the current Launcher and wrapper privately. Stop on any unexpected file. Stage these files relative to the USB volume and verify their bytes and executable access.
+
+| Target | Source |
+| --- | --- |
+| applications/Launcher.app | build/launcher/Launcher.app |
+| applications/launcher-poc/home.previous | Exact copy of system/bin/bookshelf.app |
+| applications/launcher-poc/home.new | [Trial script](../launcher/home-once.sh) |
+
+Eject and unplug. Check normal reader switching and task recovery before the trial. Stop Syncthing. Open **Launcher → Настройки → Пробный запуск Launcher**. Cancel first. To arm once, repeat and choose **Перезагрузить и попробовать**. Do not disconnect power during restart. If the restart request fails, do not arm again. Restart normally. A same-boot desktop restart consumes the trial and returns to stock.
+
+Wait 20 seconds. Check long Home for the task manager. Open Kaft and test Home, then sleep and wake. Try the stock USB prompt with charging first. PC link can end this trial. For an explicit exit use **Настройки → Вернуться в PocketBook**. Verify the stock desktop on the next boot. The private `applications/launcher-poc/home.log` records trial checkpoints. Keep it off Git.
+
+If the UI is unavailable, restart using the physical power button. The original wrapper is restored before Launcher runs. If USB works and the active override still matches the trial script, restore the verified original wrapper from the private backup. Verify matching bytes before ejection. To remove an unused trial, restore the saved Launcher and move only the two matching staging files off the device. Leave reader settings and the disabled Kaft startup flag intact.

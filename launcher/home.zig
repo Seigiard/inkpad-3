@@ -1,0 +1,95 @@
+const std = @import("std");
+const iv = @import("ink.zig").iv;
+const dir = "/mnt/ext1/applications/launcher-poc/";
+const previous = dir ++ "home.previous";
+const desktop = "/mnt/ext1/system/bin/bookshelf.app";
+const candidate = dir ++ "home.new";
+const guard = "/tmp/inkpad-home-armed";
+const script = @embedFile("home-once.sh");
+const Command = *align(1) const fn (c_long, c_long) callconv(.c) c_long;
+
+pub var trial = false;
+var requested = false;
+
+pub fn available() bool {
+    return !trial and iv.access(previous, iv.X_OK) == 0 and iv.access(candidate, iv.X_OK) == 0;
+}
+
+fn log(message: [*:0]const u8) void {
+    const file = iv.fopen(dir ++ "home.log", "a") orelse return;
+    defer _ = iv.fclose(file);
+    _ = iv.fprintf(file, "%ld %s\n", iv.time(null), message);
+}
+
+fn read(path: [*:0]const u8, buf: []u8) ?[]const u8 {
+    const file = iv.fopen(path, "rb") orelse return null;
+    defer _ = iv.fclose(file);
+    const n = iv.fread(buf.ptr, 1, buf.len, file);
+    if (n == 0 or n == buf.len or iv.ferror(file) != 0) return null;
+    return buf[0..n];
+}
+
+fn matchesPrevious() bool {
+    var a: [4096]u8 = undefined;
+    var b: [4096]u8 = undefined;
+    return std.mem.eql(u8, read(previous, &a) orelse return false, read(desktop, &b) orelse return false);
+}
+
+fn managerReady() bool {
+    return iv.system("pidof taskmgr.app >/dev/null 2>&1") == 0;
+}
+
+pub fn arm() bool {
+    if (!available() or !matchesPrevious() or
+        iv.access("/mnt/ext1/system/kaft-autostart.disabled", iv.F_OK) != 0 or
+        iv.access("/ebrmain/bin/bookshelf.app", iv.X_OK) != 0 or
+        iv.access("/mnt/ext1/applications/Launcher.app", iv.X_OK) != 0 or
+        iv.dlsym(null, "iv_ipc_cmd") == null or !managerReady() or
+        iv.system("command -v mv >/dev/null && command -v sync >/dev/null && ! pidof syncthing >/dev/null") != 0) return false;
+
+    // A desktop restart after USB within this boot must not start a trial.
+    const marker = iv.fopen(guard, "w") orelse return false;
+    if (iv.fclose(marker) != 0) return false;
+    var check: [script.len + 1]u8 = undefined;
+    if (!std.mem.eql(u8, read(candidate, &check) orelse return false, script)) return false;
+    if (iv.rename(candidate, desktop) != 0) return false;
+    log("trial armed");
+    std.os.linux.sync();
+    return true;
+}
+
+pub fn init() void {
+    if (trial) iv.SetHardTimerEx("home-frame", checkServices, null, 15000);
+}
+
+pub fn firstFrame() void {
+    if (!trial or requested) return;
+    requested = true;
+    iv.ClearTimerEx(checkServices, null);
+    const command: ?Command = @ptrCast(iv.dlsym(null, "iv_ipc_cmd"));
+    if (command) |send| {
+        _ = send(iv.MSG_START_SERVICES, 0);
+        log("services requested");
+        iv.SetHardTimerEx("home-services", checkServices, null, 15000);
+    } else {
+        log("missing service API");
+        iv.CloseApp();
+    }
+}
+
+fn checkServices(_: ?*anyopaque) callconv(.c) void {
+    iv.ClearTimerEx(checkServices, null);
+    if (!requested) {
+        log("no portrait frame, leaving trial");
+        iv.CloseApp();
+    } else if (managerReady()) {
+        log("task manager present");
+    } else {
+        log("task manager missing, leaving trial");
+        iv.CloseApp();
+    }
+}
+
+pub fn stop() void {
+    if (trial) iv.ClearTimerEx(checkServices, null);
+}

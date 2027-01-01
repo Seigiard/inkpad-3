@@ -1,3 +1,4 @@
+const home = @import("home.zig");
 const sync = @import("sync.zig");
 const wifi = @import("wifi.zig");
 const std = @import("std");
@@ -173,6 +174,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
     switch (kind) {
         iv.EVT_INIT => {
             iv.OpenScreen();
+            home.init();
             iv.SetPanelType(iv.PANEL_DISABLED);
             ink.initSchedule();
             sync.init();
@@ -201,6 +203,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             if (!measured and view.portrait()) {
                 measured = true;
                 recordStart();
+                home.firstFrame();
             }
         },
         iv.EVT_HIDE, iv.EVT_BACKGROUND, iv.EVT_USBSTORE_IN => {
@@ -210,6 +213,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
             if (kind == iv.EVT_USBSTORE_IN) {
+                home.stop();
                 sync.stop();
                 closing = true;
                 iv.CloseApp();
@@ -235,6 +239,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.CloseApp();
         },
         iv.EVT_EXIT => {
+            home.stop();
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
@@ -245,7 +250,8 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
     return 0;
 }
 
-pub export fn main() c_int {
+pub export fn main(argc: c_int, args: [*][*:0]const u8) c_int {
+    home.trial = argc == 2 and std.mem.eql(u8, std.mem.span(args[1]), "--home-trial");
     _ = iv.clock_gettime(iv.CLOCK_MONOTONIC, &start);
     iv.InkViewMain(event);
     return 0;
