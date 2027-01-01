@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Stock reader investigation.** Verified openlastbook=1 on the mounted volume. Added [ReaderCheck](../optional/reader-check/README.md) to the unused `applications/ReaderCheck.app` path. No previous file to back up. Verified executable access and bytes, then ejected. ARM simulation checked both preference values, path matching, recognition of the firsttime argument and exclusion of unrelated arguments. No changes to the desktop wrapper, file associations, scanner or firmware settings. Hardware comparison pending. Remove the matching executable and its private `applications/launcher-poc/reader-check.log` after collecting results.
+
 **Memory sample and cleanup.** Eight complete samples spanned 71.35 seconds of uptime. The scheduled 50 and 60 second samples were absent. Use the actual uptime delta because the two clocks diverged. The final sample captured teardown around USB connection. In the first seven samples one Launcher PID stayed present (11.9–12.0 MiB RSS, 7.0–8.4 MiB PSS). No bookshelf.app appeared. The firmware reader eink-reader.app stayed at 50.3 MiB RSS and used 0.24 CPU seconds in 66.35 seconds. Its PSS and executable path were unavailable. Kaft kept the same LuaJIT process across the settings visit. After settings, Kaft including its shell used 51.8 MiB RSS and 42.0 MiB PSS. Minimum MemFree was 653.2 MiB of 1000.2 MiB. No service changes.
 
 Verified private copies of `applications/Memory.app`, `applications/launcher-poc/memory-probe` and `applications/launcher-poc/memory.tsv` under PB740-memory-20270101. Removed the three verified temporary files and ejected. To repeat, reinstall [the probe](../optional/memory/README.md) and allow extra time for sleep.
