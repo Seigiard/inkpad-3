@@ -45,7 +45,7 @@ pub fn settings() void {
     const selected = catalog.selected();
     const name = if (selected) |*app| app.name() else "Выбрать";
     options[1] = item(1, std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
-    options[3] = item(3, if (home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
+    options[3] = item(3, if (home.persistent or home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
     options[4] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
     show(&options, setting);
 }
@@ -54,9 +54,22 @@ fn setting(id: c_int) callconv(.c) void {
     switch (id) {
         1 => chooseReader(),
         2 => launchApp("/ebrmain/bin/settings.app"),
-        3 => iv.CloseApp(),
+        3 => if (home.persistent) {
+            if (!blocked()) show(&restore_menu, restoreDesktop);
+        } else iv.CloseApp(),
         4 => if (home.available() and !blocked()) show(&trial_menu, startTrial),
         else => {},
+    }
+}
+
+var restore_menu = [_]iv.imenu{ item(0, "Вернуть рабочий стол PocketBook?"), item(1, "Отмена"), item(2, "Вернуть и перезагрузить"), .{} };
+
+fn restoreDesktop(id: c_int) callconv(.c) void {
+    if (id != 2 or blocked()) return;
+    if (home.disable()) {
+        _ = iv.iv_ipc_request(iv.MSG_REBOOT, 1, null, 0, 0);
+    } else {
+        iv.Message(iv.ICON_WARNING, "PocketBook", "Не удалось отключить Launcher.", 3500);
     }
 }
 

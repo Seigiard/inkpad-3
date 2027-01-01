@@ -1,5 +1,7 @@
 # 0017 Restore the desktop entry before starting a one-shot Home trial
 
+Superseded for regular use by [0020](0020-persistent-home.md).
+
 Experimental on PB740 U740.6.8.4473, 2027-01-01. Extends [0010](0010-launcher-poc.md) and keeps [0009](0009-desktop-restart.md) as the rollback target.
 
 A desktop restart can follow USB export in the same boot. Starting Launcher as a child of the original desktop would leave both running. Permanently overriding Home before verifying service startup risks losing USB and the task manager.

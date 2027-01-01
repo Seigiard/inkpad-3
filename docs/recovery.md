@@ -74,3 +74,13 @@ Eject and unplug. Check normal reader switching and task recovery before the tri
 Wait 20 seconds. Check long Home for the task manager. Open Kaft and test Home, then sleep and wake. Try the stock USB prompt with charging first. PC link can end this trial. For an explicit exit use **Настройки → Вернуться в PocketBook**. Verify the stock desktop on the next boot. The private `applications/launcher-poc/home.log` records trial checkpoints. Keep it off Git.
 
 If the UI is unavailable, restart using the physical power button. The original wrapper is restored before Launcher runs. If USB works and the active override still matches the trial script, restore the verified original wrapper from the private backup. Verify matching bytes before ejection. To remove an unused trial, restore the saved Launcher and move only the two matching staging files off the device. Leave reader settings and the disabled Kaft startup flag intact.
+
+## Persistent Home
+
+Use **Настройки → Вернуться в PocketBook → Вернуть и перезагрузить**. Stop sync first. This writes `applications/launcher-poc/home.disabled` before reboot. If reboot does not start, restart with the power button.
+
+If Launcher hangs during startup, restart with the power button. A pending launch sends the next desktop request to PocketBook. If the check already finished and the menu is inaccessible, restart and interrupt the next Launcher start with the power button within 15 seconds of the first frame. Avoid interrupting any storage transfer. This depends on the device restarting while the guard is still present. A broken filesystem or a hang before the wrapper runs is outside this mechanism.
+
+With USB access, create an empty `applications/launcher-poc/home.disabled` to select stock. For a full rollback, verify the live wrapper against [home.sh](../launcher/home.sh). Restore `system/bin/bookshelf.app` first and then `applications/Launcher.app` from the private PB740-home-20270101 backup. Restore `applications/reboot.app` only if wanted. Keep `system/kaft-autostart.disabled`. Verify and eject.
+
+To reinstall, build Launcher, run the Home checks and back up the current files. Install and verify the matching executable before copying [home.sh](../launcher/home.sh) to `system/bin/bookshelf.app`. Check the cause of any fallback before moving the disabled file and empty `applications/launcher-poc/home.pending` directory off the device. Wait 20 seconds after each start. Test Home, PC link, safe eject, reconnect and a full power cycle with sync stopped.

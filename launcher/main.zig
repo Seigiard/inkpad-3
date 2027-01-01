@@ -251,6 +251,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
 }
 
 pub export fn main(argc: c_int, args: [*][*:0]const u8) c_int {
+    home.persistent = argc == 2 and std.mem.eql(u8, std.mem.span(args[1]), "--home");
     home.trial = argc == 2 and std.mem.eql(u8, std.mem.span(args[1]), "--home-trial");
     _ = iv.clock_gettime(iv.CLOCK_MONOTONIC, &start);
     iv.InkViewMain(event);

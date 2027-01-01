@@ -8,11 +8,20 @@ const guard = "/tmp/inkpad-home-armed";
 const script = @embedFile("home-once.sh");
 const Command = *align(1) const fn (c_long, c_long) callconv(.c) c_long;
 
+pub var persistent = false;
 pub var trial = false;
+
+pub fn disable() bool {
+    const file = iv.fopen(dir ++ "home.disabled", "w") orelse return false;
+    if (iv.fclose(file) != 0) return false;
+    std.os.linux.sync();
+    return true;
+}
+
 var requested = false;
 
 pub fn available() bool {
-    return !trial and iv.access(previous, iv.X_OK) == 0 and iv.access(candidate, iv.X_OK) == 0;
+    return !persistent and !trial and iv.access(previous, iv.X_OK) == 0 and iv.access(candidate, iv.X_OK) == 0;
 }
 
 fn log(message: [*:0]const u8) void {
@@ -59,11 +68,11 @@ pub fn arm() bool {
 }
 
 pub fn init() void {
-    if (trial) iv.SetHardTimerEx("home-frame", checkServices, null, 15000);
+    if (persistent or trial) iv.SetHardTimerEx("home-frame", checkServices, null, 15000);
 }
 
 pub fn firstFrame() void {
-    if (!trial or requested) return;
+    if ((!persistent and !trial) or requested) return;
     requested = true;
     iv.ClearTimerEx(checkServices, null);
     const command: ?Command = @ptrCast(iv.dlsym(null, "iv_ipc_cmd"));
@@ -80,16 +89,24 @@ pub fn firstFrame() void {
 fn checkServices(_: ?*anyopaque) callconv(.c) void {
     iv.ClearTimerEx(checkServices, null);
     if (!requested) {
-        log("no portrait frame, leaving trial");
+        log("no portrait frame, leaving Home");
         iv.CloseApp();
     } else if (managerReady()) {
         log("task manager present");
+        if (persistent) {
+            if (iv.rmdir(dir ++ "home.pending") != 0) {
+                log("cannot clear boot guard");
+                iv.CloseApp();
+                return;
+            }
+            std.os.linux.sync();
+        }
     } else {
-        log("task manager missing, leaving trial");
+        log("task manager missing, leaving Home");
         iv.CloseApp();
     }
 }
 
 pub fn stop() void {
-    if (trial) iv.ClearTimerEx(checkServices, null);
+    if (persistent or trial) iv.ClearTimerEx(checkServices, null);
 }

@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 docker run -i --rm --network none --platform linux/arm/v7 \
+    -v "$PWD/home.sh:/persistent:ro" \
     -v "$PWD/home-once.sh:/trial:ro" \
     -v "$PWD/../optional/autostart/system/bin/bookshelf.app:/previous:ro" \
     arm32v7/debian:bookworm-slim sh -es <<'TEST'
@@ -47,4 +48,14 @@ rm /tmp/inkpad-home-armed "$previous"
 "$desktop"
 # #then
 test "$(cat /tmp/events)" = stock
+
+cp /persistent "$desktop"
+chmod +x "$desktop"
+: >/tmp/events
+rc=0
+"$desktop" || rc=$?
+test "$rc" = 42
+"$desktop"
+"$desktop"
+test "$(cat /tmp/events)" = "$(printf 'trial --home\nstock\nstock')"
 TEST
