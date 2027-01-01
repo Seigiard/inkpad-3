@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Sleep and wake confirmed.** The owner saw the firmware sleep overlay on Launcher, the power LED went out and waking returned to Launcher. No full-screen wallpaper appeared. The [PB740 manual, pp. 106–107 and 112](https://support.pocketbook-int.com/fw/740/u/6.8.4473/manual/cis/User_Manual_InkPad_3_RU.pdf#page=106) describes the wallpaper as a power-off image and lists separate lock and shutdown timers. No power draw measurement or device writes in this step.
+
 **Sleep trial staged.** Updated `applications/Launcher.app` for [firmware sleep](adr/0018-sleep.md). Restaged `applications/launcher-poc/home.previous` and `applications/launcher-poc/home.new` for another optional one-shot boot. Verified private backups of Launcher and `system/bin/bookshelf.app`. Left the active wrapper unchanged. Removed three new AppleDouble files after checking signatures, verified bytes and executable access and ejected. ARM simulation confirmed a single lock request, power cancellation and Home recovery. Verify wake on hardware. [Restore the previous Launcher and move the staged files off the device](recovery.md#one-shot-home-trial) to undo.
 
 **Second Home trial.** The owner confirmed that Launcher appeared at boot, long Home opened the task manager and short Home returned from Kaft to Launcher. Choosing shutdown and switching the device on again restored the stock desktop. The log confirmed the task manager and the live wrapper matched the original. Sleep and wake remain unverified.
