@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**PC link after reboot and reconnect.** With the [runtime copy](adr/0024-home-usb-runtime.md), macOS mounted PB740 read-write after reboot and again after safe eject and cable reconnection without reboot. The previous handoff logged background and exit with USB and charging detected, then another Home start. No USB storage event was recorded. Neither startup guard was present. This verifies one reconnect cycle. It does not establish the cause of the earlier failure. No device files were changed during inspection.
+
+**Open sync check.** Launcher requests sync cancellation on EVT_USBSTORE_IN. The observed sequence does not establish that the worker stops writing before PC link. Keep sync stopped during ordinary USB transfers until this is verified. See [the acceptance scenarios](specs/minimal-launcher.md#acceptance-on-pb740).
+
 **Intermittent USB failure and runtime experiment.** macOS saw no USB device during a later connection. The owner returned to stock from Launcher settings. The volume mounted and `applications/launcher-poc/home.disabled` was present. Verified a private PB740-usb-runtime-20270101 backup of that flag, `applications/Launcher.app`, `system/bin/bookshelf.app` and the wrapper sidecar. Installed [the runtime copy and event diagnostics](adr/0024-home-usb-runtime.md), removed the disable flag, verified both files and executable access, and ejected. ARM tests covered working directory and file references, copy failure, repeated starts, USB events, reboot and recovery. Hardware reconnection is pending. [Rollback](recovery.md#persistent-home).
 
 **Persistent Home and PC link confirmed after early checks.** The owner rebooted and connected the PB740 again. The installed Launcher matched the early-check build. The last two launches recorded the manager within the same timestamp second and one second later. macOS mounted the volume read-write. Neither the pending guard nor the disable flag was present. Ejected without changing device files. This confirms PC link in this sequence. Charge-only mode, active sync during USB and recovery after a hard hang remain unverified.
