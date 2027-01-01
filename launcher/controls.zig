@@ -22,7 +22,9 @@ pub const Control = enum {
     theme,
     wifi,
     sync,
-    exit,
+    apps,
+    settings,
+    power,
 
     pub fn box(self: Control) Box {
         return switch (self) {
@@ -34,7 +36,9 @@ pub const Control = enum {
             .theme => row(1190, 180),
             .wifi => row(1410, 156),
             .sync => .{ .x = 770, .y = 1592, .w = 574, .h = 128 },
-            .exit => row(1750, 104),
+            .apps => .{ .x = 60, .y = 1750, .w = 416, .h = 104 },
+            .settings => .{ .x = 494, .y = 1750, .w = 416, .h = 104 },
+            .power => .{ .x = 928, .y = 1750, .w = 416, .h = 104 },
         };
     }
 
@@ -188,4 +192,13 @@ test "the network name is informational and only the label and switch toggle pow
     const power = input.up(1240, 1480);
     // #then
     try std.testing.expectEqual([_]?Control{ null, .wifi, .wifi }, [_]?Control{ name, label, power });
+}
+
+test "sliding across footer actions cancels the tap" {
+    // #given
+    var input: Input = .{};
+    // #when
+    input.down(702, 1800);
+    // #then
+    try std.testing.expectEqual(null, input.up(1150, 1800));
 }

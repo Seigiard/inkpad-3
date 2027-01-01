@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Footer trial.** Replaced only `applications/Launcher.app` with the [footer build](adr/0014-launcher-footer.md) (SHA-256 `2e746c6888971bd1f82b38da519b4b6c322c89c88ca184e305cb951b4dd74872`). Verified the sync build against its private backup before replacement. The reader preference marker was absent. The first duplicate check caught a newly created `applications/._Launcher.app`. Verified its AppleDouble signature and removed it. Rechecked bytes, executable access and absence of duplicate app entries, then ejected. Restore the saved executable and clear the new preference as described in the ADR to undo.
+
+Eight input tests passed in both build modes. ARM simulation exercised both reader choices, firmware requests, cancellation and the sync guard. Verify menus, library, settings, reader focus, saved choice and cancellation on hardware. No physical power action tested.
+
 **Launcher sync trial.** The owner confirmed that sync worked on PB740. Individual error and cancellation scenarios remain unconfirmed. Installed a9748ed to run Syncthing from Launcher and the stock Sync shortcut. Updated `applications/Launcher.app`, `applications/sync.app` and the Kaft menus in `applications/kaft/frontend/ui/kaft/{library,settings}.lua`. Removed `applications/kaft/plugins/syncthing.koplugin/`. Preserved pairing, books and the disabled Kaft startup marker. Verified the seven originals against a private backup, compared all installed bytes, checked for duplicate app sidecars and ejected. Use the [backup to roll back](recovery.md#restore-the-kaft-sync-plugin).
 
 Host tests and an ARM simulation passed. Check a real transfer with Wi-Fi initially off, a cancellation with Wi-Fi on and the new book in the reopened library. Stop sync before USB export. See [ADR 0013](adr/0013-launcher-sync.md).

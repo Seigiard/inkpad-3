@@ -250,7 +250,9 @@ pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8, display: 
     iv.FillArea(60, 1390, 1284, 3, gray());
     network(display);
     syncRow();
-    frame(Control.exit.box(), 4);
-    text(Control.exit.box(), label, ink, iv.ALIGN_CENTER, "Выйти");
+    inline for (.{ Control.apps, Control.settings, Control.power }, .{ "Приложения", "Настройки", "Питание" }) |id, name| {
+        frame(id.box(), 4);
+        text(id.box(), small, ink, iv.ALIGN_CENTER, name);
+    }
     iv.FullUpdate();
 }

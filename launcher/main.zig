@@ -6,7 +6,7 @@ const iv = ink.iv;
 const controls = @import("controls.zig");
 const view = @import("view.zig");
 
-const kaft = "/mnt/ext1/applications/kaft.app";
+const footer = @import("footer.zig");
 const data = "/mnt/ext1/applications/launcher-poc/";
 var input: controls.Input = .{};
 var night = false;
@@ -31,19 +31,17 @@ fn refreshPrimary() void {
 fn timeout(_: ?*anyopaque) callconv(.c) void {
     if (!visible or !input.opening or !view.portrait()) return;
     input.opening = false;
-    notice = "Kaft не появился. Нажмите ещё раз.";
+    notice = "Читалка не открылась. Нажмите ещё раз.";
     refreshPrimary();
 }
 
 fn launch() void {
     notice = "";
     refreshPrimary();
-    if (iv.access(kaft, iv.X_OK) != 0 or
-        iv.OpenTask(kaft, 0, null, iv.TASK_MAKEACTIVE | iv.TASK_SINGLEINSTANCE) < 0)
-    {
+    if (!footer.openReader()) {
         input.opening = false;
-        notice = "Не удалось открыть Kaft. Повторите попытку.";
         refreshPrimary();
+        footer.chooseReader();
     } else {
         iv.SetWeakTimerEx("launcher-open", timeout, null, 15000);
     }
@@ -93,7 +91,9 @@ fn action(id: controls.Control, x: i32) void {
             settling = 10;
             pollNetwork(null);
         },
-        .exit => iv.CloseApp(),
+        .apps => footer.applications(),
+        .settings => footer.settings(),
+        .power => footer.power(),
         .theme => {
             night = !night;
             if (night) {
