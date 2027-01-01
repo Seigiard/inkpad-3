@@ -2,7 +2,11 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
-**Autostart confirmed on hardware.** The owner saw Kaft open. At 11:12:46 the desktop requested startup. The wrapper started Kaft at 11:12:54. The book opened at 11:13:01. The focus request returned zero and InkView reported the task active at 11:13:02. A later kill had no crash retry in the log.
+**Restart after USB.** At 11:16:07 the desktop started again. The wrapper logged “already attempted this boot” and skipped Kaft. The owner saw no reader. The earlier guard consumed the boot attempt even when Kaft was already running at 11:15:11. Reproduced that sequence on the Mac. With the new guard the second request launched Kaft after the earlier process exited. Two overlapping requests launched one copy.
+
+Backed up and replaced only `system/bin/bookshelf.app`. ShellCheck and syntax checks passed. Verified the transferred bytes and ejected. Confirm that the reader appears after USB disconnect without a power cycle. Restore the wrapper from `c982011` to revert. [Decision](adr/0009-desktop-restart.md).
+
+**One foreground launch confirmed on hardware.** The owner saw Kaft open. At 11:12:46 the desktop requested startup. The wrapper started Kaft at 11:12:54. The book opened at 11:13:01. The focus request returned zero and InkView reported the task active at 11:13:02. A later kill had no crash retry in the log.
 
 On the next startup Kaft opened a book at 11:14:59. The desktop request arrived at 11:15:03. At 11:15:11 the wrapper detected the running instance and skipped a duplicate launch. The logs do not establish which component started the earlier instance. The empty Reading shelf case remains unverified. No device files changed during this check.
 
