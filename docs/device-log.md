@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Owner check after the shortcut change.** A restart showed the native desktop. The owner launched Kaft there. Sleep and wake returned to the open reader. Cold boot from an active Kaft book or library remains unverified. There is no independent startup service.
+
 **Native Syncthing screen.** The owner found the menu. The previous session log recorded connections and file transfers. To keep status and cancellation inside Kaft, replaced `applications/kaft/plugins/syncthing.koplugin/main.lua` and added `session.lua` in the same folder. Saved the old main module privately. Verified the two installed files against the rebuilt tree. The standalone button and pairing remain unchanged.
 
 On the Mac, simulated ten outcomes, navigation and cancellation. Ran the worker with local stand-ins for the network agent and daemon. Confirm a real transfer and Wi-Fi shutdown on the reader. [Rollback](recovery.md#replace-the-sync-plugin) · [ADR 0005](adr/0005-native-sync.md).
