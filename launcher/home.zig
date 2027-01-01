@@ -101,7 +101,25 @@ pub fn arm() bool {
     return true;
 }
 
+var resume_book = false;
+
+pub fn cancelResume() void {
+    resume_book = false;
+}
+
+fn resumeKaft() void {
+    if (!resume_book) return;
+    resume_book = false;
+    const cfg = iv.GetGlobalConfig() orelse return;
+    if (iv.ReadInt(cfg, "openlastbook", 0) != 1) return;
+    const kaft = "/mnt/ext1/applications/kaft.app";
+    if (iv.access(kaft, iv.X_OK) != 0) return;
+    const task = iv.OpenTask(kaft, 0, null, iv.TASK_MAKEACTIVE | iv.TASK_SINGLEINSTANCE);
+    log(if (task >= 0) "Kaft resume requested" else "Kaft resume failed");
+}
+
 pub fn init() void {
+    resume_book = persistent and std.os.linux.mkdir("/tmp/inkpad-home/boot-seen", 0o700) == 0;
     saveTrace();
     checking = persistent or trial;
     if (checking) iv.SetHardTimerEx("home-frame", checkServices, null, 15000);
@@ -153,7 +171,7 @@ fn checkServices(_: ?*anyopaque) callconv(.c) void {
         log("no portrait frame, leaving Home");
         iv.CloseApp();
     } else if (ready) {
-        if (!acceptHome("task manager present")) iv.CloseApp();
+        if (!acceptHome("task manager present")) iv.CloseApp() else if (persistent) resumeKaft();
     } else {
         log("task manager missing, leaving Home");
         iv.CloseApp();

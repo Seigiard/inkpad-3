@@ -170,6 +170,10 @@ fn recordStart() void {
 }
 
 fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
+    switch (kind) {
+        iv.EVT_POINTERDOWN, iv.EVT_KEYPRESS, iv.EVT_HIDE, iv.EVT_BACKGROUND, iv.EVT_USBSTORE_IN => home.cancelResume(),
+        else => {},
+    }
     if (closing and kind != iv.EVT_EXIT) return 0;
     switch (kind) {
         iv.EVT_INIT => {
