@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Launcher sync trial.** Installed a9748ed to run Syncthing from Launcher and the stock Sync shortcut. Updated `applications/Launcher.app`, `applications/sync.app` and the Kaft menus in `applications/kaft/frontend/ui/kaft/{library,settings}.lua`. Removed `applications/kaft/plugins/syncthing.koplugin/`. Preserved pairing, books and the disabled Kaft startup marker. Verified the seven originals against a private backup, compared all installed bytes, checked for duplicate app sidecars and ejected. Use the [backup to roll back](recovery.md#restore-the-kaft-sync-plugin).
+
+Host tests and an ARM simulation passed. Check a real transfer with Wi-Fi initially off, a cancellation with Wi-Fi on and the new book in the reopened library. Stop sync before USB export. See [ADR 0013](adr/0013-launcher-sync.md).
+
 **Wi-Fi feedback.** The owner confirmed that the Wi-Fi label and switch turned Wi-Fi off. Tapping the connected network name showed no dialog. Installed 64d6c23 over `applications/Launcher.app` to make the name read-only and remove the arrow. Verified the previous build and saved a private copy for rollback. Compared installed bytes and ejected. Host tests and ARM simulation passed. Hardware check pending. Restore the saved executable to undo.
 
 **Wi-Fi trial.** The owner reported that the second screen build worked. The second startup sample was 138 ms through FullUpdate. Backed up the matching second executable privately. Installed 8fc1771 over `applications/Launcher.app` for manual Wi-Fi control. Verified bytes and executable access, found no duplicate app entries and ejected. The desktop wrapper and disabled startup marker remain in place.
