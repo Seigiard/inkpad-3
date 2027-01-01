@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**USB link probe results.** In one [probe cycle](adr/0026-usb-link-probe.md), the Settings samples (USB, charging, link) were (0, 0, 0) unplugged and (0, 1, 0) on a separate charger. PC link produced (1, 1, 0) at background and (1, 1, 1) at exit within the same timestamp second. macOS mounted storage again after reconnect. No USB storage event was logged. The link flag was first observed at exit. This does not establish a safe stop interval. Charge-only mode on the same Mac remains untested. No device writes during inspection.
+
 **USB link probe installed.** Verified the previous `applications/Launcher.app` against the USB cancellation build and backed it up privately under PB740-link-probe-20270101. Rebuilt and installed [the diagnostic Launcher](adr/0026-usb-link-probe.md) from f1101e8. Verified matching bytes, executable access and absence of duplicate sidecars, then ejected. USB mode, sync cancellation and the Home wrapper were unchanged. Compare unplugged, charge only and PC link on hardware with sync stopped. Restore the saved executable to undo.
 
 **USB cancellation installed.** Verified private backup of `applications/Launcher.app` and `applications/sync.app` under PB740-usb-sync-20270101. Installed [cable detection and worker cancellation](adr/0025-sync-usb.md), compared bytes and executable access, checked for duplicate sidecars and ejected. Restore both saved files together to undo. No changes to books, pairing or the Home wrapper.
