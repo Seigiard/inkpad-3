@@ -17,7 +17,7 @@ Download [kaft-pocketbook-1.2.6.zip](https://github.com/maxvoltar/kaft-koreader/
 ./build.sh ~/Downloads/kaft-pocketbook-1.2.6.zip
 ```
 
-The script verifies the archive digest and prints a fresh output directory under `build/`. It never writes to the reader. It applies the three patches in order and adds the files from `overlay/`. Keep the device's existing settings and paired Syncthing installation. Review the [deployment order](docs/recovery.md) before copying files.
+The script verifies the archive digest and prints a fresh output directory under `build/`. It never writes to the reader. It applies the numbered patches in order and adds the files from `overlay/`. Keep the device's existing settings and paired Syncthing installation. Review the [deployment order](docs/recovery.md) before copying files.
 
 ## Daily use
 

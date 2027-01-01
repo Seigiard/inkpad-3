@@ -50,3 +50,9 @@ Open **Applications → Kaft-Autostart** once to toggle the delayed launch. Read
 For full rollback over USB, compare `system/bin/bookshelf.app` with the [installed wrapper](../optional/autostart/system/bin/bookshelf.app). If it still matches, move it off the volume. Move `applications/Kaft-Autostart.app` off the volume too. Both paths were absent before installation. Eject and restart. Leave the firmware and other launchers alone.
 
 For diagnosis, inspect `applications/kaft/boot.log` after reboot. A missing log can indicate that the override never ran or could not write. The start line confirms an attempt only. Compare the latest entry in Kaft's private crash log with the observed screen. Verify USB access with a data cable. macOS may add AppleDouble sidecars such as `._bookshelf.app`. Exclude them from transfers.
+
+## Undo foreground and shutdown changes
+
+Restore the three files from the private pre-focus backup. Alternatively reverse patch 04 on a fresh local build and restore the autostart wrapper from commit `e6b3fb6`. Copy the matching versions together. Reverse patch 04 before 03 when rolling back further.
+
+For diagnostics, check `applications/kaft/boot.log` for the launch attempt. Check `applications/kaft/crash.log` for `Kaft boot focus request` and `Kaft boot active`. A rendered book alone does not establish that it was visible.

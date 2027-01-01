@@ -44,6 +44,7 @@
         exit 0
     fi
     record "Starting Kaft"
+    export KAFT_AUTOSTART=1
     setsid "$reader"
     record "Kaft launcher exited: $?"
 ) </dev/null >/dev/null 2>&1 &

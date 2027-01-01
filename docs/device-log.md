@@ -2,9 +2,13 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Foreground and shutdown fix.** The boot log confirmed the task manager was ready and the wrapper started Kaft. The reader log confirmed book rendering while the owner still saw the native desktop. The manual task had flags 0x80. The boot task had flags 0. Both shutdown and USB export coincided with a killed reader and the launcher's fallback code 42.
+
+Backed up and updated `system/bin/bookshelf.app`, `applications/kaft.app` and `applications/kaft/frontend/device/pocketbook/device.lua`. Compared all three with staging. On macOS an isolated shell process killed by signal 9 exited with 137 without a crash restart. An ordinary failure still entered crash handling. Simulated one activation request for an inactive boot task and none for manual or already active tasks. Verify foreground, shutdown and USB on hardware. [Decision](adr/0007-foreground.md) · [Rollback](recovery.md#undo-foreground-and-shutdown-changes).
+
 **Autostart trial.** A restart again showed the native desktop. Added `system/bin/bookshelf.app` and `applications/Kaft-Autostart.app` from [optional/autostart](../optional/autostart/). Both paths were absent, so no existing files needed copying. Compared both files byte for byte and ejected. macOS also created a hidden AppleDouble file beside the wrapper.
 
-ShellCheck and syntax checks passed. Simulated the stock launcher and reader on macOS with shell stand-ins. Verified argument forwarding, one attempt, a failed reader, toggling, missing reader, an existing reader process and an unavailable task manager. Hardware result pending. [Decision](adr/0006-boot.md) · [Rollback](recovery.md#disable-autostart).
+ShellCheck and syntax checks passed. Simulated the stock launcher and reader on macOS with shell stand-ins. Verified argument forwarding, one attempt, a failed reader, toggling, missing reader, an existing reader process and an unavailable task manager. On the first trial the owner saw a crash screen during shutdown or restart. The visible log showed a book opened and then the process was killed. On power-up the native desktop stayed visible for at least one minute. The photo alone does not establish whether the boot wrapper ran. [Decision](adr/0006-boot.md) · [Rollback](recovery.md#disable-autostart).
 
 **Owner check after the shortcut change.** A restart showed the native desktop. The owner launched Kaft there. Sleep and wake returned to the open reader. Cold boot from an active Kaft book or library remains unverified. There is no independent startup service.
 
