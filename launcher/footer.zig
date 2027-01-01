@@ -53,6 +53,7 @@ pub fn settings() void {
     options[1].text = @constCast(std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
     options[5].text = @constCast(if (home.persistent or home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
     options[6] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
+    if (home.armed()) options[6] = item(6, "Имитировать сбой Launcher");
     show(&options, setting);
 }
 
@@ -63,6 +64,13 @@ fn setting(id: c_int) callconv(.c) void {
         3 => if (home.persistent) confirm(.restore) else iv.CloseApp(),
         4 => if (home.available()) confirm(.trial),
         5 => dispatch(.open_panel),
+        6 => if (home.armed() and !blocked()) {
+            iv.Dialog(iv.ICON_QUESTION, "Проверка восстановления", "Завершить Launcher? Если рабочий стол не вернётся, удерживайте кнопку питания 10–12 секунд.", "Отмена", "Завершить", struct {
+                fn answer(button: c_int) callconv(.c) void {
+                    if (button == 2 and !blocked()) home.simulateFailure();
+                }
+            }.answer);
+        },
         else => {},
     }
 }

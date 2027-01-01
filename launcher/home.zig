@@ -21,6 +21,46 @@ pub fn disable() bool {
     return true;
 }
 
+pub const probe = @hasDecl(iv, "INKPAD_HOME_PROBE");
+const ticket = dir ++ "probe.once";
+var accepted = false;
+
+pub fn armed() bool {
+    return probe and persistent and accepted and iv.access(ticket, iv.F_OK) == 0;
+}
+
+fn sample(label: [*:0]const u8) bool {
+    var now: iv.timespec = undefined;
+    if (iv.clock_gettime(iv.CLOCK_MONOTONIC, &now) != 0) return false;
+    const file = iv.fopen(dir ++ "home.log", "a") orelse return false;
+    const seen: c_int = @intFromBool(iv.access("/tmp/inkpad-home/boot-seen", iv.F_OK) == 0);
+    const count = iv.fprintf(
+        file,
+        "probe %s pid=%d mono=%ld.%03ld boot_seen=%d usb=%d\n",
+        label,
+        iv.getpid(),
+        now.tv_sec,
+        @divTrunc(now.tv_nsec, 1000000),
+        seen,
+        ink.usbConnected(),
+    );
+    return iv.fclose(file) == 0 and count > 0;
+}
+
+pub fn simulateFailure() void {
+    if (!probe) return;
+    if (armed() and safeToProbe() and iv.unlink(ticket) == 0) {
+        std.os.linux.sync();
+        if (safeToProbe() and sample("kill") and iv.kill(iv.getpid(), iv.SIGKILL) == 0) return;
+    }
+    iv.Message(iv.ICON_WARNING, "Launcher", "Не удалось запустить проверку", 3000);
+}
+
+fn safeToProbe() bool {
+    return iv.access("/tmp/inkpad-sync.lock", iv.F_OK) != 0 and
+        managerReady() and iv.system("! pidof syncthing >/dev/null 2>&1") == 0 and ink.usbConnected() == 0;
+}
+
 var requested = false;
 var checking = false;
 const retry_ms = [_]c_int{ 500, 500, 1000, 1000, 2000, 3000, 3000, 4000 };
@@ -105,6 +145,7 @@ var on_ready: *const fn () void = undefined;
 
 pub fn init(callback: *const fn () void) bool {
     on_ready = callback;
+    if (probe and persistent) _ = sample("init");
     saveTrace();
     checking = persistent or trial;
     if (checking) iv.SetHardTimerEx("home-frame", checkServices, null, 15000);
@@ -159,7 +200,13 @@ fn checkServices(_: ?*anyopaque) callconv(.c) void {
         log("no portrait frame, leaving Home");
         iv.CloseApp();
     } else if (ready) {
-        if (!acceptHome("task manager present")) iv.CloseApp() else if (persistent) on_ready();
+        if (!acceptHome("task manager present")) iv.CloseApp() else if (persistent) {
+            if (probe) {
+                accepted = true;
+                _ = sample("ready");
+            }
+            on_ready();
+        }
     } else {
         log("task manager missing, leaving Home");
         iv.CloseApp();

@@ -24,11 +24,16 @@ if [ -z "${ZIG:-}" ] && [ ! -x "$zig" ]; then
     python3 -m pip install --target "$out/tools" ziglang==0.15.2
 fi
 test "$("$zig" version)" = 0.15.2 || { echo "Expected Zig 0.15.2" >&2; exit 1; }
+case "${1:-}" in
+    "") app=Launcher.app; set -- ;;
+    --home-probe) app=Launcher-probe.app; set -- -DINKPAD_HOME_PROBE=1 ;;
+    *) echo "Usage: $0 [--home-probe]" >&2; exit 2 ;;
+esac
 # Use the SDK startup objects and glibc for PocketBook's soft-float ABI.
 "$zig" build-obj "$root/launcher/main.zig" -target arm-linux-gnueabi -mcpu cortex_a7 \
-    -O ReleaseSmall -lc -I. -femit-bin=../launcher.o
-"$zig" ld.lld -s --dynamic-linker /lib/ld-linux.so.3 -o ../Launcher.app \
+    -O ReleaseSmall -lc -I. "$@" -femit-bin=../launcher.o
+"$zig" ld.lld -s --dynamic-linker /lib/ld-linux.so.3 -o "../$app" \
     crt1.o crti.o ../launcher.o libinkview.so libdl-2.23.so libc-2.23.so libc_nonshared.a \
     --as-needed libgcc_s.so.1 ld-2.23.so crtn.o
-file ../Launcher.app
-shasum -a 256 ../Launcher.app
+file "../$app"
+shasum -a 256 "../$app"
