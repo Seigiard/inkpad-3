@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Early USB recovery.** The Mac mounted PB740. The first persistent launch logged the task manager. The next recorded only a service request and left an empty guard. Backed up `applications/Launcher.app` and the empty `applications/launcher-poc/home.pending` directory privately under PB740-usb-20270101. Installed [the USB fix](adr/0021-early-usb.md), verified executable access and matching bytes, removed the stale empty guard and ejected. The desktop wrapper was unchanged. ARM simulation reproduced the old failure and passed early and late USB, subsequent Home launch, startup failures and manual recovery with the fix. Physical early reconnect remains unverified. Restore the saved executable to undo. Recreating the empty guard selects stock.
+
 **Persistent Home installed.** Verified private backup of `applications/Launcher.app`, `system/bin/bookshelf.app`, its AppleDouble metadata and `applications/reboot.app`. Installed [persistent Home](adr/0020-persistent-home.md) in the first two paths and removed the separate reboot script. The Power menu requests reboot directly. Verified executable access, matching bytes and removal, then ejected. ARM simulation covered repeated startup, USB exit, missing services, missing frame, crash, cancellation and explicit stock recovery. Physical USB reconnect and cold boot still need confirmation. [Recovery](recovery.md#persistent-home).
 
 **Cover export.** The owner saw the expected book cover. The file at `system/logo/offlogo/cover.bmp` was an 8-bit 1404 × 1872 BMP. This does not establish which image the firmware will show after the next book change.

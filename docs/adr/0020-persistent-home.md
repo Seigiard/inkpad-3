@@ -1,5 +1,7 @@
 # 0020 Keep Launcher as Home after a successful service check
 
+Amended by [0021](0021-early-usb.md) for early USB storage requests.
+
 Experimental on PB740 U740.6.8.4473, 2027-01-01. Supersedes [0017](0017-one-shot-home.md) for normal use.
 
 The one-shot trial confirmed Home, the task manager, sleep and a PC link. Restoring the previous wrapper on every launch also ended the trial at shutdown. A permanent unconditional exec risks repeated failure before firmware services start.

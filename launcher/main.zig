@@ -213,7 +213,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
             if (kind == iv.EVT_USBSTORE_IN) {
-                home.stop();
+                home.usbStoreIn();
                 sync.stop();
                 closing = true;
                 iv.CloseApp();

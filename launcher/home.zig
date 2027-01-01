@@ -19,6 +19,7 @@ pub fn disable() bool {
 }
 
 var requested = false;
+var checking = false;
 
 pub fn available() bool {
     return !persistent and !trial and iv.access(previous, iv.X_OK) == 0 and iv.access(candidate, iv.X_OK) == 0;
@@ -68,11 +69,12 @@ pub fn arm() bool {
 }
 
 pub fn init() void {
-    if (persistent or trial) iv.SetHardTimerEx("home-frame", checkServices, null, 15000);
+    checking = persistent or trial;
+    if (checking) iv.SetHardTimerEx("home-frame", checkServices, null, 15000);
 }
 
 pub fn firstFrame() void {
-    if ((!persistent and !trial) or requested) return;
+    if (!checking or requested) return;
     requested = true;
     iv.ClearTimerEx(checkServices, null);
     const command: ?Command = @ptrCast(iv.dlsym(null, "iv_ipc_cmd"));
@@ -81,32 +83,44 @@ pub fn firstFrame() void {
         log("services requested");
         iv.SetHardTimerEx("home-services", checkServices, null, 15000);
     } else {
+        checking = false;
         log("missing service API");
         iv.CloseApp();
     }
 }
 
+fn acceptHome(reason: [*:0]const u8) bool {
+    log(reason);
+    if (!persistent) return true;
+    if (iv.rmdir(dir ++ "home.pending") != 0) {
+        log("cannot clear boot guard");
+        return false;
+    }
+    std.os.linux.sync();
+    return true;
+}
+
 fn checkServices(_: ?*anyopaque) callconv(.c) void {
-    iv.ClearTimerEx(checkServices, null);
+    if (!checking) return;
+    stop();
     if (!requested) {
         log("no portrait frame, leaving Home");
         iv.CloseApp();
     } else if (managerReady()) {
-        log("task manager present");
-        if (persistent) {
-            if (iv.rmdir(dir ++ "home.pending") != 0) {
-                log("cannot clear boot guard");
-                iv.CloseApp();
-                return;
-            }
-            std.os.linux.sync();
-        }
+        if (!acceptHome("task manager present")) iv.CloseApp();
     } else {
         log("task manager missing, leaving Home");
         iv.CloseApp();
     }
 }
 
+pub fn usbStoreIn() void {
+    if (!checking) return;
+    stop();
+    if (persistent) _ = acceptHome("USB storage requested during startup");
+}
+
 pub fn stop() void {
-    if (persistent or trial) iv.ClearTimerEx(checkServices, null);
+    if (checking) iv.ClearTimerEx(checkServices, null);
+    checking = false;
 }
