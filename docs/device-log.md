@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Applications menu cleanup.** Verified AppleDouble signatures on `applications/._Launcher.app`, `applications/._Kaft-Autostart.app` and `applications/._kaft.app`. Backed up all three privately as the original app names with an extra `.appledouble` suffix, compared bytes and removed only these sidecars. Restore each backup to its original dot-underscore path to reverse. All three executable files stayed byte-identical. No dot-underscore app entries remained before ejection. Check the refreshed menu on hardware. Check for new sidecars after future Mac transfers.
+
+Kaft appears in both the General group and the pinned bar in the device configuration. Both icon files exist. The observed menu omits all three pinned apps from General. The first launcher timing sample was 138 ms from main through the first FullUpdate call. Physical refresh and input readiness remain unmeasured.
+
 **First launcher test.** The owner confirmed startup, frontlight control, dark theme and opening Kaft. The Applications screen also showed `@._Launcher`, `@._kaft` and `@._Kaft-Autostart`. The first Launcher entry did nothing. Check for AppleDouble metadata in `applications/` on the next USB connection. Verify the file signatures and save copies privately before removing any sidecars. Keep the actual apps. Startup timing, wake and duplicate launch suppression still need hardware checks.
 
 **Standalone launcher trial.** Installed `applications/Launcher.app` from f04dc95, created `applications/launcher-poc/` for the theme marker and timing log, and added the empty `system/kaft-autostart.disabled` flag to pause delayed Kaft startup. All three paths were absent. Saved the baseline privately. No existing files needed copying. The installed desktop wrapper matched the repository. Home, USB mode and firmware book restoration remain unchanged.
