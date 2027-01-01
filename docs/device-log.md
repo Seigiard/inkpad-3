@@ -2,7 +2,7 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
-**Applications menu cleanup.** Verified AppleDouble signatures on `applications/._Launcher.app`, `applications/._Kaft-Autostart.app` and `applications/._kaft.app`. Backed up all three privately as the original app names with an extra `.appledouble` suffix, compared bytes and removed only these sidecars. Restore each backup to its original dot-underscore path to reverse. All three executable files stayed byte-identical. No dot-underscore app entries remained before ejection. Check the refreshed menu on hardware. Check for new sidecars after future Mac transfers.
+**Applications menu cleanup.** Verified AppleDouble signatures on `applications/._Launcher.app`, `applications/._Kaft-Autostart.app` and `applications/._kaft.app`. Backed up all three privately as the original app names with an extra `.appledouble` suffix, compared bytes and removed only these sidecars. Restore each backup to its original dot-underscore path to reverse. All three executable files stayed byte-identical. No dot-underscore app entries remained before ejection. The owner confirmed that the duplicate entries disappeared after ejection. Check for new sidecars after future Mac transfers.
 
 Kaft appears in both the General group and the pinned bar in the device configuration. Both icon files exist. The observed menu omits all three pinned apps from General. The first launcher timing sample was 138 ms from main through the first FullUpdate call. Physical refresh and input readiness remain unmeasured.
 
