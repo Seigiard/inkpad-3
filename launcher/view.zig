@@ -1,3 +1,4 @@
+const wifi = @import("wifi.zig");
 const iv = @import("ink.zig").iv;
 const controls = @import("controls.zig");
 const Box = controls.Box;
@@ -62,6 +63,15 @@ fn toggle(id: Control, name: [*:0]const u8, on: bool) void {
                 }
             }
         }
+    } else if (id == .wifi) {
+        for (0..3) |n| {
+            const i: i32 = @intCast(n);
+            const w = 30 - i * 10;
+            const y = cy - 22 + i * 12;
+            var x: i32 = -w;
+            while (x <= w) : (x += 1) iv.FillArea(90 + x, y + @divTrunc(x * x, 3 * w), 1, 6, ink);
+        }
+        pill(85, cy + 15, 10, 10, ink);
     } else {
         pill(64, cy - 24, 48, 48, ink);
         pill(76, cy - 32, 44, 44, paper);
@@ -192,7 +202,20 @@ pub fn status() void {
     }
 }
 
-pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8) void {
+pub fn network(display: wifi.Display) void {
+    const b = Control.wifi.box();
+    iv.FillArea(b.x, b.y, b.w, b.h, paper);
+    toggle(.wifi, "Wi-Fi", display.powered());
+    const arrow = display.powered() and display.pending == null;
+    var area = Control.network.box();
+    if (arrow) {
+        area.w -= 64;
+        text(Control.network.box(), label, ink, iv.ALIGN_RIGHT, "›");
+    }
+    text(area, small, ink, iv.ALIGN_RIGHT | iv.DOTS, display.label());
+}
+
+pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8, display: wifi.Display) void {
     paper = if (night) iv.BLACK else iv.WHITE;
     ink = if (night) iv.WHITE else iv.BLACK;
     iv.FillArea(0, 0, iv.ScreenWidth(), iv.ScreenHeight(), paper);
@@ -206,6 +229,8 @@ pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8) void {
     lighting(input);
     iv.FillArea(60, 1154, 1284, 3, gray());
     toggle(.theme, "Тёмная тема", night);
+    iv.FillArea(60, 1390, 1284, 3, gray());
+    network(display);
     frame(Control.exit.box(), 4);
     text(Control.exit.box(), label, ink, iv.ALIGN_CENTER, "Выйти");
     iv.FullUpdate();

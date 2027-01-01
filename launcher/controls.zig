@@ -18,6 +18,8 @@ pub const Control = enum {
     brightness,
     warmth,
     theme,
+    wifi,
+    network,
     exit,
 
     pub fn box(self: Control) Box {
@@ -28,12 +30,15 @@ pub const Control = enum {
             .warmth => row(940, 180),
             .schedule => .{ .x = 500, .y = 538, .w = 644, .h = 160 },
             .theme => row(1190, 180),
+            .network => .{ .x = 356, .y = 1410, .w = 788, .h = 156 },
+            .wifi => row(1410, 156),
             .exit => row(1612, 160),
         };
     }
 
     pub fn hit(x: i32, y: i32) ?Control {
         if (Control.schedule.box().contains(x, y)) return .schedule;
+        if (Control.network.box().contains(x, y)) return .network;
         for (std.enums.values(Control)) |item| {
             if (!item.box().contains(x, y)) continue;
             if ((item == .brightness or item == .warmth) and (x < track_start - 48 or x > track_end + 48)) return null;
@@ -167,4 +172,16 @@ test "touching the brightness caption cannot switch the light off" {
     input.down(110, 810);
     // #then
     try std.testing.expectEqual(null, input.up(110, 810));
+}
+
+test "the network name opens the chooser independently of the power switch" {
+    // #given
+    var input: Input = .{};
+    // #when
+    input.down(750, 1480);
+    const choose = input.up(750, 1480);
+    input.down(1240, 1480);
+    const power = input.up(1240, 1480);
+    // #then
+    try std.testing.expectEqual([_]?Control{ .network, .wifi }, [_]?Control{ choose, power });
 }

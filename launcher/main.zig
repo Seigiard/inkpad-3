@@ -1,3 +1,5 @@
+const wifi = @import("wifi.zig");
+const std = @import("std");
 const ink = @import("ink.zig");
 const iv = ink.iv;
 const controls = @import("controls.zig");
@@ -46,9 +48,32 @@ fn launch() void {
     }
 }
 
+var network: wifi.Display = .{};
+var settling: u8 = 0;
+
+fn pollNetwork(_: ?*anyopaque) callconv(.c) void {
+    iv.ClearTimerEx(pollNetwork, null);
+    if (!visible or closing or !view.portrait()) return;
+    const next = wifi.observe();
+    if (!std.meta.eql(next, network)) {
+        network = next;
+        view.network(network);
+        const b = controls.Control.wifi.box();
+        iv.PartialUpdate(b.x, b.y, b.w, b.h);
+    }
+    if (settling > 0) settling -= 1;
+    if (wifi.active() or settling > 0 or network.state == .connecting)
+        iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 1000);
+}
+
 fn action(id: controls.Control, x: i32) void {
     switch (id) {
         .read => launch(),
+        .wifi, .network => {
+            if (id == .wifi) wifi.toggle() else wifi.choose();
+            settling = 10;
+            pollNetwork(null);
+        },
         .exit => iv.CloseApp(),
         .theme => {
             night = !night;
@@ -58,7 +83,7 @@ fn action(id: controls.Control, x: i32) void {
             } else {
                 _ = iv.unlink(data ++ "night");
             }
-            view.draw(input, night, notice);
+            view.draw(input, night, notice, network);
             painted = input;
         },
         .brightness, .light, .warmth, .schedule => {
@@ -105,6 +130,7 @@ fn refresh(_: ?*anyopaque) callconv(.c) void {
     iv.PartialUpdate(60, 24, 1284, 104);
     readLight();
     repaintLight();
+    pollNetwork(null);
     scheduleRefresh();
 }
 
@@ -141,9 +167,13 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             }
             input.held = null;
             readLight();
-            view.draw(input, night, notice);
+            view.draw(input, night, notice, network);
             painted = input;
-            if (view.portrait()) scheduleRefresh();
+            if (view.portrait()) {
+                scheduleRefresh();
+                iv.ClearTimerEx(pollNetwork, null);
+                iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 100);
+            }
             if (!measured and view.portrait()) {
                 measured = true;
                 recordStart();
@@ -154,15 +184,18 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             input.held = null;
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);
+            iv.ClearTimerEx(pollNetwork, null);
             if (kind == iv.EVT_USBSTORE_IN) {
                 closing = true;
                 iv.CloseApp();
             }
         },
+        iv.EVT_NET_CONNECTED, iv.EVT_NET_DISCONNECTED, iv.EVT_PANEL_NETWORK => pollNetwork(null),
         iv.EVT_PANEL_FRONT_LIGHT, iv.EVT_FOCUS => {
             if (ready and visible and view.portrait()) {
                 readLight();
                 repaintLight();
+                pollNetwork(null);
             }
         },
         iv.EVT_POINTERDOWN => if (visible) {
@@ -179,6 +212,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
         iv.EVT_EXIT => {
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);
+            iv.ClearTimerEx(pollNetwork, null);
             view.close();
         },
         else => {},

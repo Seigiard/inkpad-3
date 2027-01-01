@@ -10,6 +10,8 @@ Run from the repository root with Python 3, pip, curl and shasum. The script dow
 ./launcher/build.sh
 build/launcher/tools/ziglang/zig test launcher/controls.zig
 build/launcher/tools/ziglang/zig test launcher/controls.zig -O ReleaseSmall
+build/launcher/tools/ziglang/zig test launcher/radio.zig
+build/launcher/tools/ziglang/zig test launcher/radio.zig -O ReleaseSmall
 ```
 
 Only copy the ARM executable. The firmware supplies the runtime libraries. The test binary runs on the host.
