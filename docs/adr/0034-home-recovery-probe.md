@@ -13,3 +13,7 @@ Use the existing wrapper and a separate build from `./launcher/build.sh --home-p
 5. Restore the backed-up executable, remove any unused probe ticket and verify before ejecting. Use [stock recovery](../recovery.md#persistent-home) if necessary.
 
 This test covers process death only. Leave restart limits and hang detection unchanged until the firmware behavior is known.
+
+## Result on PB740 U740.6.8.4473
+
+One controlled process death recovered without a separate supervisor or manual restart. The owner observed the return before USB reconnection. See the [device log](../device-log.md) for timings and limits. This confirms a single restart only.
