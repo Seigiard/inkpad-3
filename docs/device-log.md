@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**InkView Gallery trial.** Installed [the standalone gallery](../optional/inkview-gallery/README.md) at the unused `applications/InkViewGallery.app` path. No previous file to back up. Removed the generated `applications/._InkViewGallery.app` after verifying the AppleDouble header. Checked executable access, identical bytes and SHA-256 178ad499fdedfdf5aba478399c1d418e83fa3f899babebce035c1bd5f215a79a. Launcher and the Home wrapper matched their previous hashes before and after transfer. Ejected. Remove the matching gallery executable to reverse.
+
+The ARM simulation used a substitute InkView library. It checked the 12 touch targets, swipe cancellation, timers, exit and temporary config cleanup. Native rendering and interaction still need hardware confirmation. The frontlight sample opens live system controls.
+
 **Shared overlay.** The owner confirmed dimming, reboot and book opening with the previous build. Verified both Launcher and Home wrapper hashes. Backed up and verified `applications/Launcher.app` under private PB740-shared-overlay-20270101. Restore that binary to revert. Staged [0031](adr/0031-shared-overlay.md) at `applications/Launcher.overlay-new`, replaced the executable and removed the verified AppleDouble file `applications/._Launcher.app`. Verified executable access, identical bytes and SHA-256 23011a7691e11410a207663c85ea6866c1799ebbb51149480bef677fa154ccdc. Ejected. No boot or preference changes.
 
 All 15 host tests passed in both modes. ARM simulation checked the unchanged button and centered caption after dimming on manual and automatic launch, Home, timeout and power actions. Hardware confirmation of the reader overlay is pending.
