@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**First launcher test.** The owner confirmed startup, frontlight control, dark theme and opening Kaft. The Applications screen also showed `@._Launcher`, `@._kaft` and `@._Kaft-Autostart`. The first Launcher entry did nothing. Check for AppleDouble metadata in `applications/` on the next USB connection. Verify the file signatures and save copies privately before removing any sidecars. Keep the actual apps. Startup timing, wake and duplicate launch suppression still need hardware checks.
+
 **Standalone launcher trial.** Installed `applications/Launcher.app` from f04dc95, created `applications/launcher-poc/` for the theme marker and timing log, and added the empty `system/kaft-autostart.disabled` flag to pause delayed Kaft startup. All three paths were absent. Saved the baseline privately. No existing files needed copying. The installed desktop wrapper matched the repository. Home, USB mode and firmware book restoration remain unchanged.
 
 Compared the 10,108-byte executable byte for byte, checked the empty flag and ejected successfully. Hardware launch, foreground input, brightness, theme, wake and visible startup time remain unverified. Follow the [walkthrough](specs/launcher-poc.md). To roll back, restore the previous light state and remove only the trial files and flag per the [manifest](../launcher/README.md#first-install-and-rollback).
