@@ -6,7 +6,7 @@ Kaft used to start directly from Home. Only the manual button changed its captio
 
 [State](../../launcher/state.zig) owns the visible screen, orientation, header, theme, light and gestures, network, sync snapshot, selected reader and launch phase. The reducer consumes actions and returns an effect without calling the firmware. Dispatch compares the previous and current states, renders first and then runs the effect. Device readings and completion events feed back as actions. Keep timer handles, worker processes, boot guards and native menu internals outside the tree.
 
-Read the boot preference before the first frame. Waiting for services and opening the reader both show a dimmed background and block taps. Keep the primary caption at full contrast. Only request Kaft after the service check and guard removal. A manual tap uses the selected reader. Choosing Kaft in Applications uses the same launch effect. Hide and USB discard the request. Failure or a 15-second timeout restores the controls. Home returns to idle.
+Read the boot preference before the first frame. Waiting for services and opening the reader both show a dimmed background and block taps. The initial full-contrast button was superseded by [0031](0031-shared-overlay.md). Only request Kaft after the service check and guard removal. A manual tap uses the selected reader. Choosing Kaft in Applications uses the same launch effect. Hide and USB discard the request. Failure or a 15-second timeout restores the controls. Home returns to idle.
 
 Full frames cost more on E Ink. Update only changed rows between full frames. While busy, keep device readings current without drawing over the dimmed background. Use the latest snapshot on return.
 

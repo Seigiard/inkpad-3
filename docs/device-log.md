@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Shared overlay.** The owner confirmed dimming, reboot and book opening with the previous build. Verified both Launcher and Home wrapper hashes. Backed up and verified `applications/Launcher.app` under private PB740-shared-overlay-20270101. Restore that binary to revert. Staged [0031](adr/0031-shared-overlay.md) at `applications/Launcher.overlay-new`, replaced the executable and removed the verified AppleDouble file `applications/._Launcher.app`. Verified executable access, identical bytes and SHA-256 23011a7691e11410a207663c85ea6866c1799ebbb51149480bef677fa154ccdc. Ejected. No boot or preference changes.
+
+All 15 host tests passed in both modes. ARM simulation checked the unchanged button and centered caption after dimming on manual and automatic launch, Home, timeout and power actions. Hardware confirmation of the reader overlay is pending.
+
 **Power feedback.** Confirmed the previous Launcher and Home wrapper hashes. Backed up and verified `applications/Launcher.app` under private PB740-power-overlay-20270101. Restore that executable to roll back. Staged [0030](adr/0030-power-overlay.md) at `applications/Launcher.power-new`, renamed it over the executable and removed the generated AppleDouble file `applications/._Launcher.app` after checking its header. Verified executable access, identical bytes and SHA-256 f0829cc09f61e3f6b060c893de51be651e18fcc206078507752c6bed732eea52. Ejected. No settings or boot files changed.
 
 All 15 host tests passed in both modes. ARM simulation checked caption, dimming and panel wait before power requests, timeout recovery, Home fallback, Kaft and USB during sync. Actual E Ink feedback after confirmation remains unverified.

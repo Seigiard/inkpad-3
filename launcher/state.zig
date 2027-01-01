@@ -23,7 +23,7 @@ pub const Phase = union(enum) {
 
     pub fn overlayText(self: Phase) ?[*:0]const u8 {
         return switch (self) {
-            .waiting, .opening => "Открываем…",
+            .waiting, .opening => "Открываем читалку…",
             .power => |op| switch (op) {
                 .reboot => "Перезагружаем…",
                 .shutdown => "Выключаем…",
