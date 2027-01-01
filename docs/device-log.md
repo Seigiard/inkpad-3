@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Native UI acceptance.** The owner reported that the integrated Launcher worked on the device. Individual hardware scenarios were not recorded separately.
+
 **Native Launcher UI.** The owner confirmed the updated gallery worked. Verified the previous Launcher, gallery and Home wrapper hashes. Backed up and verified `applications/Launcher.app` under private PB740-native-ui-20270101. Restore that executable to revert. Staged [0032](adr/0032-native-launcher-ui.md) at `applications/Launcher.native-new`, replaced the executable and removed the generated `applications/._Launcher.app` after AppleDouble header verification. Checked executable access, identical bytes, SHA-256 63a00e10db5aff39997e2468b1cd07a783d2c7886f5c9f8dd83422b5ea02c628 and unchanged Home wrapper. Ejected. Kept the gallery and all preferences.
 
 Both host modes passed 16 tests. The ARM harness simulated 21 apps, list exit, the library request, reader persistence, selection marking, Kaft launch, shade request, power cancellation and confirmation, fallback and USB sync handoff. Hardware checks remain for native event delivery, layout, Home and USB while browsing.

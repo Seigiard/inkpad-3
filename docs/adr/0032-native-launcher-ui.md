@@ -1,6 +1,6 @@
 # Use native InkView lists, menus and confirmations in Launcher
 
-2027-01-01. Experimental on PB740 U740.6.8.4473. Updates [0014](0014-launcher-footer.md) and [0015](0015-app-discovery.md).
+2027-01-01. Accepted on PB740 U740.6.8.4473. Updates [0014](0014-launcher-footer.md) and [0015](0015-app-discovery.md).
 
 The owner confirmed the [gallery](../../optional/inkview-gallery/README.md) after the editor and lighting fixes. Native controls can replace manual paging and confirmation menus. Keep the existing quick controls, inline sync status and [shared overlay](0031-shared-overlay.md). A second settings editor would duplicate controls. The sync worker does not provide an accurate completion percentage.
 
