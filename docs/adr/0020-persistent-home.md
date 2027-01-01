@@ -1,6 +1,6 @@
 # 0020 Keep Launcher as Home after a successful service check
 
-Amended by [0023](0023-check-services-early.md) for early service checks, [0021](0021-early-usb.md) for early USB storage requests and [0022](0022-early-power.md) for confirmed power actions.
+Amended by [0024](0024-home-usb-runtime.md) for execution outside the exported volume, [0023](0023-check-services-early.md) for early service checks, [0021](0021-early-usb.md) for early USB storage requests and [0022](0022-early-power.md) for confirmed power actions.
 
 Experimental on PB740 U740.6.8.4473, 2027-01-01. Supersedes [0017](0017-one-shot-home.md) for normal use.
 

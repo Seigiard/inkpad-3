@@ -58,4 +58,31 @@ test "$rc" = 42
 "$desktop"
 "$desktop"
 test "$(cat /tmp/events)" = "$(printf 'trial --home\nstock\nstock')"
+
+# #given
+rmdir applications/launcher-poc/home.pending
+cat >applications/Launcher.app <<'APP'
+#!/bin/sh
+set -eu
+mv /mnt/ext1/applications/Launcher.app /mnt/ext1/applications/offline
+for link in /proc/$$/cwd /proc/$$/exe /proc/$$/fd/*; do
+    case "$(readlink "$link")" in /mnt/ext1*) exit 12 ;; esac
+done
+echo running >>/tmp/events
+APP
+# #when
+"$desktop"
+# #then
+test "$(tail -1 /tmp/events)" = running
+
+# #given
+mv applications/offline applications/Launcher.app
+rmdir applications/launcher-poc/home.pending
+mkdir /tmp/fail
+printf '%s\n' '#!/bin/sh' 'exit 1' >/tmp/fail/cp
+chmod +x /tmp/fail/cp
+# #when
+PATH=/tmp/fail:$PATH "$desktop"
+# #then
+test "$(tail -1 /tmp/events)" = stock
 TEST

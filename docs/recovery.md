@@ -77,6 +77,8 @@ If the UI is unavailable, restart using the physical power button. The original 
 
 ## Persistent Home
 
+For the [USB runtime experiment](adr/0024-home-usb-runtime.md), the PB740-usb-runtime-20270101 backup contains the prior wrapper, executable and empty disable flag. To undo, restore `applications/launcher-poc/home.disabled` first, then the matching `system/bin/bookshelf.app` and `applications/Launcher.app`. Verify and eject. Reboot to clear temporary files. After a successful PC link, inspect `applications/launcher-poc/home.log` on the following connection for events saved across the previous handoff.
+
 Use **Настройки → Вернуться в PocketBook → Вернуть и перезагрузить**. Stop sync first. This writes `applications/launcher-poc/home.disabled` before reboot. If reboot does not start, restart with the power button.
 
 If Launcher hangs during startup, restart with the power button. A pending launch sends the next desktop request to PocketBook. The guard can clear immediately after the first frame. A forced restart after that point does not guarantee recovery. Use the menu or USB when available. Avoid interrupting any storage transfer. A broken filesystem or a hang before the wrapper runs is outside this mechanism.

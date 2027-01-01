@@ -12,6 +12,8 @@ pub var persistent = false;
 pub var trial = false;
 
 pub fn disable() bool {
+    trace("stock requested");
+    saveTrace();
     const file = iv.fopen(dir ++ "home.disabled", "w") orelse return false;
     if (iv.fclose(file) != 0) return false;
     std.os.linux.sync();
@@ -31,6 +33,34 @@ fn log(message: [*:0]const u8) void {
     const file = iv.fopen(dir ++ "home.log", "a") orelse return;
     defer _ = iv.fclose(file);
     _ = iv.fprintf(file, "%ld %s\n", iv.time(null), message);
+}
+
+// USB handoff can unmount ext1 before the exit event. Keep diagnostics in RAM.
+const trace_path = "/tmp/inkpad-home/events";
+
+pub fn trace(event: [*:0]const u8) void {
+    if (!persistent) return;
+    const file = iv.fopen(trace_path, "a") orelse return;
+    defer _ = iv.fclose(file);
+    const Usb = *align(1) const fn () callconv(.c) c_int;
+    const connected: ?Usb = @ptrCast(iv.dlsym(null, "IsUSBconnected"));
+    const usb: c_int = if (connected) |get| get() else -1;
+    _ = iv.fprintf(file, "%ld %s usb=%d charging=%d\n", iv.time(null), event, usb, iv.IsCharging());
+}
+
+fn saveTrace() void {
+    if (!persistent) return;
+    var buf: [4096]u8 = undefined;
+    const src = iv.fopen(trace_path, "rb") orelse return;
+    defer _ = iv.fclose(src);
+    const dst = iv.fopen(dir ++ "home.log", "a") orelse return;
+    defer _ = iv.fclose(dst);
+    while (true) {
+        const n = iv.fread(&buf, 1, buf.len, src);
+        if (n == 0) break;
+        if (iv.fwrite(&buf, 1, n, dst) != n) return;
+    }
+    if (iv.ferror(src) == 0 and iv.fflush(dst) == 0) _ = iv.unlink(trace_path);
 }
 
 fn read(path: [*:0]const u8, buf: []u8) ?[]const u8 {
@@ -71,6 +101,7 @@ pub fn arm() bool {
 }
 
 pub fn init() void {
+    saveTrace();
     checking = persistent or trial;
     if (checking) iv.SetHardTimerEx("home-frame", checkServices, null, 15000);
 }
@@ -81,8 +112,9 @@ pub fn firstFrame() void {
     iv.ClearTimerEx(checkServices, null);
     const command: ?Command = @ptrCast(iv.dlsym(null, "iv_ipc_cmd"));
     if (command) |send| {
-        _ = send(iv.MSG_START_SERVICES, 0);
-        log("services requested");
+        const rc = send(iv.MSG_START_SERVICES, 0);
+        var message: [64]u8 = undefined;
+        log(std.fmt.bufPrintZ(&message, "services requested rc={d}", .{rc}) catch "services requested");
         if (persistent) {
             retry = 0;
             checkServices(null);

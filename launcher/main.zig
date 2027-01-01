@@ -212,6 +212,11 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
+            home.trace(switch (kind) {
+                iv.EVT_USBSTORE_IN => "USB storage in",
+                iv.EVT_HIDE => "hide",
+                else => "background",
+            });
             if (kind == iv.EVT_USBSTORE_IN) {
                 home.usbStoreIn();
                 sync.stop();
@@ -239,6 +244,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.CloseApp();
         },
         iv.EVT_EXIT => {
+            home.trace("exit");
             home.stop();
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);
