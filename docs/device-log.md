@@ -2,7 +2,7 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
-**Launcher sync trial.** Installed a9748ed to run Syncthing from Launcher and the stock Sync shortcut. Updated `applications/Launcher.app`, `applications/sync.app` and the Kaft menus in `applications/kaft/frontend/ui/kaft/{library,settings}.lua`. Removed `applications/kaft/plugins/syncthing.koplugin/`. Preserved pairing, books and the disabled Kaft startup marker. Verified the seven originals against a private backup, compared all installed bytes, checked for duplicate app sidecars and ejected. Use the [backup to roll back](recovery.md#restore-the-kaft-sync-plugin).
+**Launcher sync trial.** The owner confirmed that sync worked on PB740. Individual error and cancellation scenarios remain unconfirmed. Installed a9748ed to run Syncthing from Launcher and the stock Sync shortcut. Updated `applications/Launcher.app`, `applications/sync.app` and the Kaft menus in `applications/kaft/frontend/ui/kaft/{library,settings}.lua`. Removed `applications/kaft/plugins/syncthing.koplugin/`. Preserved pairing, books and the disabled Kaft startup marker. Verified the seven originals against a private backup, compared all installed bytes, checked for duplicate app sidecars and ejected. Use the [backup to roll back](recovery.md#restore-the-kaft-sync-plugin).
 
 Host tests and an ARM simulation passed. Check a real transfer with Wi-Fi initially off, a cancellation with Wi-Fi on and the new book in the reopened library. Stop sync before USB export. See [ADR 0013](adr/0013-launcher-sync.md).
 
