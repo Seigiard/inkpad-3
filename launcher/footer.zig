@@ -150,11 +150,19 @@ fn pick(id: c_int) callconv(.c) void {
     }
 }
 
-var actions = [_]iv.imenu{ item(0, "Питание"), item(1, "Выключить"), item(2, "Перезагрузить"), .{} };
+var actions = [_]iv.imenu{ item(0, "Питание"), item(3, "Сон"), item(1, "Выключить"), item(2, "Перезагрузить"), .{} };
 var confirmation = [_]iv.imenu{ item(0, ""), item(1, "Отмена"), item(2, ""), .{} };
 
 pub fn power() void {
-    show(&actions, confirm);
+    show(&actions, powerAction);
+}
+
+fn powerAction(id: c_int) callconv(.c) void {
+    if (id == 3) {
+        if (!blocked()) _ = iv.SendGlobalRequest(iv.REQ_KEYLOCK);
+    } else {
+        confirm(id);
+    }
 }
 
 fn blocked() bool {

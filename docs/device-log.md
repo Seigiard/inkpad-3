@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Sleep trial staged.** Updated `applications/Launcher.app` for [firmware sleep](adr/0018-sleep.md). Restaged `applications/launcher-poc/home.previous` and `applications/launcher-poc/home.new` for another optional one-shot boot. Verified private backups of Launcher and `system/bin/bookshelf.app`. Left the active wrapper unchanged. Removed three new AppleDouble files after checking signatures, verified bytes and executable access and ejected. ARM simulation confirmed a single lock request, power cancellation and Home recovery. Verify wake on hardware. [Restore the previous Launcher and move the staged files off the device](recovery.md#one-shot-home-trial) to undo.
+
+**Second Home trial.** The owner confirmed that Launcher appeared at boot, long Home opened the task manager and short Home returned from Kaft to Launcher. Choosing shutdown and switching the device on again restored the stock desktop. The log confirmed the task manager and the live wrapper matched the original. Sleep and wake remain unverified.
+
 **First Home trial and repeat staging.** The trial logged a service request 14 seconds after arming and found the task manager 15 seconds later. The owner reported PC link and the Mac mounted the PB740 volume. The original `system/bin/bookshelf.app` matched both the private backup and repository. Both trial files had been consumed. This confirms file restoration. Check the visible stock desktop separately.
 
 Saved the current Launcher, wrapper and two timing and trial logs privately. Restaged only `applications/launcher-poc/home.previous` and `applications/launcher-poc/home.new` for the Home and sleep checks. Removed their newly generated AppleDouble sidecars after signature checks. Verified both files, executable access and unchanged desktop wrapper, then ejected. No trial armed from the Mac. [Rollback](recovery.md#one-shot-home-trial).

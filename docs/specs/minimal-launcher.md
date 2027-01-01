@@ -20,7 +20,7 @@ Use Russian labels, high contrast and large touch targets. Fit the layout withou
 | Appearance | **Тёмная тема** | Toggle the launcher palette. Keep each reader's own night mode independent. |
 | Network | **Wi-Fi**, current state and network name when available | Tap the Wi-Fi label or switch to toggle power. The network name and status are read-only. Choose a different network in PocketBook settings. Distinguish radio on, connecting and connected. |
 | Sync | **Syncthing**, latest result and time, **Синхронизировать** | Start a session in place. Show progress and **Остановить** while active. Hide the action if the integration is absent. |
-| Footer | **Приложения**, **Настройки**, **Питание** | Open the app list, settings or power menu. Confirm restart and shutdown. |
+| Footer | **Приложения**, **Настройки**, **Питание** | Open the app list, settings or power menu. Offer **Сон** through the firmware lock action. Confirm restart and shutdown. |
 
 Default to Wi-Fi and Bluetooth off. Leave Bluetooth controls in PocketBook settings. Omit airplane mode. Respect manual changes on wake and on return from other apps. Only a user-requested sync may turn Wi-Fi on automatically. Sync never changes Bluetooth.
 
