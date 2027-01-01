@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**First Home trial and repeat staging.** The trial logged a service request 14 seconds after arming and found the task manager 15 seconds later. The owner reported PC link and the Mac mounted the PB740 volume. The original `system/bin/bookshelf.app` matched both the private backup and repository. Both trial files had been consumed. This confirms file restoration. Check the visible stock desktop separately.
+
+Saved the current Launcher, wrapper and two timing and trial logs privately. Restaged only `applications/launcher-poc/home.previous` and `applications/launcher-poc/home.new` for the Home and sleep checks. Removed their newly generated AppleDouble sidecars after signature checks. Verified both files, executable access and unchanged desktop wrapper, then ejected. No trial armed from the Mac. [Rollback](recovery.md#one-shot-home-trial).
+
 **One-shot Home trial staged, not armed.** Installed 19b528d over `applications/Launcher.app`. Added `applications/launcher-poc/home.previous` (verified desktop wrapper) and `applications/launcher-poc/home.new` (trial script). Both paths were absent. Confirmed `system/bin/bookshelf.app` stayed byte-identical to the previous wrapper and Kaft delayed startup was disabled. Saved a verified private snapshot of launcher and desktop files before writing. Removed the three new AppleDouble sidecars after signature checks. Compared bytes, checked executable access and ejected. See [decision](adr/0017-one-shot-home.md) and [rollback](recovery.md#one-shot-home-trial).
 
 Seven previous standalone startup samples across builds measured 138, 138, 163, 179, 163, 152 and 167 ms through the first FullUpdate return. Maximum 179 ms. Physical input readiness remains unmeasured.
