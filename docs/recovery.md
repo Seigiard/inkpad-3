@@ -77,6 +77,8 @@ If the UI is unavailable, restart using the physical power button. The original 
 
 ## Persistent Home
 
+With [0035](adr/0035-home-crash-loop.md), two unclean restarts less than a minute apart leave PocketBook as Home. Check the private `applications/launcher-poc/home.log` for “repeated Home failure”. Keep stock active until the cause is understood. To retry over USB, back up and move the empty `applications/launcher-poc/home.pending` directory off the device, eject and reboot. Leave any intentional `home.disabled` in place unless explicitly re-enabling Launcher.
+
 For the [USB runtime experiment](adr/0024-home-usb-runtime.md), the PB740-usb-runtime-20270101 backup contains the prior wrapper, executable and empty disable flag. To undo, restore `applications/launcher-poc/home.disabled` first, then the matching `system/bin/bookshelf.app` and `applications/Launcher.app`. Verify and eject. Reboot to clear temporary files. After a successful PC link, inspect `applications/launcher-poc/home.log` on the following connection for events saved across the previous handoff.
 
 Use **Настройки → Вернуться в PocketBook → Вернуть и перезагрузить**. Stop sync first. This writes `applications/launcher-poc/home.disabled` before reboot. If reboot does not start, restart with the power button.

@@ -187,6 +187,12 @@ fn acceptHome(reason: [*:0]const u8) bool {
     return true;
 }
 
+const running = "/tmp/inkpad-home/running";
+
+pub fn cleanExit() void {
+    if (persistent) _ = iv.unlink(running);
+}
+
 fn checkServices(_: ?*anyopaque) callconv(.c) void {
     if (!checking) return;
     const ready = requested and managerReady();
@@ -200,6 +206,18 @@ fn checkServices(_: ?*anyopaque) callconv(.c) void {
         log("no portrait frame, leaving Home");
         iv.CloseApp();
     } else if (ready) {
+        // Arm before clearing home.pending so a crash always leaves a guard.
+        if (persistent) {
+            const marker = iv.fopen(running, "w") orelse {
+                log("cannot arm runtime guard");
+                iv.CloseApp();
+                return;
+            };
+            if (iv.fclose(marker) != 0) {
+                iv.CloseApp();
+                return;
+            }
+        }
         if (!acceptHome("task manager present")) iv.CloseApp() else if (persistent) {
             if (probe) {
                 accepted = true;
@@ -224,6 +242,7 @@ pub fn beforePowerChange() void {
 }
 
 pub fn usbStoreIn() void {
+    cleanExit();
     if (!checking) return;
     stop();
     if (persistent) _ = acceptHome("USB storage requested during startup");

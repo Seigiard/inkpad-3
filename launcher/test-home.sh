@@ -78,6 +78,46 @@ test "$(tail -1 /tmp/events)" = running
 # #given
 mv applications/offline applications/Launcher.app
 rmdir applications/launcher-poc/home.pending
+# #given A ready Home that dies without a normal InkView exit.
+cat >applications/Launcher.app <<'APP'
+#!/bin/sh
+set -eu
+touch /tmp/inkpad-home/running
+rmdir /mnt/ext1/applications/launcher-poc/home.pending
+echo ready >>/tmp/events
+kill -KILL $$
+APP
+: >/tmp/events
+# #when
+for n in 1 2; do
+    rc=0
+    "$desktop" || rc=$?
+    test "$rc" = 137
+done
+"$desktop"
+# #then
+test "$(cat /tmp/events)" = "$(printf 'ready\nready\nstock')"
+# A cold boot clears RAM but must not re-enable a crashing Home.
+rm -rf /tmp/inkpad-home
+"$desktop"
+test "$(tail -1 /tmp/events)" = stock
+rmdir applications/launcher-poc/home.pending
+
+# #given A prior restart at least one minute ago.
+mkdir /tmp/inkpad-home
+read -r uptime rest </proc/uptime
+echo "$((${uptime%%.*} - 60))" >/tmp/inkpad-home/last-failure
+touch /tmp/inkpad-home/running
+: >/tmp/events
+# #when
+rc=0
+"$desktop" || rc=$?
+# #then
+test "$rc" = 137
+test "$(cat /tmp/events)" = ready
+rm -rf /tmp/inkpad-home
+
+# #given
 mkdir /tmp/fail
 printf '%s\n' '#!/bin/sh' 'exit 1' >/tmp/fail/cp
 chmod +x /tmp/fail/cp

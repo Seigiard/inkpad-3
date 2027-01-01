@@ -257,6 +257,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(pollNetwork, null);
             footer.close();
             view.close();
+            home.cleanExit();
         },
         else => {},
     }
