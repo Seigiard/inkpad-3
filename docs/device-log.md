@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Standalone launcher trial.** Installed `applications/Launcher.app` from f04dc95, created `applications/launcher-poc/` for the theme marker and timing log, and added the empty `system/kaft-autostart.disabled` flag to pause delayed Kaft startup. All three paths were absent. Saved the baseline privately. No existing files needed copying. The installed desktop wrapper matched the repository. Home, USB mode and firmware book restoration remain unchanged.
+
+Compared the 10,108-byte executable byte for byte, checked the empty flag and ejected successfully. Hardware launch, foreground input, brightness, theme, wake and visible startup time remain unverified. Follow the [walkthrough](specs/launcher-poc.md). To roll back, restore the previous light state and remove only the trial files and flag per the [manifest](../launcher/README.md#first-install-and-rollback).
+
 **Restart after USB.** At 11:16:07 the desktop started again. The wrapper logged “already attempted this boot” and skipped Kaft. The owner saw no reader. The earlier guard consumed the boot attempt even when Kaft was already running at 11:15:11. Reproduced that sequence on the Mac. With the new guard the second request launched Kaft after the earlier process exited. Two overlapping requests launched one copy.
 
 Backed up and replaced only `system/bin/bookshelf.app`. ShellCheck and syntax checks passed. Verified the transferred bytes and ejected. The owner confirmed that Kaft appeared on the first USB disconnect test after this change. Restore the wrapper from `c982011` to revert. [Decision](adr/0009-desktop-restart.md).
