@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Wi-Fi trial.** The owner reported that the second screen build worked. The second startup sample was 138 ms through FullUpdate. Backed up the matching second executable privately. Installed 8fc1771 over `applications/Launcher.app` for manual Wi-Fi control. Verified bytes and executable access, found no duplicate app entries and ejected. The desktop wrapper and disabled startup marker remain in place.
+
+Nine host tests passed in both build modes. ARM simulation exercised switching, a missing agent, duplicate taps and a simulated chooser. Verify actual network selection, name display, return to Launcher and power off on PB740. Restore the previous radio setting and the backed-up second executable to undo. See [ADR 0012](adr/0012-wifi.md).
+
 **Second standalone launcher build.** Updated only `applications/Launcher.app` to d81174c for the status line, manual warmth and SMARTlight trial. Verified the installed first build against the saved executable and backed it up privately before replacement. The USB settings exposed saved brightness values but no live warmth or automatic mode. The desktop wrapper matched and delayed Kaft launch remained disabled. Compared the installed bytes, verified no duplicate app sidecars and ejected.
 
 Six host tests passed in both build modes. ARM simulation exercised manual and scheduled warmth and fallback to the firmware dialog. Check the real schedule state before adjusting warmth, then verify device readback, charging, wake and Kaft focus. Restore the original light mode and saved executable to roll back. See [ADR 0011](adr/0011-screen-light.md).
