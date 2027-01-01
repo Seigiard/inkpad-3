@@ -194,5 +194,6 @@ fn confirm(id: c_int) callconv(.c) void {
 
 fn execute(id: c_int) callconv(.c) void {
     if ((id != 2 and id != 3) or blocked()) return;
+    home.beforePowerChange();
     if (id == 2) iv.PowerOff() else _ = iv.iv_ipc_request(iv.MSG_REBOOT, 1, null, 0, 0);
 }

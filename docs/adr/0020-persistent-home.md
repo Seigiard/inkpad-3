@@ -1,6 +1,6 @@
 # 0020 Keep Launcher as Home after a successful service check
 
-Amended by [0021](0021-early-usb.md) for early USB storage requests.
+Amended by [0021](0021-early-usb.md) for early USB storage requests and [0022](0022-early-power.md) for confirmed power actions.
 
 Experimental on PB740 U740.6.8.4473, 2027-01-01. Supersedes [0017](0017-one-shot-home.md) for normal use.
 

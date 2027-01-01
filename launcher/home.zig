@@ -114,6 +114,16 @@ fn checkServices(_: ?*anyopaque) callconv(.c) void {
     }
 }
 
+pub fn beforePowerChange() void {
+    if (!persistent or !checking or !requested) return;
+    if (!managerReady()) {
+        log("power requested before task manager ready");
+        return;
+    }
+    stop();
+    _ = acceptHome("task manager present at power request");
+}
+
 pub fn usbStoreIn() void {
     if (!checking) return;
     stop();
