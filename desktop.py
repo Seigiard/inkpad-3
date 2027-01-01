@@ -6,12 +6,17 @@ from pathlib import Path
 source, output = map(Path, sys.argv[1:])
 view = json.loads((source / "view.json").read_bytes())
 bar = json.loads((source / "apps.json").read_bytes())
-if "U_kaft" in view["applications"]:
-    raise SystemExit("Kaft already has a desktop entry. Review it before changing the panel.")
-view["applications"]["U_kaft"] = {"path": "/mnt/ext1/applications/kaft.app", "title": "Kaft"}
+entry = view["applications"].setdefault("U_kaft", {
+    "path": "/mnt/ext1/applications/kaft.app", "title": "Kaft",
+})
+if entry["path"] != "/mnt/ext1/applications/kaft.app":
+    raise SystemExit("Unexpected Kaft launcher")
+entry["icon"] = "/mnt/ext1/applications/icons/desktop_app_kaft.bmp"
+entry["focused_icon"] = "/mnt/ext1/applications/icons/desktop_app_kaft_f.bmp"
 group, = [g for g in view["view"]["groups"] if "U_koreader" in g["apps"]]
-group["apps"].insert(group["apps"].index("U_koreader"), "U_kaft")
-slot, = [a for a in bar["applications"] if a["id"] == "U_koreader"]
+if "U_kaft" not in group["apps"]:
+    group["apps"].insert(group["apps"].index("U_koreader"), "U_kaft")
+slot, = [a for a in bar["applications"] if a["id"] in ("U_koreader", "U_kaft")]
 slot["id"] = "U_kaft"
 output.mkdir(parents=True, exist_ok=False)
 for name, data in [("view", view), ("apps", bar)]:

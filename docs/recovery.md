@@ -27,7 +27,7 @@ Without the private backup, reverse patch 02 in a fresh build directory using `p
 
 ## Resume and desktop
 
-Generate the two desktop files on the Mac with `python3 desktop.py /Volumes/PB740/system/config/desktop build/desktop`. Use a fresh destination. The source must have the previous KOReader shortcut. Inspect the JSON changes before transfer. Install the Kaft application and TXT association before changing the desktop.
+Generate the two desktop files on the Mac with `python3 desktop.py /Volumes/PB740/system/config/desktop build/desktop`. Use a fresh destination. The source can have the KOReader or Kaft shortcut. Run `./icons.sh build/kaft.XXXXXX` with the actual output path from the build. This requires librsvg and ImageMagick 7. Transfer the four BMPs under `applications/icons/` before the JSON files. Inspect the JSON changes before transfer. Install the Kaft application and TXT association before changing the desktop.
 
 Launch Kaft once after ejecting. Power off from the library without exiting Kaft. On boot the firmware should reopen the registered marker. Check the Reading shelf selection and record the result. If the desktop appears, check the last timestamps in `applications/kaft/crash.log` and the firmware setting for opening the last book. Keep book paths private.
 

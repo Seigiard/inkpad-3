@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Shortcut icon.** The owner saw a broken icon and confirmed that Kaft opened. The log shows a book opened. The launch trigger is unknown. Generated four uncompressed 106 × 128 indexed BMPs from Kaft's bundled logo in `applications/icons/`. Added normal and focused icon paths to `system/config/desktop/view.json`. Verified the files and references. Check the rendered result on hardware. Restore the private pre-icon view and move the four added files out to undo this change.
+
 **Resume change after the failed restart.** Installed [patch 03](../patches/03-resume.patch) and `applications/kaft/resume.txt`. Changed `system/config/desktop/view.json` and `apps.json` with [desktop.py](../desktop.py). The bottom bar points to Kaft. KOReader remains in Applications. A private backup holds the five previous files. The marker was new. All six deployed files matched the staging copy. Five simulated startup cases passed on the Mac. The native boot path remains unverified. [Rollback](recovery.md#undo-resume-and-the-shortcut).
 
 **Boot observation.** The owner restarted the reader after the default change. PocketBook showed its desktop with the existing KOReader shortcut. The required result is the most recently read book still in progress, or the Kaft library if none qualifies. File associations alone did not guarantee this. See [ADR 0002](adr/0002-native-launch.md).
