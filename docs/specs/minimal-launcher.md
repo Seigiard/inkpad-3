@@ -94,6 +94,8 @@ If the launcher fails to initialize or repeatedly crashes, automatically fall ba
 
 ### Deployment gates
 
+Start with the [standalone proof of concept](launcher-poc.md). It covers the first owner trial within stage 1.
+
 1. Run as a normal application first. Verify all controls, reader switching and USB. Keep stock Home available.
 2. Before a home replacement trial, identify and back up any current `system/bin/bookshelf.app`. A previous boot wrapper may occupy that path. Prepare a recovery path independent of the new UI and USB. Verify the fallback on a failed launch before testing on the device.
 3. Test the home role with a one-shot trial that defaults back to the previous working desktop on the next boot. Never run two autostart mechanisms. Keep firmware binaries unchanged.
