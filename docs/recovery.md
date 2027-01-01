@@ -27,7 +27,7 @@ Confirm that `applications/koreader.app` and `system/bin/koreader.app` still exi
 
 ## Undo the Home and plugin changes
 
-Restore the pre-default backup of `applications/kaft.app` and the three Lua files named by [patch 02](../patches/02-library.patch). The trial launcher expects the original `KaftBooks` folder. If it is gone, retain the current launcher. Move `system/bin/kaft.app` to a private backup after restoring KOReader associations. Keep the standalone Sync script.
+Restore the pre-default backup of `applications/kaft.app` and the two Lua files named by [patch 02](../patches/02-library.patch). The trial launcher expects the original `KaftBooks` folder. If it is gone, retain the current launcher. Move `system/bin/kaft.app` to a private backup after restoring KOReader associations. Keep the standalone Sync script.
 
 Without the private backup, reverse patch 02 in a fresh build directory using `patch -R -p1 -F 0 < /absolute/path/to/patches/02-library.patch`. Compare the result before transfer. Never apply patches directly on the USB volume.
 

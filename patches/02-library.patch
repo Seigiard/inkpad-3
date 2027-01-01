@@ -1,15 +1,3 @@
---- a/applications/kaft/ffi/input_pocketbook.lua
-+++ b/applications/kaft/ffi/input_pocketbook.lua
-@@ -318,6 +318,9 @@
-         local gyro_value = input.translateInkViewOrientation(par1)
-         genEmuEvent(C.EV_MSC, C.MSC_GYRO, gyro_value)
-     end
-+    if par1 == C.IV_KEY_HOME and pb_key_events[t] then
-+        return 1
-+    end
-     return 0
- end
- 
 --- a/applications/kaft/frontend/device/pocketbook/device.lua
 +++ b/applications/kaft/frontend/device/pocketbook/device.lua
 @@ -198,6 +198,7 @@
