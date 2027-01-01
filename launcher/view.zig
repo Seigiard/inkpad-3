@@ -104,8 +104,9 @@ pub fn primary(opening: bool, notice: [*:0]const u8) void {
         }
     }
     text(.{ .x = 482, .y = b.y, .w = 842, .h = b.h }, title, paper, iv.ALIGN_LEFT, if (opening) "Открываем…" else "Открыть читалку");
-    iv.FillArea(60, 444, 1284, 88, paper);
-    text(row(444, 88), small, ink, iv.ALIGN_CENTER, notice);
+    const area = controls.notice_area;
+    iv.FillArea(area.x, area.y, area.w, area.h, paper);
+    text(area, small, ink, iv.ALIGN_CENTER, notice);
 }
 
 fn slider(input: controls.Input, id: Control, name: [*:0]const u8, value: i32) void {
@@ -133,7 +134,8 @@ fn gray() i32 {
 }
 
 pub fn lighting(input: controls.Input) void {
-    iv.FillArea(60, 538, 1284, 582, paper);
+    const area = controls.light_area;
+    iv.FillArea(area.x, area.y, area.w, area.h, paper);
     toggle(.light, "Подсветка", input.level > 0);
     const b = Control.schedule.box();
     if (input.automatic) |automatic| {
@@ -213,23 +215,25 @@ pub fn network(display: wifi.Display) void {
 pub fn syncRow() void {
     if (!sync.available) return;
     const state = sync.status;
-    iv.FillArea(60, 1570, 1284, 168, paper);
-    iv.FillArea(60, 1570, 1284, 3, gray());
+    const area = controls.sync_content;
+    iv.FillArea(area.x, area.y, area.w, area.h, paper);
+    const changes = state.count > 0 or state.phase == .done;
+    const top = area.y + @as(i32, if (changes) 9 else 38);
     var buf: [96]u8 = undefined;
-    text(.{ .x = 60, .y = 1580, .w = 290, .h = 54 }, label, ink, iv.ALIGN_LEFT, "Syncthing");
+    text(.{ .x = 60, .y = top, .w = 290, .h = 54 }, label, ink, iv.ALIGN_LEFT, "Syncthing");
     if (state.last > 0) {
         if (iv.localtime(&state.last)) |stamp| {
             _ = iv.strftime(&buf, buf.len, "%d.%m %H:%M", stamp);
-            text(.{ .x = 365, .y = 1580, .w = 370, .h = 54 }, small, ink, iv.ALIGN_RIGHT, @ptrCast(&buf));
+            text(.{ .x = 365, .y = top, .w = 370, .h = 54 }, small, ink, iv.ALIGN_RIGHT, @ptrCast(&buf));
         }
     }
-    text(.{ .x = 60, .y = 1636, .w = 682, .h = 50 }, small, ink, iv.ALIGN_LEFT | iv.DOTS, state.message());
-    if (state.count > 0 or state.phase == .done) {
+    text(.{ .x = 60, .y = top + 64, .w = 682, .h = 50 }, small, ink, iv.ALIGN_LEFT | iv.DOTS, state.message());
+    if (changes) {
         _ = iv.snprintf(&buf, buf.len, "Изменений: %u", state.count);
-        text(.{ .x = 60, .y = 1686, .w = 682, .h = 50 }, small, ink, iv.ALIGN_LEFT, @ptrCast(&buf));
+        text(.{ .x = 60, .y = top + 122, .w = 682, .h = 50 }, small, ink, iv.ALIGN_LEFT, @ptrCast(&buf));
     }
     const b = Control.sync.box();
-    frame(b, 4);
+    iv.DrawFrameCertifiedEx(b.x, b.y, b.w, b.h, 4, iv.SIDE_ALL, iv.ROUND_ALL, 18, ink, paper);
     text(b, small, ink, iv.ALIGN_CENTER, if (state.phase == .stopping) "Остановка…" else if (state.running()) "Остановить" else "Синхронизировать");
 }
 
@@ -245,14 +249,37 @@ pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8, display: 
     status();
     primary(input.opening, notice);
     lighting(input);
-    iv.FillArea(60, 1154, 1284, 3, gray());
+    iv.FillArea(60, controls.Control.theme.box().y - 4, 1284, 3, gray());
     toggle(.theme, "Тёмная тема", night);
-    iv.FillArea(60, 1390, 1284, 3, gray());
+    iv.FillArea(60, controls.Control.wifi.box().y - 4, 1284, 3, gray());
     network(display);
+    iv.FillArea(60, controls.sync_area.y, 1284, 3, gray());
     syncRow();
+    iv.FillArea(60, controls.footer_top, 1284, 4, ink);
     inline for (.{ Control.apps, Control.settings, Control.power }, .{ "Приложения", "Настройки", "Питание" }) |id, name| {
-        frame(id.box(), 4);
-        text(id.box(), small, ink, iv.ALIGN_CENTER, name);
+        const b = id.box();
+        const cx = b.x + @divTrunc(b.w, 2);
+        const cy = b.y + 79;
+        switch (id) {
+            .apps => for ([_]i32{ -29, 5 }) |dx| {
+                for ([_]i32{ -29, 5 }) |dy| {
+                    iv.DrawFrameCertifiedEx(cx + dx, cy + dy, 24, 24, 4, iv.SIDE_ALL, iv.ROUND_ALL, 5, ink, paper);
+                }
+            },
+            .settings => for ([_]i32{ 2, -13, 14 }, 0..) |dx, n| {
+                const y = cy - 22 + @as(i32, @intCast(n)) * 22;
+                iv.FillArea(cx - 31, y - 2, 62, 5, ink);
+                iv.FillArea(cx + dx - 8, y - 3, 16, 7, paper);
+                iv.DrawCircleQuarter(cx + dx, y, 10, iv.ROUND_ALL, 4, ink, paper);
+            },
+            .power => {
+                iv.DrawCircleQuarter(cx, cy + 3, 29, iv.ROUND_ALL, 5, ink, paper);
+                iv.FillArea(cx - 14, cy - 30, 28, 17, paper);
+                iv.FillArea(cx - 2, cy - 31, 5, 33, ink);
+            },
+            else => unreachable,
+        }
+        text(.{ .x = b.x, .y = b.y + 122, .w = b.w, .h = 58 }, small, ink, iv.ALIGN_CENTER, name);
     }
     iv.FullUpdate();
 }

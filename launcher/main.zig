@@ -25,7 +25,8 @@ fn readLight() void {
 
 fn refreshPrimary() void {
     view.primary(input.opening, notice);
-    iv.PartialUpdate(60, 154, 1284, 378);
+    const b = controls.Control.read.box();
+    iv.PartialUpdate(b.x, b.y, b.w, b.h + controls.notice_area.h);
 }
 
 fn timeout(_: ?*anyopaque) callconv(.c) void {
@@ -59,7 +60,8 @@ fn refreshSync() void {
     if (!std.meta.eql(sync.status, last_sync)) {
         last_sync = sync.status;
         view.syncRow();
-        iv.PartialUpdate(60, 1570, 1284, 168);
+        const b = controls.sync_content;
+        iv.PartialUpdate(b.x, b.y, b.w, b.h);
     }
 }
 
@@ -135,7 +137,8 @@ fn repaintLight() void {
     if (input.level == painted.level and input.automatic == painted.automatic and input.warmth == painted.warmth) return;
     view.lighting(input);
     painted = input;
-    iv.PartialUpdate(60, 538, 1284, 582);
+    const b = controls.light_area;
+    iv.PartialUpdate(b.x, b.y, b.w, b.h);
 }
 
 fn scheduleRefresh() void {

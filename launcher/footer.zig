@@ -8,7 +8,10 @@ fn item(index: c_short, title: [*:0]const u8) iv.imenu {
 }
 
 fn show(items: [*]iv.imenu, handler: iv.iv_menuhandler) void {
-    iv.OpenMenu(items, 0, 702, 1400, handler);
+    const bounds = iv.GetMenuRect(items);
+    const x = @divTrunc(iv.ScreenWidth() - @max(0, bounds.w), 2);
+    const y = @divTrunc(iv.ScreenHeight() - @max(0, bounds.h), 2);
+    iv.OpenMenu(items, 0, @max(0, x), @max(0, y), handler);
 }
 
 fn open(path: [*:0]const u8) bool {

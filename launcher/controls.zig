@@ -11,7 +11,12 @@ pub const Box = struct {
     }
 };
 
-pub const network_status: Box = .{ .x = 356, .y = 1410, .w = 788, .h = 156 };
+pub const notice_area = row(444, 52);
+pub const light_area = row(496, 496);
+pub const sync_area = row(1354, 288);
+pub const sync_content = row(sync_area.y + 48, sync_area.h - 96);
+pub const footer_top = sync_area.y + sync_area.h;
+pub const network_status: Box = .{ .x = 356, .y = 1170, .w = 788, .h = 184 };
 
 pub const Control = enum {
     read,
@@ -29,16 +34,16 @@ pub const Control = enum {
     pub fn box(self: Control) Box {
         return switch (self) {
             .read => row(154, 290),
-            .light => row(538, 160),
-            .brightness => row(720, 180),
-            .warmth => row(940, 180),
-            .schedule => .{ .x = 500, .y = 538, .w = 644, .h = 160 },
-            .theme => row(1190, 180),
-            .wifi => row(1410, 156),
-            .sync => .{ .x = 770, .y = 1592, .w = 574, .h = 128 },
-            .apps => .{ .x = 60, .y = 1750, .w = 416, .h = 104 },
-            .settings => .{ .x = 494, .y = 1750, .w = 416, .h = 104 },
-            .power => .{ .x = 928, .y = 1750, .w = 416, .h = 104 },
+            .light => row(496, 152),
+            .brightness => row(648, 172),
+            .warmth => row(820, 172),
+            .schedule => .{ .x = 500, .y = 496, .w = 644, .h = 152 },
+            .theme => row(996, 170),
+            .wifi => row(1170, 184),
+            .sync => .{ .x = 770, .y = 1434, .w = 574, .h = 128 },
+            .apps => .{ .x = 60, .y = footer_top, .w = 416, .h = 230 },
+            .settings => .{ .x = 494, .y = footer_top, .w = 416, .h = 230 },
+            .power => .{ .x = 928, .y = footer_top, .w = 416, .h = 230 },
         };
     }
 
@@ -147,10 +152,10 @@ test "scheduled warmth blocks color changes but keeps brightness available" {
     input.warmth = 60;
     input.automatic = true;
     // #when
-    input.down(702, 810);
-    const brightness = input.up(702, 810);
-    input.down(702, 1030);
-    const color = input.up(702, 1030);
+    input.down(702, 734);
+    const brightness = input.up(702, 734);
+    input.down(702, 907);
+    const color = input.up(702, 907);
     // #then
     try std.testing.expectEqual([_]?Control{ .brightness, null }, [_]?Control{ brightness, color });
 }
@@ -162,10 +167,10 @@ test "both sliders ignore touches with the light off" {
     input.warmth = 60;
     input.automatic = false;
     // #when
-    input.down(702, 810);
-    const brightness = input.up(702, 810);
-    input.down(702, 1030);
-    const color = input.up(702, 1030);
+    input.down(702, 734);
+    const brightness = input.up(702, 734);
+    input.down(702, 907);
+    const color = input.up(702, 907);
     // #then
     try std.testing.expectEqual([_]?Control{ null, null }, [_]?Control{ brightness, color });
 }
@@ -175,21 +180,21 @@ test "touching the brightness caption cannot switch the light off" {
     var input: Input = .{};
     input.observe(true, 35);
     // #when
-    input.down(110, 810);
+    input.down(110, 734);
     // #then
-    try std.testing.expectEqual(null, input.up(110, 810));
+    try std.testing.expectEqual(null, input.up(110, 734));
 }
 
 test "the network name is informational and only the label and switch toggle power" {
     // #given
     var input: Input = .{};
     // #when
-    input.down(750, 1480);
-    const name = input.up(750, 1480);
-    input.down(190, 1480);
-    const label = input.up(190, 1480);
-    input.down(1240, 1480);
-    const power = input.up(1240, 1480);
+    input.down(750, 1260);
+    const name = input.up(750, 1260);
+    input.down(190, 1260);
+    const label = input.up(190, 1260);
+    input.down(1240, 1260);
+    const power = input.up(1240, 1260);
     // #then
     try std.testing.expectEqual([_]?Control{ null, .wifi, .wifi }, [_]?Control{ name, label, power });
 }
@@ -198,7 +203,7 @@ test "sliding across footer actions cancels the tap" {
     // #given
     var input: Input = .{};
     // #when
-    input.down(702, 1800);
+    input.down(702, 1757);
     // #then
-    try std.testing.expectEqual(null, input.up(1150, 1800));
+    try std.testing.expectEqual(null, input.up(1150, 1757));
 }

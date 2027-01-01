@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Layout and menu trial.** Owner photos confirmed app discovery and showed crowded lower controls and off-center firmware menus. Installed the [layout build](adr/0016-native-menu-layout.md) over `applications/Launcher.app` (SHA-256 `24067581beebcd78ff4d3d0cc48d6ad50b6d65366b5d1888d234637d0b15045e`). Verified and privately backed up the previous catalog build. Removed the new `applications/._Launcher.app` after checking its AppleDouble signature. Verified executable access, byte equality and absence of duplicate entries before ejection. Restore the saved executable to undo.
+
+Eight input tests passed in both build modes. ARM simulation exercised both themes, paging, power cancellation and centering with simulated menu sizes. Verify native menu bounds, icons and spacing on PB740.
+
 **Dynamic app menus.** Installed f57391e over `applications/Launcher.app` for discovery in Applications and the reader chooser. Verified the previous footer build and backed it up privately. Neither reader preference was present. Removed the newly created `applications/._Launcher.app` after verifying its AppleDouble signature. Checked installed bytes, executable access and absence of duplicate app entries, then ejected. Restore the saved executable and move any new `applications/launcher-poc/reader` preference to a private backup to undo.
 
 ARM simulation covered discovery, paging, launch and a missing selection. Check both menus and selection persistence on PB740. See [ADR 0015](adr/0015-app-discovery.md).
