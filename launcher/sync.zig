@@ -6,7 +6,7 @@ const wifi = @import("wifi.zig");
 const base = "/tmp/inkpad-sync";
 const worker = "/mnt/ext1/applications/sync.app";
 const home = "/mnt/ext1/applications/syncthing/";
-const Phase = enum { idle, starting, wifi, peer, transfer, quiet, stopping, done, cancelled, busy, offline, @"unreachable", cleanup, errors, failed, missing, timeout, switching, usb };
+const Phase = enum { idle, starting, wifi, peer, transfer, quiet, stopping, done, cancelled, busy, offline, @"unreachable", cleanup, errors, failed, missing, timeout, switching };
 
 pub const Status = struct {
     phase: Phase = .idle,
@@ -40,7 +40,6 @@ pub const Status = struct {
             .failed => "Ошибка запуска или связи",
             .missing => "Syncthing не настроен",
             .timeout => "Истекло 30 минут",
-            .usb => "Отключите USB-кабель",
             .switching => "Проверьте Wi-Fi",
         };
     }
@@ -95,7 +94,6 @@ pub fn poll() void {
         if (cancelling) next.phase = .stopping;
     } else {
         cancelling = false;
-        if (override == .usb and ink.usbConnected() <= 0) override = null;
         if (override) |phase| next.phase = phase;
     }
     status = next;
@@ -113,24 +111,7 @@ pub fn stop() void {
     if (status.running() and status.pid > 1 and !cancelling) cancelling = signal(status.pid, "stop");
 }
 
-fn checkCable(_: ?*anyopaque) callconv(.c) void {
-    iv.ClearTimerEx(checkCable, null);
-    poll();
-    if (!status.running()) return;
-    if (ink.usbConnected() > 0) {
-        handoff();
-    } else {
-        iv.SetWeakTimerEx("sync-usb", checkCable, null, 250);
-    }
-}
-
-pub fn watchCable() void {
-    iv.ClearTimerEx(checkCable, null);
-    if (child > 0 or status.running()) iv.SetWeakTimerEx("sync-usb", checkCable, null, 250);
-}
-
 pub fn handoff() void {
-    iv.ClearTimerEx(checkCable, null);
     poll();
     // The shortcut can own the lock before it publishes its first status.
     const owner = number(base ++ ".lock");
@@ -165,7 +146,7 @@ pub fn tap() void {
     }
     if (!available or status.running() or child > 0) return;
     if (ink.usbConnected() > 0) {
-        override = .usb;
+        iv.Message(iv.ICON_WARNING, "Syncthing", "Отключите USB-кабель", 2500);
         return;
     }
     const radio = wifi.observe();
@@ -185,5 +166,4 @@ pub fn tap() void {
         return;
     }
     child = pid;
-    watchCable();
 }

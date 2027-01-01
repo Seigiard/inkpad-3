@@ -59,7 +59,6 @@ fn refreshSync() void {
     sync.poll();
     if (sync.status.running()) iv.BanSleep(6);
     if (!std.meta.eql(sync.status, last_sync)) {
-        if (sync.status.running() and !last_sync.running()) sync.watchCable();
         last_sync = sync.status;
         view.syncRow();
         const b = controls.sync_content;
@@ -179,7 +178,6 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.SetPanelType(iv.PANEL_DISABLED);
             ink.initSchedule();
             sync.init();
-            sync.watchCable();
             ready = view.init();
             if (!ready) iv.CloseApp();
             night = iv.access(data ++ "night", iv.F_OK) == 0;

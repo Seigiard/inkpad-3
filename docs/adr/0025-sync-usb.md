@@ -1,6 +1,6 @@
 # 0025 Cancel the shared sync worker on USB connection
 
-See [0026](0026-usb-link-probe.md) for the diagnostic comparison of cable and PC link.
+The timer is superseded by [0027](0027-event-usb.md). See [0026](0026-usb-link-probe.md) for the diagnostic comparison of cable and PC link.
 
 Experimental on PB740 U740.6.8.4473, 2027-01-01. Extends [0013](0013-launcher-sync.md) and [0024](0024-home-usb-runtime.md).
 
