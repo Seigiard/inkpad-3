@@ -18,7 +18,7 @@ Use Russian labels, high contrast and large touch targets. Fit the layout withou
 | Primary action | **Открыть читалку** | Open or resume the selected reader. Keep the label fixed. No app logo or second reader button. |
 | Light | **Подсветка**, **Яркость**, **Теплота**, **Авто** | Toggle light without losing its previous intensity. Allow taps on the scales. In automatic SMARTlight mode show the current warmth and disable manual adjustment. |
 | Appearance | **Тёмная тема** | Toggle the launcher palette. Keep each reader's own night mode independent. |
-| Network | **Wi-Fi**, current state and network name when available | Enable or disable Wi-Fi. Tap the network name to open the firmware network dialog. Distinguish radio on, connecting and connected. |
+| Network | **Wi-Fi**, current state and network name when available | Tap the Wi-Fi label or switch to toggle power. The network name and status are read-only. Choose a different network in PocketBook settings. Distinguish radio on, connecting and connected. |
 | Sync | **Syncthing**, latest result and time, **Синхронизировать** | Start a session in place. Show progress and **Остановить** while active. Hide the action if the integration is absent. |
 | Footer | **Приложения**, **Настройки**, **Питание** | Open the app list, settings or power menu. Confirm restart and shutdown. |
 

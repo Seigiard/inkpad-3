@@ -11,6 +11,8 @@ pub const Box = struct {
     }
 };
 
+pub const network_status: Box = .{ .x = 356, .y = 1410, .w = 788, .h = 156 };
+
 pub const Control = enum {
     read,
     light,
@@ -19,7 +21,6 @@ pub const Control = enum {
     warmth,
     theme,
     wifi,
-    network,
     exit,
 
     pub fn box(self: Control) Box {
@@ -30,7 +31,6 @@ pub const Control = enum {
             .warmth => row(940, 180),
             .schedule => .{ .x = 500, .y = 538, .w = 644, .h = 160 },
             .theme => row(1190, 180),
-            .network => .{ .x = 356, .y = 1410, .w = 788, .h = 156 },
             .wifi => row(1410, 156),
             .exit => row(1612, 160),
         };
@@ -38,7 +38,7 @@ pub const Control = enum {
 
     pub fn hit(x: i32, y: i32) ?Control {
         if (Control.schedule.box().contains(x, y)) return .schedule;
-        if (Control.network.box().contains(x, y)) return .network;
+        if (network_status.contains(x, y)) return null;
         for (std.enums.values(Control)) |item| {
             if (!item.box().contains(x, y)) continue;
             if ((item == .brightness or item == .warmth) and (x < track_start - 48 or x > track_end + 48)) return null;
@@ -174,14 +174,16 @@ test "touching the brightness caption cannot switch the light off" {
     try std.testing.expectEqual(null, input.up(110, 810));
 }
 
-test "the network name opens the chooser independently of the power switch" {
+test "the network name is informational and only the label and switch toggle power" {
     // #given
     var input: Input = .{};
     // #when
     input.down(750, 1480);
-    const choose = input.up(750, 1480);
+    const name = input.up(750, 1480);
+    input.down(190, 1480);
+    const label = input.up(190, 1480);
     input.down(1240, 1480);
     const power = input.up(1240, 1480);
     // #then
-    try std.testing.expectEqual([_]?Control{ .network, .wifi }, [_]?Control{ choose, power });
+    try std.testing.expectEqual([_]?Control{ null, .wifi, .wifi }, [_]?Control{ name, label, power });
 }

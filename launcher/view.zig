@@ -206,13 +206,7 @@ pub fn network(display: wifi.Display) void {
     const b = Control.wifi.box();
     iv.FillArea(b.x, b.y, b.w, b.h, paper);
     toggle(.wifi, "Wi-Fi", display.powered());
-    const arrow = display.powered() and display.pending == null;
-    var area = Control.network.box();
-    if (arrow) {
-        area.w -= 64;
-        text(Control.network.box(), label, ink, iv.ALIGN_RIGHT, "›");
-    }
-    text(area, small, ink, iv.ALIGN_RIGHT | iv.DOTS, display.label());
+    text(controls.network_status, small, ink, iv.ALIGN_RIGHT | iv.DOTS, display.label());
 }
 
 pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8, display: wifi.Display) void {

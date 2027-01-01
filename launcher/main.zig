@@ -69,8 +69,8 @@ fn pollNetwork(_: ?*anyopaque) callconv(.c) void {
 fn action(id: controls.Control, x: i32) void {
     switch (id) {
         .read => launch(),
-        .wifi, .network => {
-            if (id == .wifi) wifi.toggle() else wifi.choose();
+        .wifi => {
+            wifi.toggle();
             settling = 10;
             pollNetwork(null);
         },

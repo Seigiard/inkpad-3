@@ -40,10 +40,7 @@ input[type=range]::-moz-range-thumb{width:3cqw;height:3cqw;border-radius:50%;bac
 .auto input{width:4cqw;height:4cqw;border-radius:.6cqw;padding:.4cqw}
 .auto input:before{display:none}
 .auto input:checked:before{display:block;background:none;border:solid var(--paper);border-width:0 .45cqw .45cqw 0;width:.9cqw;height:1.9cqw;transform:rotate(45deg);margin:0 auto}
-#network{color:var(--sub);font-size:3.1cqw;min-height:8cqw;gap:1cqw}
-#network svg{width:3cqw}
-#network:disabled{opacity:1}
-#network:disabled svg{display:none}
+#network{color:var(--sub);font-size:3.1cqw}
 #sync{font-size:3.05cqw;font-weight:bold}
 .outline,dialog button{border:.3cqw solid;border-radius:1.25cqw;min-height:9cqw;padding:0 2.4cqw}
 footer{justify-content:space-between;border-top:.32cqw solid}
@@ -66,7 +63,7 @@ dialog button{width:100%;margin-top:2cqw}
 <label class="range">Яркость<input id="brightness" type="range" value="35"><output for="brightness"></output></label>
 <label class="range">Теплота<input id="warmth" type="range" value="60"><output for="warmth"></output></label>
 <label class="rule"><span class="line"><svg viewBox="0 0 24 24"><path d="M20.7 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.7 14Z"/></svg>Тёмная тема</span><input id="night" type="checkbox"></label>
-<section class="rule"><label class="line" for="wifi"><svg viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6 14 0m-11 4q4-3 8 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>Wi-Fi</label><button class="space" id="network" disabled><span>Выключен</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><input id="wifi" type="checkbox"></section>
+<section class="rule"><label class="line" for="wifi"><svg viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6 14 0m-11 4q4-3 8 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>Wi-Fi</label><span class="space" id="network">Выключен</span><input id="wifi" type="checkbox"></section>
 <section class="rule"><div><div class="line"><svg viewBox="0 0 24 24"><path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6m-6 5a9 9 0 0 0 16 4l2-3m0 6v-6h-6"/></svg><b>Syncthing</b></div><small id="result" role="status">Сегодня в 11:42</small></div><button id="sync" class="outline">Синхронизировать</button></section>
 <footer>
 <button id="apps"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Приложения</button>
@@ -101,8 +98,7 @@ function update() {
     slider.style.setProperty('--fill',text);
     slider.nextElementSibling.textContent = text;
   }
-  $('network').firstElementChild.textContent = $('wifi').checked ? network : 'Выключен';
-  $('network').disabled = !$('wifi').checked;
+  $('network').textContent = $('wifi').checked ? network : 'Выключен';
 }
 brightness.oninput = warmth.oninput = update;
 brightness.onchange = () => {
@@ -122,8 +118,6 @@ $('settings').onclick = () => menu('Настройки',{
 });
 $('power').onclick = () => menu('Питание',Object.fromEntries(['Выключить','Перезагрузить'].map(verb =>
   [verb, () => menu(verb+' устройство?',{[verb]: () => menu('Макет · команда не отправлена')})])));
-$('network').onclick = () => menu('Выбрать сеть',Object.fromEntries(['Домашняя сеть','Гостевая сеть'].map(name =>
-  [name, () => {network = name; panel.close(); update();}])));
 let running = false, restore = false, timer;
 function finish(message) {
   clearTimeout(timer);

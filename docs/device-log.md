@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Wi-Fi feedback.** The owner confirmed that the Wi-Fi label and switch turned Wi-Fi off. Tapping the connected network name showed no dialog. The next build makes that text informational.
+
 **Wi-Fi trial.** The owner reported that the second screen build worked. The second startup sample was 138 ms through FullUpdate. Backed up the matching second executable privately. Installed 8fc1771 over `applications/Launcher.app` for manual Wi-Fi control. Verified bytes and executable access, found no duplicate app entries and ejected. The desktop wrapper and disabled startup marker remain in place.
 
 Nine host tests passed in both build modes. ARM simulation exercised switching, a missing agent, duplicate taps and a simulated chooser. Verify actual network selection, name display, return to Launcher and power off on PB740. Restore the previous radio setting and the backed-up second executable to undo. See [ADR 0012](adr/0012-wifi.md).

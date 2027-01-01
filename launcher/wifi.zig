@@ -18,7 +18,7 @@ pub const Display = struct {
         return switch (self.state) {
             .unknown => "Нет данных",
             .off => "Выключен",
-            .idle => "Выбрать сеть",
+            .idle => "Нет подключения",
             .connecting => "Подключение…",
             .connected => if (self.name[0] == 0) "Подключено" else @ptrCast(&self.name),
         };
@@ -97,10 +97,4 @@ pub fn toggle() void {
     child = pid;
     requested = request;
     started = seconds();
-}
-
-pub fn choose() void {
-    if (active() or !read().powered()) return;
-    failed = false;
-    _ = iv.NetConnect(null);
 }
