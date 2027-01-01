@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Autostart trial.** A restart again showed the native desktop. Added `system/bin/bookshelf.app` and `applications/Kaft-Autostart.app` from [optional/autostart](../optional/autostart/). Both paths were absent, so no existing files needed copying. Compared both files byte for byte and ejected. macOS also created a hidden AppleDouble file beside the wrapper.
+
+ShellCheck and syntax checks passed. Simulated the stock launcher and reader on macOS with shell stand-ins. Verified argument forwarding, one attempt, a failed reader, toggling, missing reader, an existing reader process and an unavailable task manager. Hardware result pending. [Decision](adr/0006-boot.md) · [Rollback](recovery.md#disable-autostart).
+
 **Owner check after the shortcut change.** A restart showed the native desktop. The owner launched Kaft there. Sleep and wake returned to the open reader. Cold boot from an active Kaft book or library remains unverified. There is no independent startup service.
 
 **Native Syncthing screen.** The owner found the menu. The previous session log recorded connections and file transfers. To keep status and cancellation inside Kaft, replaced `applications/kaft/plugins/syncthing.koplugin/main.lua` and added `session.lua` in the same folder. Saved the old main module privately. Verified the two installed files against the rebuilt tree. The standalone button and pairing remain unchanged.

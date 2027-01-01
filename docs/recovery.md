@@ -42,3 +42,11 @@ Exit Kaft. Back up `applications/kaft/plugins/syncthing.koplugin/main.lua` and a
 After ejecting, start a sync from the library. Leave and reopen the screen, cancel once and check that Wi-Fi turns off. Repeat with one new book and check the library. Keep `applications/syncthing/kaft-sync.log` private.
 
 Restore the two saved files to roll back. If the previous version had no session module, move the added file out. The original wrapper is also available in commit `8fc94f1`.
+
+## Disable autostart
+
+Open **Applications → Kaft-Autostart** once to toggle the delayed launch. Read the confirmation. The disabled state is an empty file named `system/kaft-autostart.disabled`. This does not change PocketBook's own last-book preference.
+
+For full rollback over USB, compare `system/bin/bookshelf.app` with the [installed wrapper](../optional/autostart/system/bin/bookshelf.app). If it still matches, move it off the volume. Move `applications/Kaft-Autostart.app` off the volume too. Both paths were absent before installation. Eject and restart. Leave the firmware and other launchers alone.
+
+For diagnosis, inspect `applications/kaft/boot.log` after reboot. A missing log can indicate that the override never ran or could not write. The start line confirms an attempt only. Compare the latest entry in Kaft's private crash log with the observed screen. Verify USB access with a data cable. macOS may add AppleDouble sidecars such as `._bookshelf.app`. Exclude them from transfers.
