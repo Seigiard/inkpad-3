@@ -1,6 +1,6 @@
 # 0033 Keep the upstream InkView return value for Home
 
-Trial 2027-01-01. Revises [0002](0002-native-launch.md).
+Accepted 2027-01-01. Revises [0002](0002-native-launch.md).
 
 Kaft queued Home and reported it handled even when the panel could not respond. Restore the upstream input callback in `applications/kaft/ffi/input_pocketbook.lua`. Keep the library binding. Kaft can still receive the event. InkView now receives zero for Home as it does for other keys.
 

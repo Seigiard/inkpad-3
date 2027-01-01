@@ -2,7 +2,7 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
-**Gallery removal and Home trial.** The owner could not leave Kaft or use physical Home. The startup log reported a task manager. Neither log establishes whether Launcher later exited. Verified firmware, Launcher and Home wrapper hashes and the gallery against its local build. Saved and verified InkViewGallery.app and the previous Kaft input handler in private PB740-gallery-removal-20270101-6yuomi98. Removed only the test gallery from applications and verified absence. Installed [0033](adr/0033-system-home.md) after comparing the old handler with the prior build. Verified the new handler against Kaft 1.2.6 and ejected. Restore either file to its original path to revert that change. Short and long Home still need hardware checks.
+**Gallery removal and Home trial.** The owner could not leave Kaft or use physical Home. The startup log reported a task manager. Neither log establishes whether Launcher later exited. Verified firmware, Launcher and Home wrapper hashes and the gallery against its local build. Saved and verified InkViewGallery.app and the previous Kaft input handler in private PB740-gallery-removal-20270101-6yuomi98. Removed only the test gallery from applications and verified absence. Installed [0033](adr/0033-system-home.md) after comparing the old handler with the prior build. Verified the new handler against Kaft 1.2.6 and ejected. Restore either file to its original path to revert that change. The owner reported normal operation after reboot. The cause of the earlier freeze remains unconfirmed.
 
 **Native UI acceptance.** The owner reported that the integrated Launcher worked on the device. Individual hardware scenarios were not recorded separately.
 
