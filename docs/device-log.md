@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Event-driven USB checks installed.** Verified and backed up the prior `applications/Launcher.app` privately under PB740-event-usb-20270101. Rebuilt and installed [the event-driven Launcher](adr/0027-event-usb.md) from ba44818. Verified byte equality, executable access and absence of duplicate sidecars, then ejected. The Home wrapper, USB mode and sync worker are unchanged. Restore the saved executable to undo. ARM simulation passed USB cancellation and Home recovery. Physical cancellation timing during an active transfer remains unverified.
+
 **USB link probe results.** In one [probe cycle](adr/0026-usb-link-probe.md), the Settings samples (USB, charging, link) were (0, 0, 0) unplugged and (0, 1, 0) on a separate charger. PC link produced (1, 1, 0) at background and (1, 1, 1) at exit within the same timestamp second. macOS mounted storage again after reconnect. No USB storage event was logged. The link flag was first observed at exit. This does not establish a safe stop interval. Charge-only mode on the same Mac remains untested. No device writes during inspection.
 
 **USB link probe installed.** Verified the previous `applications/Launcher.app` against the USB cancellation build and backed it up privately under PB740-link-probe-20270101. Rebuilt and installed [the diagnostic Launcher](adr/0026-usb-link-probe.md) from f1101e8. Verified matching bytes, executable access and absence of duplicate sidecars, then ejected. USB mode, sync cancellation and the Home wrapper were unchanged. Compare unplugged, charge only and PC link on hardware with sync stopped. Restore the saved executable to undo.
