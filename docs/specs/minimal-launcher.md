@@ -26,15 +26,28 @@ Keep the primary action reachable while offline, without a memory card and after
 
 ## Shared controls
 
-Build a small set of native controls on InkView as the first screen needs them. Keep them inside the launcher. Share text styles, spacing, monochrome colors, focus indicators and touch bounds. Use the same bounds for painting and hit testing.
+Build a small set of native InkView controls inside the launcher. Add each control when a screen first needs it. Keep device calls outside drawing functions.
 
-- Buttons cover primary, secondary and destructive actions. Show a pressed state and prevent duplicate activation while busy.
-- Toggle rows expose the current state in text or with a check mark. Never rely on color alone.
-- Sliders accept a tap or drag. Keep the numerical value readable. Disable warmth adjustment while SMARTlight owns it.
-- Status rows pair a label with a value, optional detail and a single action. Preserve space for a longer error message.
-- Choice lists and confirmation dialogs share Back behavior. Restore focus to the invoking control on close.
+### Control contract
 
-Keep device calls outside drawing functions. Update only the affected control when a value changes. Verify touch bounds and contrast in both themes on the physical panel.
+For each control, specify its content, hit area, supported states, input, emitted action and redraw region. Use the same control for the same interaction across screens. The following table defines the minimum behavior.
+
+| Control | States and input | Observable result |
+| --- | --- | --- |
+| Button | Idle, pressed, busy, disabled. Press and release inside to activate. | One action per tap. Release outside cancels. Ignore further taps while busy. Show failure and restore the action when retry is safe. |
+| Toggle | Off, on, pending, disabled. Tap the label or switch. | Both targets perform the same single change. Show the confirmed state after success or restore the previous state on failure. |
+| Slider | Enabled, dragging, disabled. Tap or drag on the track. | Show the numerical value. Endpoints select the device limits. Coalesce motion updates and apply the final value on release. Automatic SMARTlight disables manual warmth input. |
+| Status row | Idle, active, success, error. One optional action. | Keep the current state and action visible. A long network name may truncate. Keep the error and recovery action readable. |
+| Choice list | Current, available, unavailable. Select or go back. | Mark exactly one valid current choice, if any. Cancel preserves the previous choice. |
+| Confirmation dialog | Open, confirm, cancel. | Name the consequence. Back cancels. Block input to the screen below and restore focus to the invoking control on dismissal. |
+
+### Layout and verification
+
+- Define shared text styles, spacing, stroke widths, monochrome colors and touch sizes in one place. Use a visible shape, label or mark for each state in both themes.
+- **Provisional sizing for the first PB740 prototype.** At 300 dpi, try a minimum touch area of 96 × 96 pixels (about 8 mm). A small glyph can sit inside a larger touch area. Keep adjacent hit areas disjoint. Validate the size on the physical reader before freezing it.
+- Use one layout calculation for drawing and hit testing. Touch the center, inside edges and gap between adjacent controls. Each touch must activate only its intended target. Disabled controls emit no action.
+- Redraw the changed area including the previous value. An unchanged value must not request a refresh. Reserve full refreshes for screen or theme changes and visible ghosting. Check for stale digits when changing from 100% to 5%.
+- Before accepting a control, render its supported states in both themes with Russian labels at 1404 × 1872. Include a long network name and a sync error. Check clipping, contrast, input feedback and ghosting on the PB740. Record proposed size adjustments separately from verified results.
 
 ## Reader selection
 
@@ -79,9 +92,26 @@ The experimental Kaft integration and standalone script need coordination before
 
 ## System access and safe recovery
 
-Keep normal firmware controls available through **Настройки → Настройки PocketBook**. Delegate SMARTlight schedules, network credentials, profiles, key assignments, rotation, sleep timers, USB mode, language, clock, LED, screensaver and updates to firmware where supported. Preserve access to stock apps, including notes, dictionary and library. Offer **Вернуть рабочий стол PocketBook** without a PC.
+Keep normal firmware controls available through **Настройки → Настройки PocketBook**. Delegate SMARTlight schedules, network credentials, profiles, key assignments, rotation, sleep timers, USB mode, language, clock, LED, screensaver and updates to firmware where supported. Preserve access to stock apps, including notes, dictionary and library.
 
 Use the stock USB service and dialog. Verify all three modes — ask, charge only and PC link. A replacement home task must complete firmware startup so task management, Home and USB remain available. A visible launcher alone does not establish this.
+
+### One resident desktop
+
+In persistent home mode the minimal launcher owns Home. Boot directly into it without starting the stock desktop in the background. Keep the launcher available while the reader is active. The firmware task manager, USB handling, network and power services must continue to work. Opening system settings must not leave a second desktop running.
+
+The optional reader autostart setting controls only the reader. Turning it off keeps the minimal launcher as Home. Disable any earlier delayed-launch wrapper when making the launcher the home task.
+
+Under **Настройки → Рабочий стол PocketBook**, offer two explicit handoffs without a PC.
+
+| Choice | Current session | Next cold boot |
+| --- | --- | --- |
+| **До перезагрузки** | Hand Home to the stock desktop and exit the minimal launcher. Sleep and wake keep the stock desktop. | Restore the minimal launcher and its saved reader preference. |
+| **Сделать основным** | Confirm the change. Disable the custom home override and reader autostart. Hand Home to the stock desktop. | Keep stock Home until the user explicitly enables the minimal launcher again. |
+
+Cancel leaves the active desktop and boot choice unchanged. A failed handoff must leave one working desktop. Do not delete the launcher, reader settings, books or sync pairing. Preserve any previous user override in the backup. Restoring that override is a separate rollback action.
+
+If the launcher fails to initialize or repeatedly crashes, automatically fall back to stock Home. Stop retrying the failing launcher. Keep recovery active across restarts until the user explicitly retries. A reader crash alone must return to the minimal launcher.
 
 ### Deployment gates
 
@@ -107,7 +137,11 @@ Prefer native C and InkView. Use a small settings file. Keep network requests, a
 | Light and power | Manual brightness, warmth and automatic mode survive switching apps. Sleep and wake preserve the foreground task. |
 | Sync with Wi-Fi initially on and off | Verify a real received file, cancellation, unreachable peers and duplicate requests. Check the final radio state in each case. |
 | USB from launcher, reader and active sync | Check all USB modes. In PC mode copy a test file, verify its contents, eject and reconnect. Confirm no writes during export. |
-| Home and recovery | Verify short and long Home, stock settings, intentional exit, failed startup and rollback without a factory reset. |
+| Desktop residency | Check task identity and executable paths after boot, while reading and after leaving settings. Only the selected desktop remains resident. A shared executable name is insufficient evidence. |
+| Temporary return | Switch to stock Home, sleep, wake and reboot. Verify both transitions, the saved reader choice and USB access. |
+| Persistent return | Cancel first, then confirm. Verify stock Home after two cold boots and no reader autostart. Re-enable the launcher explicitly. |
+| Failure recovery | Simulate a failed start and repeated crashes. Verify automatic stock fallback, no retry loop, working Home and USB, and recovery without a factory reset. |
+| Controls | Verify the [control contract](#control-contract) on the panel in both themes. Check short and long Home and stock settings. |
 | Optional autostart | Verify disabled and enabled cold boots. Check the actual foreground screen. No extra launch after wake, USB or Home. |
 
 ## Evidence and limits
