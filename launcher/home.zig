@@ -20,6 +20,8 @@ pub fn disable() bool {
 
 var requested = false;
 var checking = false;
+const retry_ms = [_]c_int{ 500, 500, 1000, 1000, 2000, 3000, 3000, 4000 };
+var retry: usize = 0;
 
 pub fn available() bool {
     return !persistent and !trial and iv.access(previous, iv.X_OK) == 0 and iv.access(candidate, iv.X_OK) == 0;
@@ -81,7 +83,12 @@ pub fn firstFrame() void {
     if (command) |send| {
         _ = send(iv.MSG_START_SERVICES, 0);
         log("services requested");
-        iv.SetHardTimerEx("home-services", checkServices, null, 15000);
+        if (persistent) {
+            retry = 0;
+            checkServices(null);
+        } else {
+            iv.SetHardTimerEx("home-services", checkServices, null, 15000);
+        }
     } else {
         checking = false;
         log("missing service API");
@@ -102,11 +109,17 @@ fn acceptHome(reason: [*:0]const u8) bool {
 
 fn checkServices(_: ?*anyopaque) callconv(.c) void {
     if (!checking) return;
+    const ready = requested and managerReady();
+    if (persistent and requested and !ready and retry < retry_ms.len) {
+        iv.SetHardTimerEx("home-services", checkServices, null, retry_ms[retry]);
+        retry += 1;
+        return;
+    }
     stop();
     if (!requested) {
         log("no portrait frame, leaving Home");
         iv.CloseApp();
-    } else if (managerReady()) {
+    } else if (ready) {
         if (!acceptHome("task manager present")) iv.CloseApp();
     } else {
         log("task manager missing, leaving Home");
