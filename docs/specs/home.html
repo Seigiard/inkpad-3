@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InkPad 3 · Главный экран</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0}
+main{width:100%;max-width:1404px;margin:auto;container-type:inline-size}
+article{--paper:white;--ink:#131313;--sub:#545454;--rule:#aaa;background:var(--paper);color:var(--ink);font:3.42cqw/1.18 Arial,sans-serif;font-variant-numeric:tabular-nums;padding:0 4.27cqw;aspect-ratio:3/4;display:grid;grid-template-rows:11fr 20fr 3fr 11fr 12fr 12fr 12fr 13fr 20fr 16fr}
+article.dark{--paper:#111;--ink:white;--sub:#ccc;--rule:#777}
+button,input,label{font:inherit;color:inherit;cursor:pointer;margin:0;padding:0;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:.5cqw dashed currentColor;outline-offset:.45cqw}
+header,section,label,button,footer,.line{display:flex;align-items:center;gap:2.2cqw}
+header,section,label,.line{justify-content:space-between}
+button{justify-content:center}
+svg{width:4.15cqw;height:4.15cqw;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,small,footer,output{font-size:2.95cqw}
+small{display:block;color:var(--sub);margin-top:.7cqw}
+header strong{font-size:3.6cqw}
+header .line{gap:1.1cqw}
+header .battery{width:5.7cqw}
+.space{margin-left:auto;margin-right:1.6cqw}
+.hero{background:var(--ink);color:var(--paper);font:600 5cqw Arial;border-radius:1.3cqw;gap:4cqw}
+.hero svg{width:12cqw;height:12cqw;stroke-width:2.6}
+.rule{border-top:max(1px,.15cqw) solid var(--rule)}
+.line{justify-content:flex-start}
+input[type=checkbox]{position:relative;appearance:none;width:11cqw;height:5.8cqw;border:.32cqw solid currentColor;border-radius:4cqw;padding:.55cqw}
+input[type=checkbox]::after{content:"";position:absolute;inset:-1.1cqw -.6cqw}
+input[type=checkbox]:before{display:block;content:"";height:100%;aspect-ratio:1;border-radius:50%;background:var(--ink)}
+input:checked{background:var(--ink)}
+input:checked:before{margin-left:auto;background:var(--paper)}
+.range{display:grid;grid-template-columns:19cqw 1fr 10cqw;gap:2cqw}
+output{text-align:right}
+input[type=range]{appearance:none;width:100%;height:8cqw;background:linear-gradient(to right,var(--ink) var(--fill),var(--rule) var(--fill)) center/100% .85cqw no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:4cqw;height:4cqw;border-radius:50%;background:var(--paper);border:.6cqw solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:3cqw;height:3cqw;border-radius:50%;background:var(--paper);border:.6cqw solid var(--ink)}
+:disabled{opacity:.42;cursor:default}
+.auto{font-size:2.85cqw;gap:1.25cqw;min-height:8cqw;margin-left:auto;margin-right:2cqw}
+.auto input{width:4cqw;height:4cqw;border-radius:.6cqw;padding:.4cqw}
+.auto input:before{display:none}
+.auto input:checked:before{display:block;background:none;border:solid var(--paper);border-width:0 .45cqw .45cqw 0;width:.9cqw;height:1.9cqw;transform:rotate(45deg);margin:0 auto}
+#network{color:var(--sub);font-size:3.1cqw;min-height:8cqw;gap:1cqw}
+#network svg{width:3cqw}
+#sync{font-size:3.05cqw;font-weight:bold}
+.outline,dialog button{border:.3cqw solid;border-radius:1.25cqw;min-height:9cqw;padding:0 2.4cqw}
+footer{justify-content:space-between;border-top:.32cqw solid}
+footer button{flex:1;flex-direction:column;gap:1.1cqw;height:100%}
+footer svg{width:5cqw;height:5cqw}
+button:active{background:var(--ink);color:var(--paper)}
+.hero:active{background:var(--paper);color:var(--ink);outline:.32cqw solid}
+dialog{background:var(--paper);color:var(--ink);width:80cqw;border:.42cqw solid;padding:4cqw;margin:auto;font:inherit}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{overscroll-behavior:contain;overflow:hidden;background:#7778}
+h1{font-size:4.3cqw;margin:0 0 3cqw}
+dialog button{width:100%;margin-top:2cqw}
+</style>
+<main>
+<article>
+<header><strong>12:28</strong>Пт, 1 января<span class="space">Свободно 3,5 ГБ</span><span class="line">87 %<svg class="battery" viewBox="0 0 32 20"><rect x="1" y="2" width="27" height="16" rx="2"/><path d="M31 8v4"/><path fill="currentColor" stroke="none" d="M4 5h18v10H4z"/></svg></span></header>
+<button class="hero" id="read"><svg viewBox="0 0 90 76"><path d="M45 18Q30 6 8 10v48q20-3 37 8 17-11 37-8V10Q60 6 45 18v48"/><path d="M8 16H2v49q22-4 43 5 21-9 43-5V16h-6M59 11v23l6-5 6 4V9M16 20q11-1 21 5M16 28q11-1 21 5M16 36q11-1 21 5"/></svg>Открыть читалку</button>
+<div></div>
+<section><label class="line" for="light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><b>Подсветка</b></label><label class="auto"><input type="checkbox" id="auto">Теплота по расписанию</label><input id="light" type="checkbox" checked></section>
+<label class="range">Яркость<input id="brightness" type="range" value="35"><output for="brightness"></output></label>
+<label class="range">Теплота<input id="warmth" type="range" value="60"><output for="warmth"></output></label>
+<label class="rule"><span class="line"><svg viewBox="0 0 24 24"><path d="M20.7 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.7 14Z"/></svg>Тёмная тема</span><input id="night" type="checkbox"></label>
+<section class="rule"><label class="line" for="wifi"><svg viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6 14 0m-11 4q4-3 8 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>Wi-Fi</label><button class="space" id="network"><span>Домашняя сеть</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><input id="wifi" type="checkbox" checked></section>
+<section class="rule"><div><div class="line"><svg viewBox="0 0 24 24"><path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6m-6 5a9 9 0 0 0 16 4l2-3m0 6v-6h-6"/></svg><b>Syncthing</b></div><small id="result" role="status">Сегодня в 11:42</small></div><button id="sync" class="outline">Синхронизировать</button></section>
+<footer>
+<button id="apps"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Приложения</button>
+<button id="settings"><svg viewBox="0 0 24 24"><path d="M3 5h7m5 0h6M3 12h2m5 0h11M3 19h11m5 0h2"/><circle cx="12.5" cy="5" r="2.5"/><circle cx="7.5" cy="12" r="2.5"/><circle cx="16.5" cy="19" r="2.5"/></svg>Настройки</button>
+<button id="power"><svg viewBox="0 0 24 24"><path d="M12 2v10M6.5 5.3a9 9 0 1 0 11 0"/></svg>Питание</button>
+</footer>
+<dialog aria-labelledby="heading"><h1 id="heading"></h1><div id="options"></div><form method="dialog"><button autofocus>Назад</button></form></dialog>
+</article>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const panel = document.querySelector('dialog');
+function menu(title, choices = {}) {
+  $('heading').textContent = title;
+  $('options').replaceChildren();
+  for (const [name, action] of Object.entries(choices)) {
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.onclick = action;
+    $('options').append(button);
+  }
+  if (!panel.open) panel.showModal();
+  else panel.querySelector('form button').focus();
+}
+let reader = 'Kaft', previous = 35, network = 'Домашняя сеть';
+const light = $('light'), brightness = $('brightness'), warmth = $('warmth'), auto = $('auto');
+function update() {
+  brightness.disabled = auto.disabled = !light.checked;
+  warmth.disabled = !light.checked || auto.checked;
+  for (const slider of [brightness,warmth]) {
+    const text = slider.value + '%';
+    slider.style.setProperty('--fill',text);
+    slider.nextElementSibling.textContent = text;
+  }
+  $('network').firstElementChild.textContent = $('wifi').checked ? network : 'Выключен';
+  $('network').disabled = !$('wifi').checked;
+}
+brightness.oninput = warmth.oninput = update;
+brightness.onchange = () => {
+  if (+brightness.value) previous = brightness.value;
+  else light.checked = false;
+  update();
+};
+light.onchange = () => { brightness.value = light.checked ? previous : 0; update(); };
+auto.onchange = update;
+$('night').onchange = e => document.querySelector('article').classList.toggle('dark',e.target.checked);
+$('read').onclick = () => menu('Откроется ' + reader);
+$('apps').onclick = () => menu('Откроется список приложений PocketBook');
+$('settings').onclick = () => menu('Настройки',{
+  ['Читалка · ' + reader]: () => menu('Выбрать читалку', Object.fromEntries(['Kaft','KOReader'].map(name =>
+    [(name === reader ? '✓ ' : '') + name, () => {reader = name; panel.close();}]))),
+  'Настройки PocketBook': () => menu('Откроются системные настройки')
+});
+$('power').onclick = () => menu('Питание',Object.fromEntries(['Выключить','Перезагрузить'].map(verb =>
+  [verb, () => menu(verb+' устройство?',{[verb]: () => menu('Макет · команда не отправлена')})])));
+$('network').onclick = () => menu('Выбрать сеть',Object.fromEntries(['Домашняя сеть','Гостевая сеть'].map(name =>
+  [name, () => {network = name; panel.close(); update();}])));
+let running = false, restore = false, timer;
+function finish(message) {
+  clearTimeout(timer);
+  running = false;
+  if (restore) $('wifi').checked = false;
+  $('result').textContent = message;
+  $('sync').textContent = 'Синхронизировать';
+  update();
+}
+$('wifi').onchange = () => {
+  restore = false;
+  if (running) finish('Остановлено · Wi-Fi выключен');
+  update();
+};
+$('sync').onclick = () => {
+  if (running) return finish('Остановлено');
+  running = true;
+  restore = !$('wifi').checked;
+  $('wifi').checked = true;
+  update();
+  $('sync').textContent = 'Остановить';
+  $('result').textContent = 'Поиск устройства…';
+  timer = setTimeout(() => {
+    $('result').textContent = 'Получение книг…';
+    timer = setTimeout(() => finish('Завершено в 12:28'),3500);
+  },2000);
+};
+update();
+</script>
+</html>
