@@ -2,6 +2,12 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**One-shot Home trial staged, not armed.** Installed 19b528d over `applications/Launcher.app`. Added `applications/launcher-poc/home.previous` (verified desktop wrapper) and `applications/launcher-poc/home.new` (trial script). Both paths were absent. Confirmed `system/bin/bookshelf.app` stayed byte-identical to the previous wrapper and Kaft delayed startup was disabled. Saved a verified private snapshot of launcher and desktop files before writing. Removed the three new AppleDouble sidecars after signature checks. Compared bytes, checked executable access and ejected. See [decision](adr/0017-one-shot-home.md) and [rollback](recovery.md#one-shot-home-trial).
+
+Seven previous standalone startup samples across builds measured 138, 138, 163, 179, 163, 152 and 167 ms through the first FullUpdate return. Maximum 179 ms. Physical input readiness remains unmeasured.
+
+Initial ARM simulation refused a generated non-executable script. Staged an executable script instead. ARM simulation then covered cancellation, wrapper mismatch, same-boot restart, first-frame failure, missing task manager, service request and a crash before initialization. Removing restoration from a disposable script copy made the rollback test fail. Hardware trial pending. Check the task manager, Home from Kaft, USB and stock recovery before considering a persistent change.
+
 **Layout and menu trial.** Owner photos confirmed app discovery and showed crowded lower controls and off-center firmware menus. Installed the [layout build](adr/0016-native-menu-layout.md) over `applications/Launcher.app` (SHA-256 `24067581beebcd78ff4d3d0cc48d6ad50b6d65366b5d1888d234637d0b15045e`). Verified and privately backed up the previous catalog build. Removed the new `applications/._Launcher.app` after checking its AppleDouble signature. Verified executable access, byte equality and absence of duplicate entries before ejection. Restore the saved executable to undo.
 
 Eight input tests passed in both build modes. ARM simulation exercised both themes, paging, power cancellation and centering with simulated menu sizes. The owner confirmed that the revised layout and native menu positioning looked right on PB740.
