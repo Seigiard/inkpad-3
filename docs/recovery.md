@@ -15,9 +15,15 @@ The USB volume `/Volumes/PB740` maps to `/mnt/ext1` on this reader. Wake it and 
 3. Install `system/bin/kaft.app`. Compare both format tables with the live `system/config/extensions.cfg`. Merge any unrelated mappings. Change associations last.
 4. Compare each transferred file with its source. Use `diskutil eject /Volumes/PB740`. Run the hardware checks in the log.
 
+## Undo the standalone KOReader removal
+
+Use the private Mac backup with prefix `PB740-kaft-only-20270101-`. Verify the files against `sha256.json`. Restore `applications/koreader/`, both KOReader app files under `applications/`, the four KOReader icons under `applications/icons/` and `system/bin/koreader.app`. Merge the saved KOReader entries into `system/config/desktop/view.json` and `system/config/extensions.cfg`. This restores Kaft as the first choice with KOReader available. Restore `applications/Заставки.app` separately only if needed.
+
+To undo Kaft export, revert the [cover settings](adr/0019-kaft-only.md) in `applications/kaft/settings.reader.lua` using the saved copy. Preserve any newer preferences. Restore the saved `system/logo/offlogo/cover.bmp` if needed. A startup image already written by firmware can persist after export stops.
+
 ## Restore KOReader as default
 
-Confirm that `applications/koreader.app` and `system/bin/koreader.app` still exist. Compare the live format table with [the Kaft mapping](../overlay/system/config/extensions.cfg). If identical, restore [the previous table](../rollback/extensions.cfg) to `system/config/extensions.cfg`. Otherwise restore only the matching rows. Verify the file and open a book from the stock library after ejecting.
+Confirm that `applications/koreader.app` and `system/bin/koreader.app` still exist. Compare the live format table with the saved dual-reader mapping or [the Kaft mapping](../overlay/system/config/extensions.cfg). If identical, restore [the previous table](../rollback/extensions.cfg) to `system/config/extensions.cfg`. Otherwise restore only the matching rows. Verify the file and open a book from the stock library after ejecting.
 
 ## Undo the Home and plugin changes
 

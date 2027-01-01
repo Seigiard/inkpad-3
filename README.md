@@ -1,6 +1,6 @@
 # PocketBook InkPad 3
 
-This setup runs [Kaft 1.2.6](https://github.com/maxvoltar/kaft-koreader) beside KOReader on a PB740 with firmware U740.6.8.4473. Kaft is the default for 18 formats. KOReader stays available through **Open with**.
+This setup runs [Kaft 1.2.6](https://github.com/maxvoltar/kaft-koreader) on a PB740 with firmware U740.6.8.4473. Kaft is the default for 18 formats. The standalone KOReader installation was removed. [Kaft exports book covers](docs/adr/0019-kaft-only.md).
 
 The owner confirmed that the separate Kaft installation runs. A restart returned to the PocketBook desktop. The subsequent resume fix, Home and Syncthing still need [hardware checks](docs/device-log.md).
 
