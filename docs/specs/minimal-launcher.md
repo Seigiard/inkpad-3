@@ -22,6 +22,8 @@ Use Russian labels, high contrast and large touch targets. Fit the layout withou
 | Sync | **Syncthing**, latest result and time, **Синхронизировать** | Start a session in place. Show progress and **Остановить** while active. Hide the action if the integration is absent. |
 | Footer | **Приложения**, **Настройки**, **Питание** | Open the app list, settings or power menu. Confirm restart and shutdown. |
 
+Default to Wi-Fi and Bluetooth off. Leave Bluetooth controls in PocketBook settings. Omit airplane mode. Respect manual changes on wake and on return from other apps. Only a user-requested sync may turn Wi-Fi on automatically. Sync never changes Bluetooth.
+
 Keep the primary action reachable while offline, without a memory card and after a sync failure. Avoid animations. Redraw only changed regions where possible. Do not wake the device to refresh the clock.
 
 ## Shared controls
