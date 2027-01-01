@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Autostart confirmed on hardware.** The owner saw Kaft open. At 11:12:46 the desktop requested startup. The wrapper started Kaft at 11:12:54. The book opened at 11:13:01. The focus request returned zero and InkView reported the task active at 11:13:02. A later kill had no crash retry in the log.
+
+On the next startup Kaft opened a book at 11:14:59. The desktop request arrived at 11:15:03. At 11:15:11 the wrapper detected the running instance and skipped a duplicate launch. The logs do not establish which component started the earlier instance. The empty Reading shelf case remains unverified. No device files changed during this check.
+
 **No fresh startup record.** The owner saw the desktop after restart. Both logs still ended before the foreground fix. The installed wrapper matched the previous commit. No evidence yet that the new focus code ran. A retained temporary directory reproduced the missing log in simulation. The device cause remains unknown.
 
 Saved the previous `system/bin/bookshelf.app` privately, updated that file alone and verified it after transfer. ShellCheck and simulations passed with and without a kernel boot ID. Check for a dated desktop request after a full power cycle. To revert, restore the wrapper from `933c760`. [Decision](adr/0008-boot-marker.md).
