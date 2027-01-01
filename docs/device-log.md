@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**InkView Gallery list exit.** The owner could not leave OpenList using the corner Home icon. The callback ignored LIST_EXIT. Backed up and verified `applications/InkViewGallery.app` under private PB740-gallery-exit-20270101. Restore the saved executable to revert. Staged `applications/InkViewGallery.exit-new`, replaced the executable and removed the generated `applications/._InkViewGallery.app` after checking the AppleDouble header. Verified executable access and identical bytes (SHA-256 4addf1f32fa828133f59c02fd39af151c0bba52e512046f091fdce3f81f545f4). Ejected. Launcher unchanged.
+
+The ARM simulation checked handler restoration for LIST_EXIT with and without a row index, both return rows, reopening the list and the remaining gallery examples. Check the real Home icon on PB740.
+
 **InkView Gallery trial.** Installed [the standalone gallery](../optional/inkview-gallery/README.md) at the unused `applications/InkViewGallery.app` path. No previous file to back up. Removed the generated `applications/._InkViewGallery.app` after verifying the AppleDouble header. Checked executable access, identical bytes and SHA-256 178ad499fdedfdf5aba478399c1d418e83fa3f899babebce035c1bd5f215a79a. Launcher and the Home wrapper matched their previous hashes before and after transfer. Ejected. Remove the matching gallery executable to reverse.
 
 The ARM simulation used a substitute InkView library. It checked the 12 touch targets, swipe cancellation, timers, exit and temporary config cleanup. Native rendering and interaction still need hardware confirmation. The frontlight sample opens live system controls.

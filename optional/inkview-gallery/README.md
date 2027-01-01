@@ -6,7 +6,7 @@ Standalone PB740 experiment for comparing firmware widgets before changing Launc
 | --- | --- |
 | OpenMenu and OpenMenuEx | Compare placement, check mark icon, bold font, separator, unavailable row and bullet |
 | Dialog and Dialog3 | Check button order and dismissal. Neither callback issues commands |
-| OpenList and OpenConfigEditor | Reach row 36, select a row and return. Change the checkbox, choice and title in a temporary config |
+| OpenList and OpenConfigEditor | Select an example and use the corner Home icon. Reopen the list and test the return rows at both ends. Change the checkbox, choice and title in a temporary config |
 | OpenProgressbar and ShowHourglassForce | Check refresh, cancellation and automatic dismissal |
 | Message and OpenKeyboard | Check text size, keyboard and dismissal. Use sample text only |
 | SetPanelType and OpenFrontLightConfig | Toggle the panel twice. The frontlight window changes real device settings |

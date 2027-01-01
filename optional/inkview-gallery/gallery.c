@@ -44,7 +44,7 @@ static const struct { const char *name, *api; } samples[] = {
     {"Меню с иконками", "OpenMenuEx"},
     {"Две кнопки", "Dialog"},
     {"Три кнопки", "Dialog3"},
-    {"Длинный список", "OpenList · 36 строк"},
+    {"Длинный список", "OpenList · 36 примеров"},
     {"Настройки", "OpenConfigEditor · демо"},
     {"Ход операции", "OpenProgressbar"},
     {"Песочные часы", "ShowHourglassForce"},
@@ -90,15 +90,36 @@ static void edited(char *value) { (void)value; }
 static void config_closed(void) {}
 static void changed(char *name) { (void)name; }
 
+static iv_handler before_list;
+static int separator;
+enum { demo_rows = 36 };
+
+static void leave_list(void) {
+    if (!before_list) return;
+    iv_handler previous = before_list;
+    before_list = NULL;
+    pressed = -1;
+    SetPanelSeparatorEnabled(separator);
+    SetEventHandler(previous);
+}
+
 static int list_event(int action, int x, int y, int idx, int state) {
     (void)state;
-    if (idx < 0 || idx >= 36) return 0;
+    // LIST_EXIT belongs to the whole list and has no usable row index.
+    if (action == LIST_EXIT) {
+        leave_list();
+        return 0;
+    }
+    if (!before_list || idx < 0 || idx >= demo_rows + 2) return 0;
+    int back = idx == 0 || idx == demo_rows + 1;
     char title[80];
-    snprintf(title, sizeof title, "Приложение %02d", idx+1);
+    if (back) snprintf(title, sizeof title, "Назад в галерею");
+    else snprintf(title, sizeof title, "Приложение %02d", idx);
     if (action == LIST_PAINT) {
         text(x+36, y, ScreenWidth()-100, 132, label, title, ALIGN_LEFT);
     } else if (action == LIST_OPEN) {
-        Message(ICON_INFORMATION, "Выбрано", title, 1200);
+        if (back) leave_list();
+        else Message(ICON_INFORMATION, "Выбрано", title, 1200);
     }
     return 0;
 }
@@ -144,7 +165,9 @@ static void open_sample(int id) {
                 "Сначала", "Продолжить", "Отмена", answered);
         break;
     case 4:
-        OpenList("Приложения", NULL, ScreenWidth(), 132, 36, 0, list_event);
+        before_list = GetEventHandler();
+        separator = IsPanelSeparatorEnabled();
+        OpenList("Приложения", NULL, ScreenWidth(), 132, demo_rows + 2, 0, list_event);
         break;
     case 5:
         if (settings) OpenConfigEditor("Пример настроек", settings, fields, config_closed, changed);
