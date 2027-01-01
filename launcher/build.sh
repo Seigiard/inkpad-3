@@ -28,7 +28,7 @@ test "$("$zig" version)" = 0.15.2 || { echo "Expected Zig 0.15.2" >&2; exit 1; }
 "$zig" build-obj "$root/launcher/main.zig" -target arm-linux-gnueabi -mcpu cortex_a7 \
     -O ReleaseSmall -lc -I. -femit-bin=../launcher.o
 "$zig" ld.lld -s --dynamic-linker /lib/ld-linux.so.3 -o ../Launcher.app \
-    crt1.o crti.o ../launcher.o libinkview.so libc-2.23.so libc_nonshared.a \
+    crt1.o crti.o ../launcher.o libinkview.so libdl-2.23.so libc-2.23.so libc_nonshared.a \
     --as-needed libgcc_s.so.1 ld-2.23.so crtn.o
 file ../Launcher.app
 shasum -a 256 ../Launcher.app

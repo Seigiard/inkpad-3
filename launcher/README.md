@@ -30,4 +30,13 @@ Only copy the ARM executable. The firmware supplies the runtime libraries. The t
 | applications/launcher-poc/starts.log | One duration per process, from main to return of the first portrait FullUpdate call |
 | system/kaft-autostart.disabled | Existing wrapper switch, create only if absent |
 
-The log excludes firmware startup, time to load the executable and physical panel completion. Use video and a tap to verify visible readiness. The app reads the clock on redraw and never wakes the device for a clock update. Brightness changes on release. The last nonzero level is remembered in memory. If the firmware provides no previous intensity, switching on uses 25%. The app does not set warmth or schedules.
+The log excludes firmware startup, time to load the executable and physical panel completion. Use video and a tap to verify visible readiness. The app refreshes the status line on redraw and with a weak minute timer while visible. Brightness changes on release. The last nonzero level is remembered in memory. If the firmware provides no previous intensity, switching on uses 25%. The second build adjusts warmth and enables or disables the firmware schedule. It does not edit the schedule itself.
+
+
+## Upgrade from the first trial
+
+1. Confirm PB740 U740.6.8.4473, the private directory, the disabled startup flag and the stock desktop handoff. Record the current light state, brightness, warmth and automatic setting before testing.
+2. Compare the installed executable with the first build (SHA-256 `fba56150890b7daa2ec3be1815b9f9ca9fc0843b0ccfeeaf65c3d92680288ecb`). Stop on a mismatch. Back it up privately and verify the backup.
+3. Replace only `applications/Launcher.app`. Compare bytes, check for AppleDouble duplicates and eject. Preserve the existing theme, logs and startup flag.
+4. Check the clock, Russian date, charging indicator and internal free space. Compare warmth and automatic mode with the firmware panel. During automatic control, check that only brightness responds. Disable automatic control and try the warmth slider again. Check both themes, sleep, wake and return from Kaft.
+5. For rollback, restore the original light settings and the saved executable. Verify the bytes and eject. Record each device write in the device log.

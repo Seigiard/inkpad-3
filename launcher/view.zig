@@ -12,7 +12,7 @@ var paper: i32 = iv.WHITE;
 
 pub fn init() bool {
     small = iv.OpenFont(iv.iv_get_default_font(iv.FONT_STD), 40, 1);
-    label = iv.OpenFont(iv.iv_get_default_font(iv.FONT_STD), 52, 1);
+    label = iv.OpenFont(iv.iv_get_default_font(iv.FONT_STD), 48, 1);
     title = iv.OpenFont(iv.iv_get_default_font(iv.FONT_BOLD), 68, 1);
     return small != null and label != null and title != null;
 }
@@ -34,51 +34,162 @@ fn frame(b: Box, thickness: i32) void {
         iv.DrawRect(b.x + i, b.y + i, b.w - 2 * i, b.h - 2 * i, ink);
 }
 
+fn pill(x: i32, y: i32, w: i32, h: i32, color: i32) void {
+    const r = @divTrunc(h, 2);
+    var dx: i32 = 0;
+    var dy = r;
+    while (dy > 0) : (dy -= 1) {
+        while ((dx + 1) * (dx + 1) + (dy - 1) * (dy - 1) <= r * r) dx += 1;
+        iv.FillArea(x + r - dx, y + r - dy, w - 2 * r + 2 * dx, 1, color);
+        iv.FillArea(x + r - dx, y + r + dy - 1, w - 2 * r + 2 * dx, 1, color);
+    }
+}
+
 fn toggle(id: Control, name: [*:0]const u8, on: bool) void {
     const b = id.box();
-    text(b, label, ink, iv.ALIGN_LEFT, name);
-    const y = b.y + @divTrunc(b.h, 2) - 42;
-    frame(.{ .x = 1164, .y = y, .w = 180, .h = 84 }, 5);
-    iv.FillArea(if (on) 1254 else 1176, y + 12, 78, 60, ink);
-    text(.{ .x = 900, .y = y, .w = 228, .h = 84 }, small, ink, iv.ALIGN_RIGHT, if (on) "Вкл." else "Выкл.");
+    const cy = b.y + @divTrunc(b.h, 2);
+    text(.{ .x = 140, .y = b.y, .w = 500, .h = b.h }, label, ink, iv.ALIGN_LEFT, name);
+    if (id == .light) {
+        pill(76, cy - 14, 28, 28, ink);
+        pill(81, cy - 9, 18, 18, paper);
+        for ([_]i32{ -1, 1 }) |k| {
+            iv.FillArea(88, cy + 24 * k - 5, 4, 10, ink);
+            iv.FillArea(90 + 24 * k - 5, cy - 2, 10, 4, ink);
+            for ([_]i32{ -1, 1 }) |j| {
+                for (0..4) |n| {
+                    const d: i32 = @intCast(n);
+                    iv.DrawLine(90 + 14 * k + d - 2, cy + 14 * j, 90 + 20 * k + d - 2, cy + 20 * j, ink);
+                }
+            }
+        }
+    } else {
+        pill(64, cy - 24, 48, 48, ink);
+        pill(76, cy - 32, 44, 44, paper);
+    }
+    pill(1190, cy - 40, 154, 80, ink);
+    if (!on) pill(1195, cy - 35, 144, 70, paper);
+    pill(if (on) 1274 else 1202, cy - 29, 58, 58, if (on) paper else ink);
 }
 
 pub fn primary(opening: bool, notice: [*:0]const u8) void {
     const b = Control.read.box();
     iv.FillArea(b.x, b.y, b.w, b.h, ink);
-    for (0..7) |line| {
+    for (0..6) |line| {
         const i: i32 = @intCast(line);
         for ([_]i32{ -1, 1 }) |side| {
-            const edge = 702 + side * (96 - i);
-            iv.DrawLine(702, 336 + i, edge, 310 + i, paper);
-            iv.DrawLine(edge, 310, edge, 438, paper);
-            iv.DrawLine(702, 464 - i, edge, 438 - i, paper);
+            const edge = 353 + side * (79 - i);
+            iv.DrawLine(353, 258 + i, edge, 237 + i, paper);
+            iv.DrawLine(edge, 237, edge, 337, paper);
+            iv.DrawLine(353, 358 - i, edge, 337 - i, paper);
+            iv.DrawLine(353, 372 - i, edge + side * 13, 351 - i, paper);
+            iv.DrawLine(edge + side * 13, 252, edge + side * 13, 351, paper);
         }
     }
-    iv.FillArea(699, 336, 7, 128, paper);
-    text(row(488, 110), title, paper, iv.ALIGN_CENTER, if (opening) "Открываем…" else "Открыть читалку");
-    iv.FillArea(60, 650, 1284, 88, paper);
-    text(row(650, 88), small, ink, iv.ALIGN_CENTER, notice);
+    iv.FillArea(350, 258, 6, 100, paper);
+    for ([_]i32{ 264, 280, 296 }) |y| {
+        for (0..4) |n| {
+            const d: i32 = @intCast(n);
+            iv.DrawLine(292, y + d, 334, y + 11 + d, paper);
+        }
+    }
+    text(.{ .x = 482, .y = b.y, .w = 842, .h = b.h }, title, paper, iv.ALIGN_LEFT, if (opening) "Открываем…" else "Открыть читалку");
+    iv.FillArea(60, 444, 1284, 88, paper);
+    text(row(444, 88), small, ink, iv.ALIGN_CENTER, notice);
 }
 
-pub fn lighting(level: i32) void {
-    var value: [24]u8 = undefined;
-    iv.FillArea(60, 742, 1284, 428, paper);
-    toggle(.light, "Подсветка", level > 0);
-    const b = row(910, 96);
-    text(b, label, ink, iv.ALIGN_LEFT, "Яркость");
-    _ = iv.snprintf(&value, value.len, "%d %%", level);
-    text(b, label, ink, iv.ALIGN_RIGHT, @ptrCast(&value));
-    frame(.{ .x = 90, .y = 1074, .w = 1224, .h = 32 }, 4);
-    if (level > 0) {
-        const width = @divTrunc(1224 * level + 50, 100);
-        iv.FillArea(90, 1074, width, 32, ink);
-        iv.FillArea(90 + width - 18, 1044, 36, 92, ink);
+fn slider(input: controls.Input, id: Control, name: [*:0]const u8, value: i32) void {
+    const b = id.box();
+    const cy = b.y + @divTrunc(b.h, 2);
+    const color = if (input.enabled(id)) ink else gray();
+    text(b, label, color, iv.ALIGN_LEFT, name);
+    if (value < 0 or value > 100) {
+        text(b, small, color, iv.ALIGN_RIGHT, "Недоступно");
+        return;
     }
+    var buf: [24]u8 = undefined;
+    _ = iv.snprintf(&buf, buf.len, "%d %%", value);
+    text(b, small, color, iv.ALIGN_RIGHT, @ptrCast(&buf));
+    const dx = @divTrunc(controls.track_width * value + 50, 100);
+    const x = controls.track_start + dx;
+    iv.FillArea(controls.track_start, cy - 4, controls.track_width, 8, gray());
+    if (dx > 0) iv.FillArea(controls.track_start, cy - 6, dx, 12, color);
+    pill(x - 29, cy - 29, 58, 58, color);
+    pill(x - 22, cy - 22, 44, 44, paper);
+}
+
+fn gray() i32 {
+    return if (paper == iv.BLACK) 0xaaaaaa else 0x777777;
+}
+
+pub fn lighting(input: controls.Input) void {
+    iv.FillArea(60, 538, 1284, 582, paper);
+    toggle(.light, "Подсветка", input.level > 0);
+    const b = Control.schedule.box();
+    if (input.automatic) |automatic| {
+        const color = if (input.enabled(.schedule)) ink else gray();
+        const y = b.y + @divTrunc(b.h, 2);
+        for (0..4) |n| {
+            const i: i32 = @intCast(n);
+            iv.DrawRect(526 + i, y - 26 + i, 52 - 2 * i, 52 - 2 * i, color);
+        }
+        if (automatic) {
+            iv.FillArea(526, y - 26, 52, 52, color);
+            for (0..6) |n| {
+                const i: i32 = @intCast(n);
+                iv.DrawLine(536, y + i - 4, 547, y + i + 7, paper);
+                iv.DrawLine(547, y + i + 7, 568, y + i - 15, paper);
+            }
+        }
+        text(.{ .x = 600, .y = b.y, .w = 544, .h = b.h }, small, color, iv.ALIGN_LEFT, "Теплота по расписанию");
+    } else {
+        text(b, small, ink, iv.ALIGN_CENTER, "Настроить SMARTlight ›");
+    }
+    slider(input, .brightness, "Яркость", input.level);
+    slider(input, .warmth, "Теплота", input.warmth);
 }
 
 pub fn portrait() bool {
     return iv.ScreenWidth() == 1404 and iv.ScreenHeight() == 1872;
+}
+
+pub fn status() void {
+    iv.FillArea(60, 24, 1284, 104, paper);
+    var buf: [96]u8 = undefined;
+    const now = iv.time(null);
+    const days = [_][*:0]const u8{ "Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб" };
+    const months = [_][*:0]const u8{ "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря" };
+    if (iv.localtime(&now)) |time| {
+        const t = time.*;
+        _ = iv.snprintf(&buf, buf.len, "%02d:%02d", t.tm_hour, t.tm_min);
+        text(row(24, 104), label, ink, iv.ALIGN_LEFT, @ptrCast(&buf));
+        _ = iv.snprintf(&buf, buf.len, "%s, %d %s", days[@intCast(t.tm_wday)], t.tm_mday, months[@intCast(t.tm_mon)]);
+        text(.{ .x = 228, .y = 24, .w = 435, .h = 104 }, small, ink, iv.ALIGN_LEFT, @ptrCast(&buf));
+    }
+    var fs: iv.struct_statvfs = undefined;
+    if (iv.statvfs("/mnt/ext1", &fs) == 0) {
+        const tenths = @as(u64, fs.f_bavail) * fs.f_frsize / 100000000;
+        const gb: c_uint = @intCast(tenths / 10);
+        const part: c_uint = @intCast(tenths % 10);
+        _ = iv.snprintf(&buf, buf.len, "Свободно %u,%u ГБ", gb, part);
+        text(.{ .x = 646, .y = 24, .w = 402, .h = 104 }, small, ink, iv.ALIGN_RIGHT, @ptrCast(&buf));
+    }
+    const battery = iv.GetBatteryPower();
+    if (battery >= 0 and battery <= 100) {
+        _ = iv.snprintf(&buf, buf.len, "%d %%", battery);
+        text(.{ .x = 1060, .y = 24, .w = 166, .h = 104 }, small, ink, iv.ALIGN_RIGHT, @ptrCast(&buf));
+        frame(.{ .x = 1252, .y = 53, .w = 82, .h = 46 }, 4);
+        iv.FillArea(1334, 65, 10, 22, ink);
+        if (battery > 0) iv.FillArea(1260, 61, @divTrunc(66 * battery + 99, 100), 30, ink);
+        if (iv.IsCharging() > 0) {
+            iv.FillArea(1280, 56, 28, 40, paper);
+            for (0..5) |n| {
+                const i: i32 = @intCast(n);
+                iv.DrawLine(1296 + i, 58, 1284 + i, 76, ink);
+                iv.DrawLine(1284, 74 + i, 1303, 74 + i, ink);
+                iv.DrawLine(1298 + i, 76, 1286 + i, 94, ink);
+            }
+        }
+    }
 }
 
 pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8) void {
@@ -90,21 +201,10 @@ pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8) void {
         iv.FullUpdate();
         return;
     }
-    var info: [48]u8 = undefined;
-    const now = iv.time(null);
-    if (iv.strftime(&info, info.len, "%H:%M", iv.localtime(&now)) > 0)
-        text(row(48, 100), label, ink, iv.ALIGN_LEFT, @ptrCast(&info));
-    const battery = iv.GetBatteryPower();
-    if (battery >= 0 and battery <= 100) {
-        _ = iv.snprintf(&info, info.len, "%d %%", battery);
-        text(.{ .x = 900, .y = 48, .w = 330, .h = 100 }, small, ink, iv.ALIGN_RIGHT, @ptrCast(&info));
-        frame(.{ .x = 1252, .y = 75, .w = 82, .h = 46 }, 4);
-        iv.FillArea(1334, 87, 10, 22, ink);
-        if (battery > 0) iv.FillArea(1260, 83, @divTrunc(66 * battery + 99, 100), 30, ink);
-    }
+    status();
     primary(input.opening, notice);
-    lighting(input.level);
-    iv.FillArea(60, 1208, 1284, 3, ink);
+    lighting(input);
+    iv.FillArea(60, 1154, 1284, 3, gray());
     toggle(.theme, "Тёмная тема", night);
     frame(Control.exit.box(), 4);
     text(Control.exit.box(), label, ink, iv.ALIGN_CENTER, "Выйти");

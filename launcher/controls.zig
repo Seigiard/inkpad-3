@@ -14,23 +14,30 @@ pub const Box = struct {
 pub const Control = enum {
     read,
     light,
+    schedule,
     brightness,
+    warmth,
     theme,
     exit,
 
     pub fn box(self: Control) Box {
         return switch (self) {
-            .read => row(222, 420),
-            .light => row(742, 164),
-            .brightness => row(1010, 160),
-            .theme => row(1250, 180),
+            .read => row(154, 290),
+            .light => row(538, 160),
+            .brightness => row(720, 180),
+            .warmth => row(940, 180),
+            .schedule => .{ .x = 500, .y = 538, .w = 644, .h = 160 },
+            .theme => row(1190, 180),
             .exit => row(1612, 160),
         };
     }
 
     pub fn hit(x: i32, y: i32) ?Control {
+        if (Control.schedule.box().contains(x, y)) return .schedule;
         for (std.enums.values(Control)) |item| {
-            if (item.box().contains(x, y)) return item;
+            if (!item.box().contains(x, y)) continue;
+            if ((item == .brightness or item == .warmth) and (x < track_start - 48 or x > track_end + 48)) return null;
+            return item;
         }
         return null;
     }
@@ -45,6 +52,8 @@ pub const Input = struct {
     opening: bool = false,
     last: i32 = 25,
     level: i32 = 0,
+    warmth: i32 = -1,
+    automatic: ?bool = null,
 
     pub fn observe(self: *Input, on: bool, value: i32) void {
         if (value > 0 and value <= 100) self.last = value;
@@ -55,6 +64,15 @@ pub const Input = struct {
         return if (self.level > 0) 0 else self.last;
     }
 
+    pub fn enabled(self: Input, id: Control) bool {
+        return switch (id) {
+            .brightness => self.level > 0,
+            .warmth => self.level > 0 and self.warmth >= 0 and self.warmth <= 100 and !(self.automatic orelse true),
+            .schedule => self.level > 0 or self.automatic == null,
+            else => true,
+        };
+    }
+
     pub fn down(self: *Input, x: i32, y: i32) void {
         self.held = Control.hit(x, y);
     }
@@ -62,7 +80,7 @@ pub const Input = struct {
     pub fn up(self: *Input, x: i32, y: i32) ?Control {
         defer self.held = null;
         const id = self.held orelse return null;
-        if (!id.box().contains(x, y)) return null;
+        if (!self.enabled(id) or Control.hit(x, y) != id) return null;
         if (id == .read) {
             if (self.opening) return null;
             self.opening = true;
@@ -92,9 +110,13 @@ test "turning the light back on restores the previous intensity" {
     try std.testing.expectEqual(73, input.toggle());
 }
 
+pub const track_start = 340;
+pub const track_end = 1064;
+pub const track_width = track_end - track_start;
+
 pub fn intensity(x: i32) i32 {
-    const offset: i32 = @min(1314, @max(90, x)) - 90;
-    return @divTrunc(offset * 100 + 612, 1224);
+    const offset: i32 = @min(track_end, @max(track_start, x)) - track_start;
+    return @divTrunc(offset * 100 + track_width / 2, track_width);
 }
 
 test "the brightness track spans the whole percentage range" {
@@ -105,4 +127,44 @@ test "the brightness track spans the whole percentage range" {
     for (points, 0..) |x, i| actual[i] = intensity(x);
     // #then
     try std.testing.expectEqual([_]i32{ 0, 50, 100 }, actual);
+}
+
+test "scheduled warmth blocks color changes but keeps brightness available" {
+    // #given
+    var input: Input = .{};
+    input.observe(true, 35);
+    input.warmth = 60;
+    input.automatic = true;
+    // #when
+    input.down(702, 810);
+    const brightness = input.up(702, 810);
+    input.down(702, 1030);
+    const color = input.up(702, 1030);
+    // #then
+    try std.testing.expectEqual([_]?Control{ .brightness, null }, [_]?Control{ brightness, color });
+}
+
+test "both sliders ignore touches with the light off" {
+    // #given
+    var input: Input = .{};
+    input.observe(false, 0);
+    input.warmth = 60;
+    input.automatic = false;
+    // #when
+    input.down(702, 810);
+    const brightness = input.up(702, 810);
+    input.down(702, 1030);
+    const color = input.up(702, 1030);
+    // #then
+    try std.testing.expectEqual([_]?Control{ null, null }, [_]?Control{ brightness, color });
+}
+
+test "touching the brightness caption cannot switch the light off" {
+    // #given
+    var input: Input = .{};
+    input.observe(true, 35);
+    // #when
+    input.down(110, 810);
+    // #then
+    try std.testing.expectEqual(null, input.up(110, 810));
 }

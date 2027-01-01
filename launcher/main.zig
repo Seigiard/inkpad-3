@@ -1,4 +1,5 @@
-const iv = @import("ink.zig").iv;
+const ink = @import("ink.zig");
+const iv = ink.iv;
 const controls = @import("controls.zig");
 const view = @import("view.zig");
 
@@ -14,12 +15,14 @@ var start: iv.struct_timespec = undefined;
 var measured = false;
 
 fn readLight() void {
+    input.automatic = ink.scheduled();
+    input.warmth = iv.GetFrontlightColor();
     input.observe(iv.GetFrontlightEnabled() > 0, iv.GetFrontlightState());
 }
 
 fn refreshPrimary() void {
     view.primary(input.opening, notice);
-    iv.PartialUpdate(60, 222, 1284, 516);
+    iv.PartialUpdate(60, 154, 1284, 378);
 }
 
 fn timeout(_: ?*anyopaque) callconv(.c) void {
@@ -56,19 +59,53 @@ fn action(id: controls.Control, x: i32) void {
                 _ = iv.unlink(data ++ "night");
             }
             view.draw(input, night, notice);
+            painted = input;
         },
-        .brightness, .light => {
+        .brightness, .light, .warmth, .schedule => {
             readLight();
-            if (id == .brightness and input.level == 0) return;
-            const target = if (id == .light) input.toggle() else controls.intensity(x);
-            if (target == input.level) return;
-            if (target == 0 or input.level == 0) iv.SetFrontlightEnabled(@intFromBool(target > 0));
-            if (target > 0) iv.SetFrontlightState(target);
+            if (input.enabled(id)) switch (id) {
+                .schedule => ink.changeSchedule(),
+                .warmth => {
+                    const value = controls.intensity(x);
+                    if (value != input.warmth) iv.SetFrontlightColor(value);
+                },
+                .brightness, .light => {
+                    const target = if (id == .light) input.toggle() else controls.intensity(x);
+                    if (target != input.level) {
+                        if (target == 0 or input.level == 0) iv.SetFrontlightEnabled(@intFromBool(target > 0));
+                        if (target > 0) iv.SetFrontlightState(target);
+                    }
+                },
+                else => unreachable,
+            };
             readLight();
-            view.lighting(input.level);
-            iv.PartialUpdate(60, 742, 1284, 428);
+            repaintLight();
         },
     }
+}
+
+var painted: controls.Input = .{};
+
+fn repaintLight() void {
+    if (input.level == painted.level and input.automatic == painted.automatic and input.warmth == painted.warmth) return;
+    view.lighting(input);
+    painted = input;
+    iv.PartialUpdate(60, 538, 1284, 582);
+}
+
+fn scheduleRefresh() void {
+    iv.ClearTimerEx(refresh, null);
+    const seconds: c_int = @intCast(@mod(iv.time(null), 60));
+    iv.SetWeakTimerEx("launcher-minute", refresh, null, (60 - seconds) * 1000);
+}
+
+fn refresh(_: ?*anyopaque) callconv(.c) void {
+    if (!visible or closing or !view.portrait()) return;
+    view.status();
+    iv.PartialUpdate(60, 24, 1284, 104);
+    readLight();
+    repaintLight();
+    scheduleRefresh();
 }
 
 fn recordStart() void {
@@ -88,6 +125,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
         iv.EVT_INIT => {
             iv.OpenScreen();
             iv.SetPanelType(iv.PANEL_DISABLED);
+            ink.initSchedule();
             ready = view.init();
             if (!ready) iv.CloseApp();
             night = iv.access(data ++ "night", iv.F_OK) == 0;
@@ -104,6 +142,8 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             input.held = null;
             readLight();
             view.draw(input, night, notice);
+            painted = input;
+            if (view.portrait()) scheduleRefresh();
             if (!measured and view.portrait()) {
                 measured = true;
                 recordStart();
@@ -113,9 +153,16 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             visible = false;
             input.held = null;
             iv.ClearTimerEx(timeout, null);
+            iv.ClearTimerEx(refresh, null);
             if (kind == iv.EVT_USBSTORE_IN) {
                 closing = true;
                 iv.CloseApp();
+            }
+        },
+        iv.EVT_PANEL_FRONT_LIGHT, iv.EVT_FOCUS => {
+            if (ready and visible and view.portrait()) {
+                readLight();
+                repaintLight();
             }
         },
         iv.EVT_POINTERDOWN => if (visible) {
@@ -131,6 +178,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
         },
         iv.EVT_EXIT => {
             iv.ClearTimerEx(timeout, null);
+            iv.ClearTimerEx(refresh, null);
             view.close();
         },
         else => {},
