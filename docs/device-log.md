@@ -1,0 +1,24 @@
+# Device log
+
+## 2027-01-01 · PB740 · U740.6.8.4473
+
+**Resume change after the failed restart.** Installed [patch 03](../patches/03-resume.patch) and `applications/kaft/resume.txt`. Changed `system/config/desktop/view.json` and `apps.json` with [desktop.py](../desktop.py). The bottom bar points to Kaft. KOReader remains in Applications. A private backup holds the five previous files. The marker was new. All six deployed files matched the staging copy. Five simulated startup cases passed on the Mac. The native boot path remains unverified. [Rollback](recovery.md#undo-resume-and-the-shortcut).
+
+**Boot observation.** The owner restarted the reader after the default change. PocketBook showed its desktop with the existing KOReader shortcut. The required result is the most recently read book still in progress, or the Kaft library if none qualifies. File associations alone did not guarantee this. See [ADR 0002](adr/0002-native-launch.md).
+
+**Default change.** Installed [patch 02](../patches/02-library.patch), the Syncthing plugin in `applications/kaft/plugins/`, `system/bin/kaft.app` and `system/config/extensions.cfg`. The table lists Kaft first for 18 formats. Removed the test folder requirement. The library already pointed to `/mnt/ext1/Books`. Preserved the native global settings and standalone Sync button.
+
+Backed up affected files privately before writing. Verified all ten deployed files. Simulated the plugin subprocess, duplicate start and library refresh on the Mac. The simulated run did not transfer books. [Recovery](recovery.md) covers both mappings and application files.
+
+**Trial.** Installed Kaft 1.2.6 under `applications/kaft/` with `applications/kaft.app`, separate settings and three sample copies under `KaftBooks/`. The owner confirmed it launched. A local backup contains KOReader and selected launch settings. The book library was excluded.
+
+### Hardware checks still needed
+
+1. From PocketBook, open a book with Kaft and confirm KOReader remains available under Open with.
+2. Press Home while reading and while a Kaft menu is open. Check whether the firmware delivers the key.
+3. Use **+ → Sync with Syncthing**. Confirm that a new file arrives, the library refreshes and Wi-Fi turns off.
+4. Cold boot with a book in progress. Repeat with no books in progress. Record the displayed screen for each case.
+
+## 2026-10-28 · PB740 · historical setup
+
+The original session configured KOReader, its format associations, desktop shortcuts, cover export and a plugin for PocketBook progress. Syncthing replaced Dropbox for book delivery. The reader receives files in `/mnt/ext1/Books`. The original changes used `system/backup-2026-10-28/` on the device. Check that backup before relying on it. Kaft does not inherit the KOReader plugins automatically.
