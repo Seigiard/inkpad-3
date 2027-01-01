@@ -42,6 +42,7 @@ var reader_label: [320]u8 = undefined;
 var options = [_]iv.imenu{ item(0, "Настройки"), item(1, "Читалка · Kaft"), item(2, "Настройки PocketBook"), item(3, "Выйти из Launcher"), iv.imenu{}, .{} };
 
 pub fn settings() void {
+    home.trace("settings");
     const selected = catalog.selected();
     const name = if (selected) |*app| app.name() else "Выбрать";
     options[1] = item(1, std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");

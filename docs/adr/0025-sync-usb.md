@@ -1,5 +1,7 @@
 # 0025 Cancel the shared sync worker on USB connection
 
+See [0026](0026-usb-link-probe.md) for the diagnostic comparison of cable and PC link.
+
 Experimental on PB740 U740.6.8.4473, 2027-01-01. Extends [0013](0013-launcher-sync.md) and [0024](0024-home-usb-runtime.md).
 
 A successful PC link produced background and exit events with IsUSBconnected returning 1. No EVT_USBSTORE_IN was recorded. Depending only on that event could leave the shared worker writing during export. Cancelling every background transition would also cancel reading during sync.

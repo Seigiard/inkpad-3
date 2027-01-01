@@ -189,6 +189,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             if ((kind == iv.EVT_REPAINT or kind == iv.EVT_ORIENTATION) and !visible) return 0;
             if (kind == iv.EVT_FOREGROUND and visible) return 0;
             if (!visible) {
+                home.trace("visible");
                 input.opening = false;
                 notice = "";
                 visible = true;
@@ -214,18 +215,22 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
-            if (kind == iv.EVT_USBSTORE_IN or ink.usbConnected() > 0) sync.handoff();
             home.trace(switch (kind) {
                 iv.EVT_USBSTORE_IN => "USB storage in",
                 iv.EVT_HIDE => "hide",
                 else => "background",
             });
+            if (kind == iv.EVT_USBSTORE_IN or ink.usbConnected() > 0) sync.handoff();
             if (kind == iv.EVT_USBSTORE_IN) {
                 home.usbStoreIn();
                 closing = true;
                 iv.CloseApp();
             }
         },
+        iv.EVT_SAVESTATE => home.trace("save state"),
+        iv.EVT_FSINCOMING => home.trace("filesystem incoming"),
+        iv.EVT_FSCHANGED => home.trace("filesystem changed"),
+        iv.EVT_USBSTORE_OUT => home.trace("USB storage out"),
         iv.EVT_NET_CONNECTED, iv.EVT_NET_DISCONNECTED, iv.EVT_PANEL_NETWORK => pollNetwork(null),
         iv.EVT_PANEL_FRONT_LIGHT, iv.EVT_FOCUS => {
             if (ready and visible and view.portrait()) {
@@ -246,8 +251,8 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.CloseApp();
         },
         iv.EVT_EXIT => {
-            if (!closing and ink.usbConnected() > 0) sync.handoff();
             home.trace("exit");
+            if (!closing and ink.usbConnected() > 0) sync.handoff();
             home.stop();
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);

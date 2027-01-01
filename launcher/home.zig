@@ -43,8 +43,10 @@ pub fn trace(event: [*:0]const u8) void {
     if (!persistent) return;
     const file = iv.fopen(trace_path, "a") orelse return;
     defer _ = iv.fclose(file);
-    const usb = ink.usbConnected();
-    _ = iv.fprintf(file, "%ld %s usb=%d charging=%d\n", iv.time(null), event, usb, iv.IsCharging());
+    const ReadLink = *align(1) const fn () callconv(.c) c_int;
+    const linked: ?ReadLink = @ptrCast(iv.dlsym(null, "hw_isusblinked"));
+    const link: c_int = if (linked) |get| get() else -1;
+    _ = iv.fprintf(file, "%ld %s usb=%d charging=%d link=%d\n", iv.time(null), event, ink.usbConnected(), iv.IsCharging(), link);
 }
 
 fn saveTrace() void {
