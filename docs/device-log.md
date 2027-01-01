@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Dynamic app menus.** Installed f57391e over `applications/Launcher.app` for discovery in Applications and the reader chooser. Verified the previous footer build and backed it up privately. Neither reader preference was present. Removed the newly created `applications/._Launcher.app` after verifying its AppleDouble signature. Checked installed bytes, executable access and absence of duplicate app entries, then ejected. Restore the saved executable and move any new `applications/launcher-poc/reader` preference to a private backup to undo.
+
+ARM simulation covered discovery, paging, launch and a missing selection. Check both menus and selection persistence on PB740. See [ADR 0015](adr/0015-app-discovery.md).
+
 **Footer trial.** Replaced only `applications/Launcher.app` with the [footer build](adr/0014-launcher-footer.md) (SHA-256 `2e746c6888971bd1f82b38da519b4b6c322c89c88ca184e305cb951b4dd74872`). Verified the sync build against its private backup before replacement. The reader preference marker was absent. The first duplicate check caught a newly created `applications/._Launcher.app`. Verified its AppleDouble signature and removed it. Rechecked bytes, executable access and absence of duplicate app entries, then ejected. Restore the saved executable and clear the new preference as described in the ADR to undo.
 
 Eight input tests passed in both build modes. ARM simulation exercised both reader choices, firmware requests, cancellation and the sync guard. Verify menus, library, settings, reader focus, saved choice and cancellation on hardware. No physical power action tested.
