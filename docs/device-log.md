@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Gallery editor and control panel.** The owner reported no visible return from the demo editor and no response from OpenFrontLightConfig. The editor now redraws on completion or activation. The lighting example requests the firmware control panel and reports a missing task. Verified existing Launcher and wrapper hashes. Backed up and verified `applications/InkViewGallery.app` under private PB740-gallery-panel-20270101. Restore that file to revert. Staged `applications/InkViewGallery.panel-new`, replaced the executable and removed the generated AppleDouble file `applications/._InkViewGallery.app` after header verification. Checked executable access and identical bytes (SHA-256 456ca8f13375fcd83ceedfa374b606736a984e0191ca34fcc07a659103bf7ea1). Ejected.
+
+The ARM harness simulated callback delivery, activation, returning to another gallery example and a missing panel task. It cannot verify delivery of native events, panel visibility or actual lighting controls on this firmware. Both interactions need hardware confirmation.
+
 **InkView Gallery list exit.** The owner could not leave OpenList using the corner Home icon. The callback ignored LIST_EXIT. Backed up and verified `applications/InkViewGallery.app` under private PB740-gallery-exit-20270101. Restore the saved executable to revert. Staged `applications/InkViewGallery.exit-new`, replaced the executable and removed the generated `applications/._InkViewGallery.app` after checking the AppleDouble header. Verified executable access and identical bytes (SHA-256 4addf1f32fa828133f59c02fd39af151c0bba52e512046f091fdce3f81f545f4). Ejected. Launcher unchanged.
 
 The ARM simulation checked handler restoration for LIST_EXIT with and without a row index, both return rows, reopening the list and the remaining gallery examples. Check the real Home icon on PB740.

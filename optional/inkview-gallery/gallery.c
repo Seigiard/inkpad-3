@@ -51,7 +51,7 @@ static const struct { const char *name, *api; } samples[] = {
     {"Сообщение", "Message"},
     {"Клавиатура", "OpenKeyboard"},
     {"Системная панель", "SetPanelType"},
-    {"Подсветка", "OpenFrontLightConfig"},
+    {"Шторка и подсветка", "OpenControlPanel"},
 };
 enum { count = sizeof samples / sizeof samples[0], exit_id = count };
 static int row_height(void) { return (ScreenHeight() - 380) / (count / 2); }
@@ -70,7 +70,7 @@ static void draw(void) {
     FillArea(w/2, 180, 2, h*(count/2), LGRAY);
     int bottom = 180 + h*(count/2);
     FillArea(60, bottom, w-120, 3, BLACK);
-    text(60, bottom+14, w-120, 74, detail, "Подсветка меняет яркость устройства.", ALIGN_LEFT);
+    text(60, bottom+14, w-120, 74, detail, "В шторке меняются реальные настройки.", ALIGN_LEFT);
     text(60, bottom+84, w-120, 70, detail, panel ? "Коснитесь «Системная панель», чтобы скрыть её." :
          "Остальные примеры используют тестовые данные.", ALIGN_LEFT);
     FullUpdate();
@@ -87,7 +87,16 @@ static void selected(int id) {
 }
 static void answered(int id) { (void)id; }
 static void edited(char *value) { (void)value; }
-static void config_closed(void) {}
+static iv_handler before_editor;
+
+static void config_closed(void) {
+    if (!before_editor) return;
+    iv_handler previous = before_editor;
+    before_editor = NULL;
+    pressed = -1;
+    if (GetEventHandler() != previous) SetEventHandler(previous);
+    else draw();
+}
 static void changed(char *name) { (void)name; }
 
 static iv_handler before_list;
@@ -170,8 +179,10 @@ static void open_sample(int id) {
         OpenList("Приложения", NULL, ScreenWidth(), 132, demo_rows + 2, 0, list_event);
         break;
     case 5:
-        if (settings) OpenConfigEditor("Пример настроек", settings, fields, config_closed, changed);
-        else Message(ICON_WARNING, "Настройки", "Временные настройки недоступны", 2500);
+        if (settings) {
+            before_editor = GetEventHandler();
+            OpenConfigEditor("Пример настроек", settings, fields, config_closed, changed);
+        } else Message(ICON_WARNING, "Настройки", "Временные настройки недоступны", 2500);
         break;
     case 6:
         progress = 20;
@@ -194,9 +205,13 @@ static void open_sample(int id) {
         SetPanelType(panel ? PANEL_ENABLED : PANEL_DISABLED);
         draw();
         break;
-    case 11:
-        OpenFrontLightConfig();
+    case 11: {
+        control_panel ctx = {0};
+        OpenControlPanel(&ctx);
+        if (FindTaskByAppName(CONTROL_PANEL_APP_PATH) < 1)
+            Message(ICON_WARNING, "Подсветка", "Не удалось открыть системную шторку", 3000);
         break;
+    }
     case exit_id:
         CloseApp();
         break;
@@ -225,6 +240,9 @@ static int event(int type, int x, int y) {
         }
         break;
     }
+    case EVT_ACTIVATE:
+        if (before_editor && GetEventHandler() == before_editor) config_closed();
+        break;
     case EVT_SHOW: case EVT_REPAINT: case EVT_ORIENTATION:
         pressed = -1;
         if (heading && label && detail) draw();
