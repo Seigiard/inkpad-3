@@ -69,22 +69,14 @@ var restore_menu = [_]iv.imenu{ item(0, "Вернуть рабочий стол 
 
 fn restoreDesktop(id: c_int) callconv(.c) void {
     if (id != 2 or blocked()) return;
-    if (home.disable()) {
-        _ = iv.iv_ipc_request(iv.MSG_REBOOT, 1, null, 0, 0);
-    } else {
-        iv.Message(iv.ICON_WARNING, "PocketBook", "Не удалось отключить Launcher.", 3500);
-    }
+    dispatch(.{ .confirmed = .restore });
 }
 
 var trial_menu = [_]iv.imenu{ item(0, "Launcher на одну загрузку?"), item(1, "Отмена"), item(2, "Перезагрузить и попробовать"), .{} };
 
 fn startTrial(id: c_int) callconv(.c) void {
     if (id != 2 or blocked()) return;
-    if (home.arm()) {
-        _ = iv.iv_ipc_request(iv.MSG_REBOOT, 1, null, 0, 0);
-    } else {
-        iv.Message(iv.ICON_WARNING, "Пробный запуск", "Проверка не пройдена. Запуск отменён.", 3500);
-    }
+    dispatch(.{ .confirmed = .trial });
 }
 
 fn launchApp(path: [*:0]const u8) void {
@@ -205,6 +197,5 @@ fn confirm(id: c_int) callconv(.c) void {
 
 fn execute(id: c_int) callconv(.c) void {
     if ((id != 2 and id != 3) or blocked()) return;
-    home.beforePowerChange();
-    if (id == 2) iv.PowerOff() else _ = iv.iv_ipc_request(iv.MSG_REBOOT, 1, null, 0, 0);
+    dispatch(.{ .confirmed = if (id == 2) .shutdown else .reboot });
 }

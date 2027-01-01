@@ -45,6 +45,26 @@ fn timeout(_: ?*anyopaque) callconv(.c) void {
     dispatch(.timeout);
 }
 
+fn powerTimeout(_: ?*anyopaque) callconv(.c) void {
+    dispatch(.power_timeout);
+}
+
+fn changePower(op: model.Power) void {
+    iv.WaitForUpdateComplete();
+    switch (op) {
+        .restore => if (!home.disable()) return dispatch(.preparation_failed),
+        .trial => if (!home.arm()) return dispatch(.preparation_failed),
+        .shutdown, .reboot => home.beforePowerChange(),
+    }
+    iv.SetHardTimerEx("launcher-power", powerTimeout, null, 15000);
+    if (op == .shutdown) {
+        iv.PowerOff();
+    } else if (iv.iv_ipc_request(iv.MSG_REBOOT, 1, null, 0, 0) < 0) {
+        iv.ClearTimerEx(powerTimeout, null);
+        dispatch(.power_timeout);
+    }
+}
+
 fn perform(effect: model.Effect) void {
     switch (effect) {
         .none => {},
@@ -82,6 +102,7 @@ fn perform(effect: model.Effect) void {
             }
         },
         .power => footer.power(),
+        .change_power => |op| changePower(op),
         .save_theme => {
             if (state.night) {
                 const f = iv.fopen(data ++ "night", "w");
@@ -185,6 +206,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
         iv.EVT_HIDE, iv.EVT_BACKGROUND, iv.EVT_USBSTORE_IN => {
             dispatch(if (kind == iv.EVT_USBSTORE_IN) .usb else .hide);
             iv.ClearTimerEx(timeout, null);
+            iv.ClearTimerEx(powerTimeout, null);
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
             home.trace(switch (kind) {
@@ -220,7 +242,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
                 dispatch(.{ .up = .{ .x = x, .y = y } });
             }
         },
-        iv.EVT_KEYPRESS => if (x == iv.IV_KEY_BACK) {
+        iv.EVT_KEYPRESS => if (x == iv.IV_KEY_BACK and !state.busy()) {
             iv.CloseApp();
         },
         iv.EVT_EXIT => {
@@ -228,6 +250,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             if (!state.closing and ink.usbConnected() > 0) sync.handoff();
             home.stop();
             iv.ClearTimerEx(timeout, null);
+            iv.ClearTimerEx(powerTimeout, null);
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
             view.close();

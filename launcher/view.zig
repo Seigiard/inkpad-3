@@ -84,7 +84,8 @@ fn toggle(id: Control, name: [*:0]const u8, on: bool) void {
     pill(if (on) 1274 else 1202, cy - 29, 58, 58, if (on) paper else ink);
 }
 
-fn primary(opening: bool, notice: [*:0]const u8) void {
+fn primary(phase: model.Phase) void {
+    const overlay = phase.overlayText();
     const b = Control.read.box();
     iv.FillArea(b.x, b.y, b.w, b.h, ink);
     for (0..6) |line| {
@@ -105,11 +106,11 @@ fn primary(opening: bool, notice: [*:0]const u8) void {
             iv.DrawLine(292, y + d, 334, y + 11 + d, paper);
         }
     }
-    text(.{ .x = 482, .y = b.y, .w = 842, .h = b.h }, title, paper, iv.ALIGN_LEFT, if (opening) "Открываем…" else "Открыть читалку");
-    if (opening) return;
+    text(.{ .x = 482, .y = b.y, .w = 842, .h = b.h }, title, paper, iv.ALIGN_LEFT, overlay orelse "Открыть читалку");
+    if (overlay != null) return;
     const area = controls.notice_area;
     iv.FillArea(area.x, area.y, area.w, area.h, paper);
-    text(area, small, ink, iv.ALIGN_CENTER, notice);
+    text(area, small, ink, iv.ALIGN_CENTER, phase.notice());
 }
 
 fn slider(input: controls.Input, id: Control, name: [*:0]const u8, value: i32) void {
@@ -312,7 +313,15 @@ fn draw(state: *const model.State) void {
         }
         text(.{ .x = b.x, .y = b.y + 122, .w = b.w, .h = 58 }, small, ink, iv.ALIGN_CENTER, name);
     }
+    if (state.phase == .power) primary(.idle);
     if (state.busy()) iv.DimArea(0, 0, iv.ScreenWidth(), iv.ScreenHeight(), if (night) iv.BLACK else iv.DGRAY);
-    primary(state.busy(), if (state.reader == .failed) "Читалка не открылась. Нажмите ещё раз." else "");
+    if (state.phase == .power) {
+        const panel = row(826, 220);
+        iv.FillArea(panel.x, panel.y, panel.w, panel.h, paper);
+        frame(panel, 4);
+        text(panel, title, ink, iv.ALIGN_CENTER, state.phase.overlayText().?);
+    } else {
+        primary(state.phase);
+    }
     iv.FullUpdate();
 }

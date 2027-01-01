@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Power feedback.** Confirmed the previous Launcher and Home wrapper hashes. Backed up and verified `applications/Launcher.app` under private PB740-power-overlay-20270101. Restore that executable to roll back. Staged [0030](adr/0030-power-overlay.md) at `applications/Launcher.power-new`, renamed it over the executable and removed the generated AppleDouble file `applications/._Launcher.app` after checking its header. Verified executable access, identical bytes and SHA-256 f0829cc09f61e3f6b060c893de51be651e18fcc206078507752c6bed732eea52. Ejected. No settings or boot files changed.
+
+All 15 host tests passed in both modes. ARM simulation checked caption, dimming and panel wait before power requests, timeout recovery, Home fallback, Kaft and USB during sync. Actual E Ink feedback after confirmation remains unverified.
+
 **Launcher state and launch feedback.** The owner confirmed Kaft opened at boot on the previous build. The log showed service readiness before the Kaft request. Verified openlastbook=1, the unchanged Home wrapper and the prior Launcher hash. Backed up `applications/Launcher.app` and the verified AppleDouble file `applications/._Launcher.app` in the private PB740-launcher-state-20270101 backup. To roll back, restore only the previous executable. Staged [0029](adr/0029-launcher-state.md) as `applications/Launcher.state-new`, renamed it over the executable and removed the AppleDouble sidecar. Verified bytes, executable access, SHA-256 753396c3361b1240edad98744c58eda0fc5fb24a7730342d39b5244cace7ea88 and no duplicate. Ejected. No firmware preference changes.
 
 Both host modes passed 13 tests. ARM simulation checked the dim call and opening caption before task launch, blocked taps, Home, timeout, USB during sync and fallback. Physical contrast, timing, input and USB on this build await confirmation.

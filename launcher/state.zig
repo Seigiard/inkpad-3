@@ -13,6 +13,38 @@ pub const Header = struct {
 pub const Light = struct { automatic: ?bool, warmth: i32, on: bool, value: i32 };
 pub const Point = struct { x: i32, y: i32 };
 pub const Target = enum { kaft, selected };
+pub const Power = enum { reboot, shutdown, restore, trial };
+pub const Phase = union(enum) {
+    idle,
+    waiting,
+    opening,
+    power: Power,
+    failed: enum { reader, reboot, shutdown, restore, trial },
+
+    pub fn overlayText(self: Phase) ?[*:0]const u8 {
+        return switch (self) {
+            .waiting, .opening => "Открываем…",
+            .power => |op| switch (op) {
+                .reboot => "Перезагружаем…",
+                .shutdown => "Выключаем…",
+                .restore => "Возвращаем PocketBook…",
+                .trial => "Запускаем пробный режим…",
+            },
+            .idle, .failed => null,
+        };
+    }
+
+    pub fn notice(self: Phase) [*:0]const u8 {
+        if (self != .failed) return "";
+        return switch (self.failed) {
+            .reader => "Читалка не открылась. Нажмите ещё раз.",
+            .reboot => "Перезагрузка не началась.",
+            .shutdown => "Выключение не началось.",
+            .restore => "Не удалось отключить Launcher.",
+            .trial => "Проверка не пройдена. Запуск отменён.",
+        };
+    }
+};
 pub const Action = union(enum) {
     init: struct { night: bool, auto_open: bool, session: ?sync.Status },
     show: struct { header: Header, light: Light, portrait: bool },
@@ -22,6 +54,9 @@ pub const Action = union(enum) {
     usb,
     services_ready,
     open_kaft,
+    confirmed: Power,
+    power_timeout,
+    preparation_failed,
     failed,
     timeout,
     cancel,
@@ -45,13 +80,14 @@ pub const Effect = union(enum) {
     brightness: i32,
     warmth: i32,
     launch: Target,
+    change_power: Power,
 };
 pub const State = struct {
     visible: bool = false,
     closing: bool = false,
     portrait: bool = false,
     selected: ?App = null,
-    reader: enum { idle, waiting, opening, failed } = .idle,
+    phase: Phase = .idle,
     input: controls.Input = .{},
     header: Header = .{},
     network: wifi.Display = .{},
@@ -59,7 +95,7 @@ pub const State = struct {
     night: bool = false,
 
     pub fn busy(self: *const State) bool {
-        return self.reader == .waiting or self.reader == .opening;
+        return self.phase.overlayText() != null;
     }
 
     fn observe(self: *State, light: Light) void {
@@ -70,7 +106,7 @@ pub const State = struct {
 
     fn launch(self: *State, target: Target) Effect {
         self.input.held = null;
-        self.reader = .opening;
+        self.phase = .opening;
         return .{ .launch = target };
     }
 
@@ -80,7 +116,7 @@ pub const State = struct {
             .init => |settings| {
                 self.night = settings.night;
                 self.session = settings.session;
-                self.reader = if (settings.auto_open) .waiting else .idle;
+                self.phase = if (settings.auto_open) .waiting else .idle;
             },
             .show => |screen| {
                 self.visible = true;
@@ -96,15 +132,29 @@ pub const State = struct {
             .hide, .usb => {
                 self.visible = false;
                 self.closing = action == .usb;
-                self.reader = .idle;
+                self.phase = .idle;
                 self.input.held = null;
             },
-            .services_ready => if (self.visible and self.reader == .waiting) {
+            .services_ready => if (self.visible and self.phase == .waiting) {
                 if (self.portrait) return self.launch(.kaft);
-                self.reader = .idle;
+                self.phase = .idle;
             },
-            .failed, .timeout => if (self.reader == .opening) {
-                self.reader = .failed;
+            .failed, .timeout => if (self.phase == .opening) {
+                self.phase = .{ .failed = .reader };
+            },
+            .confirmed => |op| if (self.visible and self.portrait and !self.busy()) {
+                self.input.held = null;
+                self.phase = .{ .power = op };
+                return .{ .change_power = op };
+            },
+            .preparation_failed, .power_timeout => if (self.phase == .power) {
+                const op = self.phase.power;
+                self.phase = .{ .failed = switch (op) {
+                    .shutdown => .shutdown,
+                    .reboot => .reboot,
+                    .restore => if (action == .preparation_failed) .restore else .reboot,
+                    .trial => if (action == .preparation_failed) .trial else .reboot,
+                } };
             },
             .minute => |header| self.header = header,
             .light => |light| self.observe(light),
@@ -112,7 +162,9 @@ pub const State = struct {
                 self.network = data.network;
                 self.session = data.session;
             },
-            .dismiss => self.reader = .idle,
+            .dismiss => if (self.phase == .opening) {
+                self.phase = .idle;
+            },
             .cancel => self.input.held = null,
             .down, .up, .open_kaft => {
                 if (!self.visible or !self.portrait or self.busy()) return .none;
@@ -185,7 +237,7 @@ test "resume blocks taps from first frame, opens once and releases on Home" {
     show(&state);
     _ = state.reduce(.timeout);
     // #then
-    try std.testing.expect(state.reader == .idle);
+    try std.testing.expect(state.phase == .idle);
     try std.testing.expect(tap(&state, 700, 1750) == .settings);
 }
 
@@ -214,8 +266,77 @@ test "failure and timeout unlock the screen without replaying a suppressed press
         // #when
         _ = state.reduce(err);
         // #then
-        try std.testing.expect(state.reader == .failed);
+        try std.testing.expect(state.phase == .failed);
         try std.testing.expect(state.reduce(.{ .up = .{ .x = 700, .y = 1750 } }) == .none);
         try std.testing.expect(tap(&state, 400, 400) == .launch);
+    }
+}
+
+test "confirmed power actions own the screen until completion or recovery" {
+    for (std.enums.values(Power)) |op| {
+        // #given
+        var state: State = .{};
+        show(&state);
+        _ = state.reduce(.{ .down = .{ .x = 700, .y = 1750 } });
+        // #when
+        const effect = state.reduce(.{ .confirmed = op });
+        show(&state);
+        _ = state.reduce(.timeout);
+        // #then
+        try std.testing.expectEqual(op, effect.change_power);
+        try std.testing.expect(state.phase.overlayText() != null);
+        try std.testing.expect(state.reduce(.{ .confirmed = .shutdown }) == .none);
+        try std.testing.expect(state.reduce(.open_kaft) == .none);
+        try std.testing.expect(tap(&state, 700, 1750) == .none);
+        _ = state.reduce(.power_timeout);
+        try std.testing.expect(state.phase.overlayText() == null);
+        try std.testing.expect(state.phase.notice()[0] != 0);
+        try std.testing.expect(tap(&state, 700, 1750) == .settings);
+    }
+}
+
+test "all reachable foreground phases recover without another tap or USB" {
+    // #given
+    var pending: std.ArrayList(State) = .empty;
+    defer pending.deinit(std.testing.allocator);
+    for ([_]bool{ false, true }) |boot| {
+        var state: State = .{};
+        _ = state.reduce(.{ .init = .{ .night = false, .auto_open = boot, .session = null } });
+        show(&state);
+        try pending.append(std.testing.allocator, state);
+    }
+    const events = [_]Action{
+        .services_ready,     .open_kaft,                  .failed,                   .timeout,                   .power_timeout,           .dismiss,
+        .preparation_failed, .{ .confirmed = .shutdown }, .{ .confirmed = .reboot }, .{ .confirmed = .restore }, .{ .confirmed = .trial },
+    };
+    // #when
+    var i: usize = 0;
+    while (i < pending.items.len) : (i += 1) {
+        const current = pending.items[i];
+        for (events) |event| {
+            var next = current;
+            _ = next.reduce(event);
+            for (pending.items) |known| {
+                if (std.meta.eql(known.phase, next.phase)) break;
+            } else try pending.append(std.testing.allocator, next);
+        }
+    }
+    // #then
+    for (pending.items) |current| {
+        var recovered = current;
+        _ = recovered.reduce(.services_ready);
+        _ = recovered.reduce(.timeout);
+        _ = recovered.reduce(.power_timeout);
+        try std.testing.expect(tap(&recovered, 700, 1750) == .settings);
+        var hidden = current;
+        _ = hidden.reduce(.hide);
+        try std.testing.expect(hidden.reduce(.{ .confirmed = .reboot }) == .none);
+        show(&hidden);
+        try std.testing.expect(tap(&hidden, 700, 1750) == .settings);
+        var closed = current;
+        _ = closed.reduce(.usb);
+        show(&closed);
+        for (events) |event| try std.testing.expect(closed.reduce(event) == .none);
+        try std.testing.expect(!closed.visible);
     }
 }
