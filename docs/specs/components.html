@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InkPad 3 · Каталог компонентов</title>
+<!-- kit: head -->
+<!-- kit: components -->
+<style>
+#kit{display:block;padding:0;--paper:#fff;--ink:#131313;--sub:#545454;--rule:#ababab;--tint:#eee;container-type:inline-size;font:16px/1.35 system-ui,sans-serif;max-width:930px;margin:auto;color:var(--foreground,var(--fg,inherit))}
+#kit[data-night]{--paper:#111;--ink:#fff;--sub:#ccc;--rule:#777;--tint:#303030}
+#kit *{box-sizing:border-box}
+#kit .sheet,#kit dialog{background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:clamp(14px,3.8cqw,36px);color-scheme:light}
+#kit[data-night] .sheet,#kit[data-night] dialog{color-scheme:dark}
+#kit .top,#kit .line,#kit .pair,#kit .actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#kit .top{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+#kit h1,#kit h2{color:inherit;letter-spacing:-.025em;border:0;margin:0;padding:0;line-height:1.12}
+#kit h1{font:normal clamp(31px,6.6cqw,52px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:19px 0 12px}
+#kit h2{font:600 20px/1.3 system-ui,sans-serif;margin:0 0 17px}
+#kit h2 span{font:500 14px ui-monospace,monospace;color:var(--sub);margin-right:12px}
+#kit .actions{flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:20px 0 0}
+#kit button,#kit label{font:500 15px/1.25 system-ui,sans-serif;min-height:44px;color:inherit;cursor:pointer;margin:0;letter-spacing:normal}
+#kit button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);border-radius:7px;background:var(--paper);color:var(--ink);padding:9px 13px;box-shadow:none}
+#kit button:active,#kit .main,#kit button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#kit .main:active{background:var(--paper);color:var(--ink);outline:2px solid var(--ink)}
+#kit button:focus-visible,#kit input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#kit button:disabled,#kit .disabled{cursor:default;border-style:dashed;color:var(--sub);background:var(--tint)}
+#kit button:disabled{border-color:var(--sub)}
+#kit .grid{margin-top:22px;border-top:2px solid;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6%}
+#kit .sample{padding:22px 0;border-bottom:1px solid var(--rule);min-width:0}
+#kit .stack{display:grid;gap:10px}
+#kit .pair>*{flex:1}
+#kit .line{min-height:48px;padding-inline-start:0}
+#kit .line+.line{border-top:1px solid var(--rule)}
+#kit .caption,#kit .desc{font-size:14px;line-height:1.45;color:var(--sub)}
+#kit .caption{margin-top:14px}
+#kit .desc{display:block}
+#kit .chipset{display:flex;gap:3px}
+#kit .chipset i{width:24px;height:21px;border:1px solid var(--sub)}
+#kit .switch{position:static;appearance:none;flex:none;width:50px;height:28px;border:2px solid var(--ink);border-radius:30px;background:var(--paper);margin:0;cursor:pointer}
+#kit .switch:before{content:'';display:block;width:16px;height:16px;border-radius:50%;background:var(--ink);margin:4px}
+#kit .switch:checked{background:var(--ink)}
+#kit .switch:checked:before{background:var(--paper);margin-left:26px}
+#kit input[type=range]{width:100%;margin:0;min-height:44px;accent-color:var(--ink);cursor:pointer}
+#kit input[type=radio]{width:22px;height:22px;margin:0;accent-color:var(--ink)}
+#kit output{font-variant-numeric:tabular-nums;font-weight:650}
+#kit .status{padding:11px 0;min-height:78px;border-bottom:1px solid var(--rule)}
+#kit .status button{padding:8px;flex-shrink:0}
+#kit .sheet .choice{padding:0 8px}
+#kit .disabled{border-radius:4px}
+#kit .frame{border:2px solid;padding:16px;border-radius:8px;display:grid;gap:12px}
+#kit .frame b{font:600 18px/1.2 system-ui}
+#kit dialog{width:min(410px,92%);border:2px solid var(--ink);border-radius:9px;margin:auto;overscroll-behavior:contain}
+#kit dialog::backdrop{background:#0008;overflow:hidden;overscroll-behavior:contain}
+#kit dialog .pair{margin-top:20px}
+#kit .foot{margin-top:20px;display:grid;gap:7px}
+#kit .meter{display:flex;align-items:end;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
+#kit .meter i{width:34px;height:34px;background:var(--tint);border:1px dashed var(--ink);flex:none}
+#kit[data-hit] .sample :is(label,button,input[type=range]){outline:1px dashed var(--ink);outline-offset:2px;background-image:repeating-linear-gradient(45deg,transparent 0 5px,#8883 5px 6px)}
+#kit svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@container(max-width:610px){#kit .grid{grid-template-columns:1fr}#kit .actions button{font-size:14px;padding:8px}#kit .top{font-size:10px}#kit .chipset i{width:17px}#kit .line{gap:7px}}
+</style></head>
+<body><main id="kit" lang="ru">
+<div class="sheet">
+<div class="top">InkPad 3　/　UI 01 <div class="chipset" aria-hidden="true"><i style="background:#131313"></i><i style="background:#545454"></i><i style="background:#ababab"></i><i style="background:#eee"></i><i style="background:white"></i></div></div>
+<h1>Каталог компонентов</h1>
+<div class="desc">Шесть элементов для E Ink · PB740 · 1404 × 1872</div>
+<div class="actions"><button id="theme" aria-pressed="false">Тёмная тема</button><button id="hit" aria-pressed="false">Зоны касания</button><button id="reset">Сбросить</button></div>
+<div class="grid">
+<div class="sample"><h2><span>01</span>Кнопка</h2>
+<div class="stack"><button class="main" id="open"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Открыть читалку</button>
+<div class="pair"><button id="secondary">Настройки</button><button disabled>Недоступно</button></div></div>
+<div class="caption" id="opened" role="status">Нажми основную кнопку, чтобы увидеть запуск.</div></div>
+<div class="sample"><h2><span>02</span>Переключатель</h2>
+<label class="line">Подсветка<input class="switch" id="light" type="checkbox" checked></label>
+<label class="line">SMARTlight · авто<input class="switch" id="auto" type="checkbox"></label>
+<label class="line">Wi-Fi<input class="switch" id="network" type="checkbox"></label>
+<div class="caption" role="status" id="switchInfo">Подсветка включена · Wi-Fi выключен</div></div>
+<div class="sample"><h2><span>03</span>Шкала</h2>
+<label class="line" for="brightness">Яркость<output id="brightVal" for="brightness"></output></label>
+<input id="brightness" type="range" min="0" max="100" value="35">
+<label class="line" for="warmth">Теплота<output id="warmVal" for="warmth"></output></label>
+<input id="warmth" type="range" min="0" max="100" value="60">
+<div class="caption" id="lightInfo">Коснись шкалы или перемести бегунок.</div></div>
+<div class="sample"><h2><span>04</span>Строка состояния</h2>
+<div class="line status"><div><b>Syncthing</b><span id="syncState" role="status" class="desc">Сегодня, 09:20 · 3 файла</span></div><button id="sync">Запустить</button></div>
+<div class="line status"><div><b>Проверка сети</b><span class="desc" role="status" id="error">Нет связи с HomeLab</span></div><button id="retry">Повторить</button></div>
+<div class="caption">Попробуй остановить синхронизацию или повторить проверку.</div></div>
+<div class="sample"><h2><span>05</span>Список выбора</h2>
+<div role="radiogroup" aria-label="Основная читалка">
+<label class="line choice">Kaft<input type="radio" name="reader" value="Kaft" checked></label>
+<label class="line choice">KOReader<input type="radio" name="reader" value="KOReader"></label>
+<label class="line choice disabled">Другая читалка · нет файла<input type="radio" name="reader" disabled></label></div>
+<div class="caption" id="choice" role="status">Выбрана Kaft. Название кнопки не меняется.</div></div>
+<div class="sample"><h2><span>06</span>Подтверждение</h2>
+<div class="frame"><b>Перезагрузить устройство?</b><div class="desc">Открытые приложения закроются.</div><button id="ask">Открыть диалог</button></div>
+<div class="caption" role="status" id="answer">Отмена сохраняет текущее состояние.</div></div>
+</div>
+<div class="foot"><div class="meter"><i></i><b>96 × 96 px</b> ≈ 8 мм при 300 dpi</div><div class="desc">Размеры на экране читалки предварительные. Браузер масштабирует образцы. Все действия имитируются.</div></div>
+</div>
+<dialog id="confirmDevice" aria-labelledby="modalHeading"><h1 id="modalHeading" style="font:600 23px/1.2 system-ui">Перезагрузить устройство?</h1><div>Открытые приложения закроются.</div><form method="dialog" class="pair"><button autofocus value="cancel">Отмена</button><button class="main" value="accept">Перезагрузить</button></form></dialog>
+</main>
+<script>
+(function setup(){
+const $=id=>document.getElementById(id), kit=$('kit'),initial=kit.cloneNode(true);
+let launchTimer,retryTimer;
+for(const [id,key] of [['theme','data-night'],['hit','data-hit']]){
+  $(id).onclick=()=>$(id).setAttribute('aria-pressed',String(kit.toggleAttribute(key)));
+}
+function lights(){
+  const on=$('light').checked,automatic=$('auto').checked;
+  $('brightness').disabled=!on;
+  $('warmth').disabled=!on||automatic;
+  $('brightVal').value=on?$('brightness').value+' %':'Выкл.';
+  $('warmVal').value=!on?'Выкл.':automatic?'Авто':$('warmth').value+' %';
+  $('lightInfo').textContent=!on?'Включи подсветку, чтобы настроить свет.':automatic?'Теплота меняется по расписанию.':'Коснись шкалы или перемести бегунок.';
+  $('switchInfo').textContent=(on?'Подсветка включена':'Подсветка выключена')+' · Wi-Fi '+($('network').checked?'включён':'выключен');
+}
+for(const id of ['light','auto','brightness','warmth','network']) $(id).oninput=lights;
+lights();
+const reader=()=>kit.querySelector('input[name=reader]:checked').value;
+kit.querySelectorAll('input[name=reader]').forEach(r=>r.onchange=()=>$('choice').textContent='Основная читалка — '+reader()+'.');
+$('secondary').onclick=()=>{kit.querySelector('input[name=reader]:checked').focus();$('choice').textContent='Выбери основную читалку.'};
+const original=$('open').innerHTML;
+$('open').onclick=()=>{
+  const selected=reader();
+  $('open').disabled=true;$('open').textContent='Открываем…';
+  launchTimer=setTimeout(()=>{$('open').innerHTML=original;$('open').disabled=false;$('opened').textContent='Выбрано приложение '+selected+'.'},1300);
+};
+let timer, was;
+function end(text){
+  clearInterval(timer);timer=null;$('syncState').textContent=text;$('sync').textContent='Запустить';
+  $('network').checked=was;$('network').disabled=false;lights();
+}
+$('sync').onclick=()=>{
+  if(timer)return end('Остановлено');
+  was=$('network').checked;$('network').checked=true;$('network').disabled=true;lights();
+  $('sync').textContent='Остановить';$('syncState').textContent='Подключение…';
+  let n=0;timer=setInterval(()=>{if(++n===4)end('Готово · 3 файла');else $('syncState').textContent='Изменений · '+n},1200);
+};
+$('retry').onclick=()=>{
+  $('retry').disabled=true;$('error').textContent='Проверяем…';
+  retryTimer=setTimeout(()=>{$('retry').disabled=false;$('error').textContent=$('network').checked?'HomeLab доступен':'Wi-Fi выключен'},1000);
+};
+const dialog=$('confirmDevice');
+$('ask').onclick=()=>dialog.showModal();
+dialog.onclose=()=>{$('answer').textContent=dialog.returnValue==='accept'?'Перезагрузка подтверждена в макете.':'Перезагрузка отменена.';dialog.returnValue=''};
+$('reset').onclick=()=>{
+  clearTimeout(launchTimer);clearTimeout(retryTimer);clearInterval(timer);
+  kit.replaceWith(initial);setup();$('reset').focus();
+};
+})();
+</script>
+<!-- kit: scripts -->
+</body></html>

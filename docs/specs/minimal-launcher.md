@@ -26,28 +26,7 @@ Keep the primary action reachable while offline, without a memory card and after
 
 ## Shared controls
 
-Build a small set of native InkView controls inside the launcher. Add each control when a screen first needs it. Keep device calls outside drawing functions.
-
-### Control contract
-
-For each control, specify its content, hit area, supported states, input, emitted action and redraw region. Use the same control for the same interaction across screens. The following table defines the minimum behavior.
-
-| Control | States and input | Observable result |
-| --- | --- | --- |
-| Button | Idle, pressed, busy, disabled. Press and release inside to activate. | One action per tap. Release outside cancels. Ignore further taps while busy. Show failure and restore the action when retry is safe. |
-| Toggle | Off, on, pending, disabled. Tap the label or switch. | Both targets perform the same single change. Show the confirmed state after success or restore the previous state on failure. |
-| Slider | Enabled, dragging, disabled. Tap or drag on the track. | Show the numerical value. Endpoints select the device limits. Coalesce motion updates and apply the final value on release. Automatic SMARTlight disables manual warmth input. |
-| Status row | Idle, active, success, error. One optional action. | Keep the current state and action visible. A long network name may truncate. Keep the error and recovery action readable. |
-| Choice list | Current, available, unavailable. Select or go back. | Mark exactly one valid current choice, if any. Cancel preserves the previous choice. |
-| Confirmation dialog | Open, confirm, cancel. | Name the consequence. Back cancels. Block input to the screen below and restore focus to the invoking control on dismissal. |
-
-### Layout and verification
-
-- Define shared text styles, spacing, stroke widths, monochrome colors and touch sizes in one place. Use a visible shape, label or mark for each state in both themes.
-- **Provisional sizing for the first PB740 prototype.** At 300 dpi, try a minimum touch area of 96 × 96 pixels (about 8 mm). A small glyph can sit inside a larger touch area. Keep adjacent hit areas disjoint. Validate the size on the physical reader before freezing it.
-- Use one layout calculation for drawing and hit testing. Touch the center, inside edges and gap between adjacent controls. Each touch must activate only its intended target. Disabled controls emit no action.
-- Redraw the changed area including the previous value. An unchanged value must not request a refresh. Reserve full refreshes for screen or theme changes and visible ghosting. Check for stale digits when changing from 100% to 5%.
-- Before accepting a control, render its supported states in both themes with Russian labels at 1404 × 1872. Include a long network name and a sync error. Check clipping, contrast, input feedback and ghosting on the PB740. Record proposed size adjustments separately from verified results.
+Use the [launcher design system](design-system.md) for all native controls. See the [interactive catalog](components.html) for examples. The reader and firmware keep their own interfaces.
 
 ## Reader selection
 
@@ -141,7 +120,7 @@ Prefer native C and InkView. Use a small settings file. Keep network requests, a
 | Temporary return | Switch to stock Home, sleep, wake and reboot. Verify both transitions, the saved reader choice and USB access. |
 | Persistent return | Cancel first, then confirm. Verify stock Home after two cold boots and no reader autostart. Re-enable the launcher explicitly. |
 | Failure recovery | Simulate a failed start and repeated crashes. Verify automatic stock fallback, no retry loop, working Home and USB, and recovery without a factory reset. |
-| Controls | Verify the [control contract](#control-contract) on the panel in both themes. Check short and long Home and stock settings. |
+| Controls | Verify the [control contract](design-system.md#control-contract) on the panel in both themes. Check short and long Home and stock settings. |
 | Optional autostart | Verify disabled and enabled cold boots. Check the actual foreground screen. No extra launch after wake, USB or Home. |
 
 ## Evidence and limits

@@ -5,6 +5,7 @@ This setup runs [Kaft 1.2.6](https://github.com/maxvoltar/kaft-koreader) beside 
 The owner confirmed that the separate Kaft installation runs. A restart returned to the PocketBook desktop. The subsequent resume fix, Home and Syncthing still need [hardware checks](docs/device-log.md).
 
 - [Minimal launcher specification](docs/specs/minimal-launcher.md)
+- [Launcher design system](docs/specs/design-system.md) and [interactive component catalog](docs/specs/components.html)
 - [Device layout and recovery](docs/recovery.md)
 - [Changes on the reader](docs/device-log.md)
 - [Design decisions](docs/adr/)
