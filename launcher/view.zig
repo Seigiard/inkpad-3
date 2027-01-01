@@ -1,3 +1,4 @@
+const sync = @import("sync.zig");
 const wifi = @import("wifi.zig");
 const iv = @import("ink.zig").iv;
 const controls = @import("controls.zig");
@@ -209,6 +210,29 @@ pub fn network(display: wifi.Display) void {
     text(controls.network_status, small, ink, iv.ALIGN_RIGHT | iv.DOTS, display.label());
 }
 
+pub fn syncRow() void {
+    if (!sync.available) return;
+    const state = sync.status;
+    iv.FillArea(60, 1570, 1284, 168, paper);
+    iv.FillArea(60, 1570, 1284, 3, gray());
+    var buf: [96]u8 = undefined;
+    text(.{ .x = 60, .y = 1580, .w = 290, .h = 54 }, label, ink, iv.ALIGN_LEFT, "Syncthing");
+    if (state.last > 0) {
+        if (iv.localtime(&state.last)) |stamp| {
+            _ = iv.strftime(&buf, buf.len, "%d.%m %H:%M", stamp);
+            text(.{ .x = 365, .y = 1580, .w = 370, .h = 54 }, small, ink, iv.ALIGN_RIGHT, @ptrCast(&buf));
+        }
+    }
+    text(.{ .x = 60, .y = 1636, .w = 682, .h = 50 }, small, ink, iv.ALIGN_LEFT | iv.DOTS, state.message());
+    if (state.count > 0 or state.phase == .done) {
+        _ = iv.snprintf(&buf, buf.len, "Изменений: %u", state.count);
+        text(.{ .x = 60, .y = 1686, .w = 682, .h = 50 }, small, ink, iv.ALIGN_LEFT, @ptrCast(&buf));
+    }
+    const b = Control.sync.box();
+    frame(b, 4);
+    text(b, small, ink, iv.ALIGN_CENTER, if (state.phase == .stopping) "Остановка…" else if (state.running()) "Остановить" else "Синхронизировать");
+}
+
 pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8, display: wifi.Display) void {
     paper = if (night) iv.BLACK else iv.WHITE;
     ink = if (night) iv.WHITE else iv.BLACK;
@@ -225,6 +249,7 @@ pub fn draw(input: controls.Input, night: bool, notice: [*:0]const u8, display: 
     toggle(.theme, "Тёмная тема", night);
     iv.FillArea(60, 1390, 1284, 3, gray());
     network(display);
+    syncRow();
     frame(Control.exit.box(), 4);
     text(Control.exit.box(), label, ink, iv.ALIGN_CENTER, "Выйти");
     iv.FullUpdate();

@@ -60,7 +60,7 @@ The old Kaft-specific Home behavior needs an explicit compatibility check. Prefe
 
 ## Sync belongs to the device
 
-Use the paired Syncthing installation and its existing Books folder. Share one session across launcher and reader entry points. A second request shows current progress. If another client owns the process, report it as busy and leave it alone.
+Use the paired Syncthing installation and its existing Books folder. Share one session across Launcher and the stock Sync shortcut. Keep sync outside Kaft. Show current progress in Launcher. If another client owns the process, report it as busy and leave it alone.
 
 - Remember the initial Wi-Fi state. Enable Wi-Fi if needed. Restore the initial state after completion, cancellation or error unless the user explicitly changed it.
 - Show connecting, waiting for a peer, receiving, checking for changes and the final result. Show file changes, including deletions. Never derive a percentage from a log.
@@ -69,7 +69,7 @@ Use the paired Syncthing installation and its existing Books folder. Share one s
 - Allow reading during a transfer. Refresh the library through a supported reader action or on its next open. Avoid indexing books in the launcher.
 - On USB export, stop writes and release storage before handing it to the computer. Do not resume a cancelled session on disconnect.
 
-The experimental Kaft integration and standalone script need coordination before they can satisfy this contract. The standalone script currently turns Wi-Fi off even if it was already on. Never publish pairing data, book names or raw logs.
+Never publish pairing data, book names or raw logs.
 
 ## System access and safe recovery
 

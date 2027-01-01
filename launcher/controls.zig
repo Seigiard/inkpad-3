@@ -21,6 +21,7 @@ pub const Control = enum {
     warmth,
     theme,
     wifi,
+    sync,
     exit,
 
     pub fn box(self: Control) Box {
@@ -32,7 +33,8 @@ pub const Control = enum {
             .schedule => .{ .x = 500, .y = 538, .w = 644, .h = 160 },
             .theme => row(1190, 180),
             .wifi => row(1410, 156),
-            .exit => row(1612, 160),
+            .sync => .{ .x = 770, .y = 1592, .w = 574, .h = 128 },
+            .exit => row(1750, 104),
         };
     }
 

@@ -1,3 +1,4 @@
+const sync = @import("sync.zig");
 const wifi = @import("wifi.zig");
 const std = @import("std");
 const ink = @import("ink.zig");
@@ -50,10 +51,23 @@ fn launch() void {
 
 var network: wifi.Display = .{};
 var settling: u8 = 0;
+var last_sync: sync.Status = .{};
+
+fn refreshSync() void {
+    if (!sync.available) return;
+    sync.poll();
+    if (sync.status.running()) iv.BanSleep(6);
+    if (!std.meta.eql(sync.status, last_sync)) {
+        last_sync = sync.status;
+        view.syncRow();
+        iv.PartialUpdate(60, 1570, 1284, 168);
+    }
+}
 
 fn pollNetwork(_: ?*anyopaque) callconv(.c) void {
     iv.ClearTimerEx(pollNetwork, null);
     if (!visible or closing or !view.portrait()) return;
+    refreshSync();
     const next = wifi.observe();
     if (!std.meta.eql(next, network)) {
         network = next;
@@ -62,14 +76,19 @@ fn pollNetwork(_: ?*anyopaque) callconv(.c) void {
         iv.PartialUpdate(b.x, b.y, b.w, b.h);
     }
     if (settling > 0) settling -= 1;
-    if (wifi.active() or settling > 0 or network.state == .connecting)
+    if (sync.status.running() or wifi.active() or settling > 0 or network.state == .connecting)
         iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 1000);
 }
 
 fn action(id: controls.Control, x: i32) void {
     switch (id) {
         .read => launch(),
+        .sync => {
+            sync.tap();
+            pollNetwork(null);
+        },
         .wifi => {
+            sync.manualWifi();
             wifi.toggle();
             settling = 10;
             pollNetwork(null);
@@ -152,6 +171,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.OpenScreen();
             iv.SetPanelType(iv.PANEL_DISABLED);
             ink.initSchedule();
+            sync.init();
             ready = view.init();
             if (!ready) iv.CloseApp();
             night = iv.access(data ++ "night", iv.F_OK) == 0;
@@ -186,6 +206,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
             if (kind == iv.EVT_USBSTORE_IN) {
+                sync.stop();
                 closing = true;
                 iv.CloseApp();
             }

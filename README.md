@@ -24,6 +24,8 @@ The script verifies the archive digest and prints a fresh output directory under
 
 ## Daily use
 
-Open **+ → Sync with Syncthing** in the Kaft library or **Settings → Plugins → Sync with Syncthing**. The Kaft screen shows the network state and file change count. Tap **Stop sync** to cancel. Back leaves the transfer running. Open the same menu to check it again. The session requests Wi-Fi shutdown when it ends. The separate PocketBook Sync button remains available. Close one reader before starting the other.
+Open **Launcher → Синхронизировать** to start a session. The same button stops it. The launcher shows the phase and number of file changes, including deletions. Open Kaft to read during a transfer. Reopen its library to see new books. The stock Sync shortcut uses the same worker. Leave the separate Syncthing start and stop utilities alone during a session.
+
+The launcher restores Wi-Fi if it enabled it. Stop sync before USB export during the hardware trial. See [launcher build instructions](launcher/README.md) and [ADR 0013](docs/adr/0013-launcher-sync.md).
 
 The patches modify [Kaft](https://github.com/maxvoltar/kaft-koreader), a fork of [KOReader](https://github.com/koreader/koreader). See [AGPL v3](COPYING) for the upstream license. The firmware-specific format tables are configuration examples for this device.

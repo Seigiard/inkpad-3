@@ -20,21 +20,6 @@
              [-C.IV_KEY_MENU] = "Menu",
              [-C.IV_KEY_PREV] = "LPgBack",
              [-C.IV_KEY_NEXT] = "LPgFwd",
---- a/applications/kaft/frontend/ui/kaft/library.lua
-+++ b/applications/kaft/frontend/ui/kaft/library.lua
-@@ -348,6 +348,12 @@
-                     if tap then table.insert(rows, { icon = icon, color = Kit.SECONDARY, text = text, desc = desc, tap = tap }) end
-                 end
-                 local calibre, usb = Options.calibreRow(page, item("calibre")), item("mass_storage_actions")
-+                if fm.syncthing then
-+                    add("cloud", "Sync with Syncthing", "Get books from Mac or HomeLab", function()
-+                        page:close()
-+                        fm.syncthing:startSync()
-+                    end)
-+                end
-                 add("library", calibre and calibre.text, _("Send books from Calibre on your computer"), calibre and calibre.tap)
-                 add("cloud", _("OPDS browser"), _("Download books from your OPDS servers"), fm.opds and function()
-                     page:push(Opds.level(fm.opds))
 --- a/applications/kaft/frontend/ui/kaft/panel.lua
 +++ b/applications/kaft/frontend/ui/kaft/panel.lua
 @@ -37,6 +37,7 @@
@@ -45,21 +30,6 @@
          self.key_events.KaftBack = { { Device.input.group.Back } }
          self.key_events.KaftNext = { { Device.input.group.PgFwd } }
          self.key_events.KaftPrev = { { Device.input.group.PgBack } }
---- a/applications/kaft/frontend/ui/kaft/settings.lua
-+++ b/applications/kaft/frontend/ui/kaft/settings.lua
-@@ -45,6 +45,12 @@
- local function pluginRows(fm)
-     return function(page)
-         local rows = { { kind = "heading", text = _("Installed plugins"), line = true } }
-+        if fm.syncthing then
-+            table.insert(rows, { text = "Sync with Syncthing", tap = function()
-+                page:close()
-+                fm.syncthing:startSync()
-+            end })
-+        end
-         table.insert(rows, Options.statisticsRow(page, fm))
-         table.insert(rows, Options.calibreRow(page, Menus.pick(fm.menu.tab_item_table, { "calibre" })[1]))
-         table.insert(rows, Options.exportRow(page, fm))
 --- a/applications/kaft.app
 +++ b/applications/kaft.app
 @@ -11,7 +11,6 @@
