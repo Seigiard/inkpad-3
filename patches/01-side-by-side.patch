@@ -1,0 +1,170 @@
+--- a/applications/kaft/frontend/device/pocketbook/device.lua
++++ b/applications/kaft/frontend/device/pocketbook/device.lua
+@@ -19,8 +19,8 @@
+ local function yes() return true end
+ local function no() return false end
+ 
+-local ext_path = "/mnt/ext1/system/config/extensions.cfg"
+-local app_name = "koreader.app"
++local ext_path = "/mnt/ext1/applications/kaft/extensions.cfg"
++local app_name = "kaft.app"
+ 
+ local PocketBook = Generic:extend{
+     model = "PocketBook",
+@@ -461,13 +461,13 @@
+ end
+ 
+ function PocketBook:getDefaultCoverPath()
+-    return "/mnt/ext1/system/logo/offlogo/cover.bmp"
++    return "/mnt/ext1/applications/kaft/cover.bmp"
+ end
+ 
+ function PocketBook:isStartupScriptUpToDate()
+     local md5 = require("ffi/MD5")
+     -- Compare the hash of the *active* script to the *potential* one.
+-    return md5.sumFile("/tmp/koreader.app") == md5.sumFile("../koreader.app")
++    return md5.sumFile("/tmp/kaft.app") == md5.sumFile("../kaft.app")
+ end
+ 
+ function PocketBook:UIManagerReady(uimgr)
+--- a/applications/kaft/frontend/ui/kaft/settings.lua
++++ b/applications/kaft/frontend/ui/kaft/settings.lua
+@@ -98,7 +98,6 @@
+ 
+ local function systemLevel(tabs)
+     return { title = _("System"),
+-        button = Updates.isSupported() and { text = _("Check for updates"), tap = Updates.show } or nil,
+         rows = function(page)
+             local FileChooser = require("ui/widget/filechooser")
+             return {
+--- a/applications/kaft.app
++++ b/applications/kaft.app
+@@ -8,26 +8,35 @@
+ 
+ UNPACK_DIR='/mnt/ext1'
+ # KOReader's working directory.
+-KOREADER_DIR="${UNPACK_DIR}/applications/koreader"
++KOREADER_DIR="${UNPACK_DIR}/applications/kaft"
++
++export KO_HOME="$KOREADER_DIR"
++[ -d /mnt/ext1/KaftBooks ] || exit 1
++other_pid=$(cat /tmp/koreader.pid 2>/dev/null)
++if [ -n "$other_pid" ] && [ -d "/proc/$other_pid" ]; then
++    exit 1
++fi
+ 
+ # Relocalize ourselves to /tmp: this is used by KOReader to detect if the
+ # original script has changed after an update (requiring a complete restart
+ # from the parent launcher).
+ if [ "$(dirname "${0}")" != '/tmp' ]; then
+-    cp -pf "${0}" '/tmp/koreader.app'
+-    chmod 777 '/tmp/koreader.app'
+-    exec '/tmp/koreader.app' "$@"
++    cp -pf "${0}" '/tmp/kaft.app'
++    chmod 777 '/tmp/kaft.app'
++    exec '/tmp/kaft.app' "$@"
+ fi
++
++cd "$KOREADER_DIR" || exit 1
+ 
+ # load our own shared libraries if possible, solely because we don't control InkView, and we'd rather not it have load duplicate system libs...
+ # (We handle this via DT_RPATH for our own stuff).
+ export LD_LIBRARY_PATH="${KOREADER_DIR}/libs${LD_LIBRARY_PATH+:}${LD_LIBRARY_PATH}"
+ 
+ # file through which we communicate instanced opens
+-export KO_PATH_OPEN_BOOK="/tmp/.koreader.open"
++export KO_PATH_OPEN_BOOK="/tmp/.kaft.open"
+ 
+ # check for and notify a running instance
+-INSTANCE_PID=$(cat /tmp/koreader.pid 2>/dev/null)
++INSTANCE_PID=$(cat /tmp/kaft.pid 2>/dev/null)
+ if [ "${INSTANCE_PID}" != "" ] && [ -e "/proc/${INSTANCE_PID}" ]; then
+     echo "$@" >"${KO_PATH_OPEN_BOOK}"
+     exec $(if [ -f "/usr/bin/iv2sh" ]; then echo /usr/bin/iv2sh; else echo /ebrmain/bin/iv2sh; fi) SetActiveTask "${INSTANCE_PID}" 0
+@@ -37,52 +46,7 @@
+ /mnt/secure/su /bin/chmod 644 /dev/input/*
+ 
+ # we're first, so publish our instance
+-echo $$ >/tmp/koreader.pid
+-
+-# update to new version from OTA directory
+-ko_update_check() {
+-    NEWUPDATE="${KOREADER_DIR}/ota/update.tar.xz"
+-    if [ -f "${NEWUPDATE}" ]; then
+-        # Clear screen to delete UI leftovers
+-        "${KOREADER_DIR}/fbink" --cls
+-        "${KOREADER_DIR}/fbink" -q -y -7 -pmh "Updating Kaft"
+-        # Keep a copy of the old manifest for cleaning leftovers later.
+-        sed 's,^../,,' "${KOREADER_DIR}/ota/package.index" >/tmp/package.index.old
+-        # Setup the FBInk daemon
+-        export FBINK_NAMED_PIPE="/tmp/.koreader.fbink"
+-        rm -f "${FBINK_NAMED_PIPE}"
+-        FBINK_PID="$("${KOREADER_DIR}/fbink" --daemon 1 %KOREADER% -q -y -6 -P 0)"
+-        # Open a handle to the fifo ourselves too: this prevent writes to the
+-        # fifo from hanging if fbink crashed (even with no one reading, its
+-        # buffer should still be big enough to never be full either).
+-        exec 3<>"${FBINK_NAMED_PIPE}"
+-        (cd "${UNPACK_DIR}" && "${KOREADER_DIR}/unpack" -X "${NEWUPDATE}" >&3)
+-        fail=$?
+-        kill -TERM "${FBINK_PID}"
+-        # Cleanup behind us...
+-        if [ "${fail}" -eq 0 ]; then
+-            # Cleanup leftovers from previous install.
+-            sed 's,^../,,' "${KOREADER_DIR}/ota/package.index" >/tmp/package.index.new
+-            (cd "${UNPACK_DIR}" && grep -xvFf /tmp/package.index.new /tmp/package.index.old | xargs -r rm -vf)
+-            "${KOREADER_DIR}/fbink" -q -y -6 -pm "Update successful :)"
+-            "${KOREADER_DIR}/fbink" -q -y -5 -pm "Kaft will start momentarily . . ."
+-        else
+-            # Uh oh...
+-            "${KOREADER_DIR}/fbink" -q -y -6 -pmh "Update failed :("
+-            "${KOREADER_DIR}/fbink" -q -y -5 -pm "Kaft may fail to function properly!"
+-        fi
+-        rm -f /tmp/package.index.old /tmp/package.index.new "${NEWUPDATE}" # always purge newupdate to prevent update loops
+-        # Fifo cleanup: close our handle, and unlink the path too (in case fbink crashed).
+-        exec 3>&-
+-        rm -f "${FBINK_NAMED_PIPE}"
+-        unset FBINK_NAMED_PIPE FBINK_PID
+-        # Ensure everything is flushed to disk before we restart. This *will* stall for a while on slow storage!
+-        sync
+-    fi
+-}
+-
+-# we're always starting from our working directory
+-cd ${KOREADER_DIR} || exit
++echo $$ >/tmp/kaft.pid
+ 
+ # export dict directory
+ export STARDICT_DATA_DIR="data/dict"
+@@ -93,7 +57,7 @@
+     mv -f crash.log.new crash.log
+ fi
+ 
+-export KO_EXIT_CODE="/tmp/.koreader.exit"
++export KO_EXIT_CODE="/tmp/.kaft.exit"
+ CRASH_COUNT=0
+ CRASH_TS=0
+ CRASH_PREV_TS=0
+@@ -104,11 +68,6 @@
+ rm -f "${KO_EXIT_CODE}"
+ RETURN_VALUE=${KO_RC_RESTART}
+ while [ "${RETURN_VALUE}" -ne 0 ]; do
+-    if [ "${RETURN_VALUE}" -eq ${KO_RC_RESTART} ]; then
+-        # Do an update check now, so we can actually update KOReader via the "Restart KOReader" menu entry ;).
+-        ko_update_check
+-    fi
+-
+     ./reader.lua "$@" >>crash.log 2>&1
+ 
+     # Account for the fact a hard crash may have prevented the KO_EXIT_CODE file from being written to...
+@@ -206,10 +165,6 @@
+     fi
+ done
+ 
+-rm -f "/tmp/koreader.pid"
+-
+-if pidof reader.lua >/dev/null 2>&1; then
+-    killall -TERM reader.lua
+-fi
++rm -f "/tmp/kaft.pid"
+ 
+ exit "${RETURN_VALUE}"

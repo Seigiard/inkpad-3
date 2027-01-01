@@ -1,0 +1,48 @@
+--- a/applications/kaft/reader.lua
++++ b/applications/kaft/reader.lua
+@@ -267,6 +267,15 @@
+ end
+ 
+ -- Start app
++if not exit_code and not directory and (not file or file == "/mnt/ext1/applications/kaft/resume.txt") then
++    local ok, book = pcall(function()
++        return require("ui/kaft/books").load().reading[1]
++    end)
++    file = ok and book and book.file or nil
++    if not file then
++        directory = G_reader_settings:readSetting("home_dir") or Device.home_dir
++    end
++end
+ if exit_code then -- luacheck: ignore
+     -- We're quitting to finalize an update.
+ elseif file then
+--- a/applications/kaft/frontend/device/pocketbook/device.lua
++++ b/applications/kaft/frontend/device/pocketbook/device.lua
+@@ -286,7 +286,7 @@
+ end
+ 
+ function PocketBook:notifyBookState(title, document)
+-    local fn = document and document.file
++    local fn = document and document.file or "/mnt/ext1/applications/kaft/resume.txt"
+     logger.dbg("Notify book state", title, fn)
+     os.remove("/tmp/.current")
+     if fn then
+@@ -296,7 +296,7 @@
+             fo:close()
+         end
+     end
+-    inkview.SetSubtaskInfo(inkview.GetCurrentTask(), 0, title and (title .. " - koreader") or "koreader", fn or _("N/A"))
++    inkview.SetSubtaskInfo(inkview.GetCurrentTask(), 0, document and title and (title .. " - Kaft") or "Kaft", fn)
+ end
+ 
+ function PocketBook:setDateTime(year, month, day, hour, min, sec)
+--- a/applications/kaft/frontend/ui/kaft/library.lua
++++ b/applications/kaft/frontend/ui/kaft/library.lua
+@@ -35,6 +35,7 @@
+ }
+ 
+ function Library:setup()
++    Device:notifyBookState("Kaft", nil)
+     -- The book that was just closed may have a new title or cover.
+     local last = require("readhistory").hist[1]
+     if last and last.file then Books.reread(last.file) end
