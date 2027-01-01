@@ -2,7 +2,7 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
-**Wi-Fi feedback.** The owner confirmed that the Wi-Fi label and switch turned Wi-Fi off. Tapping the connected network name showed no dialog. The next build makes that text informational.
+**Wi-Fi feedback.** The owner confirmed that the Wi-Fi label and switch turned Wi-Fi off. Tapping the connected network name showed no dialog. Installed 64d6c23 over `applications/Launcher.app` to make the name read-only and remove the arrow. Verified the previous build and saved a private copy for rollback. Compared installed bytes and ejected. Host tests and ARM simulation passed. Hardware check pending. Restore the saved executable to undo.
 
 **Wi-Fi trial.** The owner reported that the second screen build worked. The second startup sample was 138 ms through FullUpdate. Backed up the matching second executable privately. Installed 8fc1771 over `applications/Launcher.app` for manual Wi-Fi control. Verified bytes and executable access, found no duplicate app entries and ejected. The desktop wrapper and disabled startup marker remain in place.
 
