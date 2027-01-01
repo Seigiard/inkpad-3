@@ -9,3 +9,5 @@ Settings offers PocketBook settings and a reader choice. Default to Kaft. An emp
 Use a separate confirmation menu with Cancel first for both power actions. Reject them during a launcher sync session. Use the same firmware power and reboot calls as Kaft. A simulated request does not verify firmware behavior.
 
 To reverse, select Kaft, exit and restore the previous executable. If the launcher is unavailable, remove only the new empty preference marker and restore the saved executable over USB.
+
+[ADR 0015](0015-app-discovery.md) replaces the two-reader chooser with a shared app catalog.

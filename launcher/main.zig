@@ -38,10 +38,11 @@ fn timeout(_: ?*anyopaque) callconv(.c) void {
 fn launch() void {
     notice = "";
     refreshPrimary();
-    if (!footer.openReader()) {
+    const result = footer.openReader();
+    if (result != .opened) {
         input.opening = false;
         refreshPrimary();
-        footer.chooseReader();
+        if (result == .reboot) footer.confirmReboot() else footer.chooseReader();
     } else {
         iv.SetWeakTimerEx("launcher-open", timeout, null, 15000);
     }

@@ -1,15 +1,14 @@
 const iv = @import("ink.zig").iv;
 const sync = @import("sync.zig");
-const kaft = "/mnt/ext1/applications/kaft.app";
-const koreader = "/mnt/ext1/applications/koreader.app";
-const marker = "/mnt/ext1/applications/launcher-poc/koreader";
+const std = @import("std");
+const catalog = @import("catalog.zig");
 
 fn item(index: c_short, title: [*:0]const u8) iv.imenu {
     return .{ .type = if (index == 0) iv.ITEM_HEADER else iv.ITEM_ACTIVE, .index = index, .text = @constCast(title), .submenu = null };
 }
 
-fn show(menu: [*]iv.imenu, handler: iv.iv_menuhandler) void {
-    iv.OpenMenu(menu, 0, 702, 1400, handler);
+fn show(items: [*]iv.imenu, handler: iv.iv_menuhandler) void {
+    iv.OpenMenu(items, 0, 702, 1400, handler);
 }
 
 fn open(path: [*:0]const u8) bool {
@@ -17,36 +16,31 @@ fn open(path: [*:0]const u8) bool {
         iv.OpenTask(path, 0, null, iv.TASK_MAKEACTIVE | iv.TASK_SINGLEINSTANCE) >= 0;
 }
 
-fn preferKO() bool {
-    return iv.access(marker, iv.F_OK) == 0;
+pub fn openReader() enum { opened, missing, reboot } {
+    const app = catalog.selected() orelse return .missing;
+    if (isReboot(&app)) return .reboot;
+    return if (open(app.file())) .opened else .missing;
 }
 
-pub fn openReader() bool {
-    return open(if (preferKO()) koreader else kaft);
+fn isReboot(app: *const catalog.App) bool {
+    return std.ascii.eqlIgnoreCase(app.file(), "/mnt/ext1/applications/reboot.app");
 }
 
-var readers = [_]iv.imenu{ item(0, "Читалка"), item(1, "Kaft"), item(2, "KOReader"), .{} };
+pub fn confirmReboot() void {
+    confirm(2);
+}
 
 pub fn chooseReader() void {
-    readers[1].type = if (iv.access(kaft, iv.X_OK) == 0) iv.ITEM_ACTIVE else iv.ITEM_INACTIVE;
-    readers[2].type = if (iv.access(koreader, iv.X_OK) == 0) iv.ITEM_ACTIVE else iv.ITEM_INACTIVE;
-    show(&readers, selectReader);
+    browse(true);
 }
 
-fn selectReader(id: c_int) callconv(.c) void {
-    if (id != 1 and id != 2) return;
-    if (id == 2 and !preferKO()) {
-        if (iv.fopen(marker, "w")) |file| _ = iv.fclose(file);
-    } else if (id == 1 and preferKO()) {
-        _ = iv.unlink(marker);
-    }
-    if (preferKO() != (id == 2)) iv.Message(iv.ICON_ERROR, "Читалка", "Не удалось сохранить выбор", 2500);
-}
-
+var reader_label: [320]u8 = undefined;
 var options = [_]iv.imenu{ item(0, "Настройки"), item(1, "Читалка · Kaft"), item(2, "Настройки PocketBook"), item(3, "Выйти из Launcher"), .{} };
 
 pub fn settings() void {
-    options[1] = item(1, if (preferKO()) "Читалка · KOReader" else "Читалка · Kaft");
+    const selected = catalog.selected();
+    const name = if (selected) |*app| app.name() else "Выбрать";
+    options[1] = item(1, std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
     show(&options, setting);
 }
 
@@ -63,35 +57,78 @@ fn launchApp(path: [*:0]const u8) void {
     if (!open(path)) iv.Message(iv.ICON_ERROR, "PocketBook", "Не удалось открыть приложение", 2500);
 }
 
-const App = struct { name: [*:0]const u8, path: [*:0]const u8 };
-const builtins = [_]App{
-    .{ .name = "Заметки", .path = "/ebrmain/bin/notes.app" },
-    .{ .name = "Словарь", .path = "/ebrmain/bin/Dictionary.app" },
-    .{ .name = "Галерея", .path = "/ebrmain/bin/picviewer.app" },
-    .{ .name = "Калькулятор", .path = "/ebrmain/bin/calc.app" },
-    .{ .name = "Календарь", .path = "/ebrmain/bin/calendar.app" },
-    .{ .name = "Браузер", .path = "/ebrmain/bin/browser.app" },
-};
-var apps: [builtins.len + 3]iv.imenu = undefined;
+const page_size = 8;
+var menu: [page_size + 5]iv.imenu = undefined;
+var entries: []const catalog.App = &.{};
+var choosing = false;
+var offset: usize = 0;
 
 pub fn applications() void {
-    apps[0] = item(0, "Приложения");
-    apps[1] = item(1, "Библиотека PocketBook");
-    var count: usize = 2;
-    for (builtins, 0..) |app, i| {
-        if (iv.access(app.path, iv.X_OK) != 0) continue;
-        apps[count] = item(@intCast(i + 2), app.name);
-        count += 1;
-    }
-    apps[count] = .{};
-    show(&apps, launch);
+    browse(false);
 }
 
-fn launch(id: c_int) callconv(.c) void {
-    if (id == 1) {
-        _ = iv.SendGlobalRequest(iv.REQ_EXPLORER);
-    } else if (id >= 2 and id < builtins.len + 2) {
-        launchApp(builtins[@intCast(id - 2)].path);
+fn browse(select: bool) void {
+    choosing = select;
+    offset = 0;
+    entries = catalog.scan() catch {
+        iv.Message(iv.ICON_ERROR, "Приложения", "Не удалось загрузить список", 2500);
+        return;
+    };
+    if (choosing and entries.len == 0) {
+        iv.Message(iv.ICON_INFORMATION, "Читалка", "Нет доступных приложений", 2500);
+        return;
+    }
+    page();
+}
+
+fn page() void {
+    menu[0] = item(0, if (choosing) "Читалка" else "Приложения");
+    var count: usize = 1;
+    const end = @min(entries.len, offset + page_size);
+    for (entries[offset..end], 1..) |*app, i| {
+        menu[count] = item(@intCast(i), app.name());
+        count += 1;
+    }
+    if (!choosing and offset == 0) {
+        menu[count] = item(101, "Библиотека PocketBook");
+        count += 1;
+    }
+    if (offset > 0) {
+        menu[count] = item(102, "Назад");
+        count += 1;
+    }
+    if (end < entries.len) {
+        menu[count] = item(103, "Далее");
+        count += 1;
+    }
+    menu[count] = .{};
+    show(&menu, pick);
+}
+
+fn pick(id: c_int) callconv(.c) void {
+    switch (id) {
+        101 => if (!choosing) {
+            _ = iv.SendGlobalRequest(iv.REQ_EXPLORER);
+        },
+        102 => if (offset >= page_size) {
+            offset -= page_size;
+            page();
+        },
+        103 => if (offset + page_size < entries.len) {
+            offset += page_size;
+            page();
+        },
+        1...page_size => {
+            const index = offset + @as(usize, @intCast(id - 1));
+            if (index >= entries.len) return;
+            const app = &entries[index];
+            if (choosing) {
+                if (!catalog.save(app)) iv.Message(iv.ICON_ERROR, "Читалка", "Не удалось сохранить выбор", 2500);
+            } else if (isReboot(app)) {
+                confirmReboot();
+            } else launchApp(app.file());
+        },
+        else => {},
     }
 }
 

@@ -1,4 +1,5 @@
 pub const iv = @cImport({
+    @cDefine("_LARGEFILE64_SOURCE", "1");
     @cInclude("inkview.h");
     @cInclude("sys/statvfs.h");
     @cInclude("dlfcn.h");
