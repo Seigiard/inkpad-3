@@ -1,11 +1,12 @@
 const std = @import("std");
-const iv = @import("ink.zig").iv;
+const ink = @import("ink.zig");
+const iv = ink.iv;
 const wifi = @import("wifi.zig");
 
 const base = "/tmp/inkpad-sync";
 const worker = "/mnt/ext1/applications/sync.app";
 const home = "/mnt/ext1/applications/syncthing/";
-const Phase = enum { idle, starting, wifi, peer, transfer, quiet, stopping, done, cancelled, busy, offline, @"unreachable", cleanup, errors, failed, missing, timeout, switching };
+const Phase = enum { idle, starting, wifi, peer, transfer, quiet, stopping, done, cancelled, busy, offline, @"unreachable", cleanup, errors, failed, missing, timeout, switching, usb };
 
 pub const Status = struct {
     phase: Phase = .idle,
@@ -39,6 +40,7 @@ pub const Status = struct {
             .failed => "Ошибка запуска или связи",
             .missing => "Syncthing не настроен",
             .timeout => "Истекло 30 минут",
+            .usb => "Отключите USB-кабель",
             .switching => "Проверьте Wi-Fi",
         };
     }
@@ -93,26 +95,63 @@ pub fn poll() void {
         if (cancelling) next.phase = .stopping;
     } else {
         cancelling = false;
+        if (override == .usb and ink.usbConnected() <= 0) override = null;
         if (override) |phase| next.phase = phase;
     }
     status = next;
 }
 
-fn signal(suffix: [*:0]const u8) bool {
+fn signal(pid: c_int, suffix: [*:0]const u8) bool {
     var path: [80]u8 = undefined;
-    _ = iv.snprintf(&path, path.len, base ++ ".%d.%s", status.pid, suffix);
+    _ = iv.snprintf(&path, path.len, base ++ ".%d.%s", pid, suffix);
     const f = iv.fopen(&path, "w");
     if (f == null) return false;
     return iv.fclose(f) == 0;
 }
 
 pub fn stop() void {
-    if (status.running() and status.pid > 1 and !cancelling) cancelling = signal("stop");
+    if (status.running() and status.pid > 1 and !cancelling) cancelling = signal(status.pid, "stop");
+}
+
+fn checkCable(_: ?*anyopaque) callconv(.c) void {
+    iv.ClearTimerEx(checkCable, null);
+    poll();
+    if (!status.running()) return;
+    if (ink.usbConnected() > 0) {
+        handoff();
+    } else {
+        iv.SetWeakTimerEx("sync-usb", checkCable, null, 250);
+    }
+}
+
+pub fn watchCable() void {
+    iv.ClearTimerEx(checkCable, null);
+    if (child > 0 or status.running()) iv.SetWeakTimerEx("sync-usb", checkCable, null, 250);
+}
+
+pub fn handoff() void {
+    iv.ClearTimerEx(checkCable, null);
+    poll();
+    // The shortcut can own the lock before it publishes its first status.
+    const owner = number(base ++ ".lock");
+    if (owner > 1) _ = signal(owner, "usb");
+    if (child > 1 and child != owner) _ = signal(child, "usb");
+    if (child <= 1 and owner <= 1) return;
+    cancelling = true;
+    for (0..60) |_| {
+        poll();
+        if (child == 0 and number(base ++ ".lock") <= 1) {
+            @import("home.zig").trace(if (status.phase == .cancelled) "sync cancelled for USB" else "sync worker released lock");
+            return;
+        }
+        _ = iv.usleep(50000);
+    }
+    @import("home.zig").trace("sync stop timed out");
 }
 
 pub fn manualWifi() void {
     if (status.running()) {
-        _ = signal("keep");
+        _ = signal(status.pid, "keep");
         stop();
     }
 }
@@ -125,6 +164,10 @@ pub fn tap() void {
         return;
     }
     if (!available or status.running() or child > 0) return;
+    if (ink.usbConnected() > 0) {
+        override = .usb;
+        return;
+    }
     const radio = wifi.observe();
     if (wifi.active() or radio.state == .unknown) {
         override = .switching;
@@ -142,4 +185,5 @@ pub fn tap() void {
         return;
     }
     child = pid;
+    watchCable();
 }

@@ -29,3 +29,9 @@ pub fn changeSchedule() void {
         iv.OpenFrontLightConfig();
     }
 }
+
+pub fn usbConnected() c_int {
+    const Usb = *align(1) const fn () callconv(.c) c_int;
+    const connected: ?Usb = @ptrCast(iv.dlsym(null, "IsUSBconnected"));
+    return if (connected) |get| get() else -1;
+}

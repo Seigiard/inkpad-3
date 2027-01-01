@@ -6,6 +6,7 @@ home=/mnt/ext1/applications/syncthing
 net=/ebrmain/bin/netagent
 log=$base.$$.log
 stop=$base.$$.stop
+usb=$base.$$.usb
 changes=0
 agent=
 daemon=
@@ -71,7 +72,8 @@ cleanup() {
         date +%s > "$base.last.new" && mv -f "$base.last.new" "$base.last"
     fi
     report "$result"
-    rm -f "$log" "$stop" "$base.$$.keep" "$base.$$.new" "$base.lock"
+    if [ -f "$usb" ]; then standalone=no; fi
+    rm -f "$log" "$usb" "$stop" "$base.$$.keep" "$base.$$.new" "$base.lock"
     case "$result" in
         done) notify "Сеанс завершён. Изменений: $changes" ;;
         busy) notify "Syncthing уже работает" ;;
@@ -83,9 +85,10 @@ trap cleanup EXIT
 trap 'finish cancelled' TERM INT HUP
 
 check_stop() {
-    if [ -f "$stop" ]; then finish cancelled; fi
+    if [ -f "$usb" ] || [ -f "$stop" ]; then finish cancelled; fi
 }
 
+check_stop
 if pidof syncthing >/dev/null 2>&1; then finish busy; fi
 [ -x "$home/syncthing" ] && [ -s "$home/config.xml" ] || finish missing
 report wifi
@@ -103,6 +106,7 @@ done
 check_stop
 if pidof syncthing >/dev/null 2>&1; then restore=no; finish busy; fi
 report peer
+check_stop
 STNORESTART=1 STNOUPGRADE=1 "$home/syncthing" --home="$home" >"$log" 2>&1 &
 daemon=$!
 start=$(date +%s)

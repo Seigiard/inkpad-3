@@ -1,5 +1,7 @@
 # 0013 Move Syncthing from Kaft to the launcher
 
+Extended by [0025](0025-sync-usb.md) for sync cancellation on USB.
+
 Experimental on PB740 U740.6.8.4473, 2027-01-01. Supersedes [0005](0005-native-sync.md).
 
 The owner wants synchronization outside Kaft. The old standalone script stopped other Syncthing instances and always turned Wi-Fi off. Running two implementations also left a window for duplicate launches during Wi-Fi startup.

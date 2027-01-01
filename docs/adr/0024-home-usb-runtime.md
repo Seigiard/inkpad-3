@@ -1,5 +1,7 @@
 # 0024 Run persistent Home outside the exported volume
 
+Extended by [0025](0025-sync-usb.md) for sync cancellation on USB.
+
 Experimental on PB740 U740.6.8.4473, 2027-01-01. Amends [0020](0020-persistent-home.md).
 
 After successful PC links, the host saw no USB device during a later connection. The last two Home starts had detected the task manager. The owner selected the stock desktop and the host mounted storage again. Neither the device log nor this sequence establishes why enumeration failed.

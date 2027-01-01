@@ -59,6 +59,7 @@ fn refreshSync() void {
     sync.poll();
     if (sync.status.running()) iv.BanSleep(6);
     if (!std.meta.eql(sync.status, last_sync)) {
+        if (sync.status.running() and !last_sync.running()) sync.watchCable();
         last_sync = sync.status;
         view.syncRow();
         const b = controls.sync_content;
@@ -178,6 +179,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.SetPanelType(iv.PANEL_DISABLED);
             ink.initSchedule();
             sync.init();
+            sync.watchCable();
             ready = view.init();
             if (!ready) iv.CloseApp();
             night = iv.access(data ++ "night", iv.F_OK) == 0;
@@ -212,6 +214,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
+            if (kind == iv.EVT_USBSTORE_IN or ink.usbConnected() > 0) sync.handoff();
             home.trace(switch (kind) {
                 iv.EVT_USBSTORE_IN => "USB storage in",
                 iv.EVT_HIDE => "hide",
@@ -219,7 +222,6 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             });
             if (kind == iv.EVT_USBSTORE_IN) {
                 home.usbStoreIn();
-                sync.stop();
                 closing = true;
                 iv.CloseApp();
             }
@@ -244,6 +246,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.CloseApp();
         },
         iv.EVT_EXIT => {
+            if (!closing and ink.usbConnected() > 0) sync.handoff();
             home.trace("exit");
             home.stop();
             iv.ClearTimerEx(timeout, null);

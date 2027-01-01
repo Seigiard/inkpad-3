@@ -1,5 +1,6 @@
 const std = @import("std");
-const iv = @import("ink.zig").iv;
+const ink = @import("ink.zig");
+const iv = ink.iv;
 const dir = "/mnt/ext1/applications/launcher-poc/";
 const previous = dir ++ "home.previous";
 const desktop = "/mnt/ext1/system/bin/bookshelf.app";
@@ -42,9 +43,7 @@ pub fn trace(event: [*:0]const u8) void {
     if (!persistent) return;
     const file = iv.fopen(trace_path, "a") orelse return;
     defer _ = iv.fclose(file);
-    const Usb = *align(1) const fn () callconv(.c) c_int;
-    const connected: ?Usb = @ptrCast(iv.dlsym(null, "IsUSBconnected"));
-    const usb: c_int = if (connected) |get| get() else -1;
+    const usb = ink.usbConnected();
     _ = iv.fprintf(file, "%ld %s usb=%d charging=%d\n", iv.time(null), event, usb, iv.IsCharging());
 }
 

@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**USB cancellation installed.** Verified private backup of `applications/Launcher.app` and `applications/sync.app` under PB740-usb-sync-20270101. Installed [cable detection and worker cancellation](adr/0025-sync-usb.md), compared bytes and executable access, checked for duplicate sidecars and ejected. Restore both saved files together to undo. No changes to books, pairing or the Home wrapper.
+
+The ARM simulation reproduced an active worker after USB background on the old build. The new build passed USB background, exit only, explicit storage event, immediate cancellation, Wi-Fi startup cancellation and a background transition without USB. The worker fixture also covered busy, duplicate, manual cancellation and restoration of Wi-Fi. These used simulated InkView and network processes. Physical export timing during sync remains unverified.
+
 **PC link after reboot and reconnect.** With the [runtime copy](adr/0024-home-usb-runtime.md), macOS mounted PB740 read-write after reboot and again after safe eject and cable reconnection without reboot. The previous handoff logged background and exit with USB and charging detected, then another Home start. No USB storage event was recorded. Neither startup guard was present. This verifies one reconnect cycle. It does not establish the cause of the earlier failure. No device files were changed during inspection.
 
 **Open sync check.** Launcher requests sync cancellation on EVT_USBSTORE_IN. The observed sequence does not establish that the worker stops writing before PC link. Keep sync stopped during ordinary USB transfers until this is verified. See [the acceptance scenarios](specs/minimal-launcher.md#acceptance-on-pb740).
