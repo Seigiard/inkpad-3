@@ -2,6 +2,10 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Native Launcher UI.** The owner confirmed the updated gallery worked. Verified the previous Launcher, gallery and Home wrapper hashes. Backed up and verified `applications/Launcher.app` under private PB740-native-ui-20270101. Restore that executable to revert. Staged [0032](adr/0032-native-launcher-ui.md) at `applications/Launcher.native-new`, replaced the executable and removed the generated `applications/._Launcher.app` after AppleDouble header verification. Checked executable access, identical bytes, SHA-256 63a00e10db5aff39997e2468b1cd07a783d2c7886f5c9f8dd83422b5ea02c628 and unchanged Home wrapper. Ejected. Kept the gallery and all preferences.
+
+Both host modes passed 16 tests. The ARM harness simulated 21 apps, list exit, the library request, reader persistence, selection marking, Kaft launch, shade request, power cancellation and confirmation, fallback and USB sync handoff. Hardware checks remain for native event delivery, layout, Home and USB while browsing.
+
 **Gallery editor and control panel.** The owner reported no visible return from the demo editor and no response from OpenFrontLightConfig. The editor now redraws on completion or activation. The lighting example requests the firmware control panel and reports a missing task. Verified existing Launcher and wrapper hashes. Backed up and verified `applications/InkViewGallery.app` under private PB740-gallery-panel-20270101. Restore that file to revert. Staged `applications/InkViewGallery.panel-new`, replaced the executable and removed the generated AppleDouble file `applications/._InkViewGallery.app` after header verification. Checked executable access and identical bytes (SHA-256 456ca8f13375fcd83ceedfa374b606736a984e0191ca34fcc07a659103bf7ea1). Ejected.
 
 The ARM harness simulated callback delivery, activation, returning to another gallery example and a missing panel task. It cannot verify delivery of native events, panel visibility or actual lighting controls on this firmware. Both interactions need hardware confirmation.

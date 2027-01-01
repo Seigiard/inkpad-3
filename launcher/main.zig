@@ -93,7 +93,8 @@ fn perform(effect: model.Effect) void {
             pollNetwork(null);
         },
         .apps => footer.applications(),
-        .settings => footer.settings(&state.selected),
+        .panel => ink.openPanel(),
+        .settings => footer.settings(),
         .save_reader => |app| {
             if (catalog.save(&app)) {
                 dispatch(.{ .selected = app });
@@ -178,8 +179,8 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.SetPanelType(iv.PANEL_DISABLED);
             ink.initSchedule();
             sync.init();
-            footer.init(dispatch);
             ready = view.init();
+            if (ready) footer.init(dispatch, &state.selected);
             if (!ready) iv.CloseApp();
             dispatch(.{ .init = .{ .night = iv.access(data ++ "night", iv.F_OK) == 0, .auto_open = auto_open, .session = session() } });
         },
@@ -202,6 +203,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
                 recordStart();
                 home.firstFrame();
             }
+            if (kind == iv.EVT_SHOW) footer.shown();
         },
         iv.EVT_HIDE, iv.EVT_BACKGROUND, iv.EVT_USBSTORE_IN => {
             dispatch(if (kind == iv.EVT_USBSTORE_IN) .usb else .hide);
@@ -253,6 +255,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(powerTimeout, null);
             iv.ClearTimerEx(refresh, null);
             iv.ClearTimerEx(pollNetwork, null);
+            footer.close();
             view.close();
         },
         else => {},

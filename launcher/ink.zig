@@ -26,7 +26,7 @@ pub fn changeSchedule() void {
     if (scheduled()) |on| {
         set_auto.?(@intFromBool(!on));
     } else {
-        iv.OpenFrontLightConfig();
+        openPanel();
     }
 }
 
@@ -34,4 +34,11 @@ pub fn usbConnected() c_int {
     const Usb = *align(1) const fn () callconv(.c) c_int;
     const connected: ?Usb = @ptrCast(iv.dlsym(null, "IsUSBconnected"));
     return if (connected) |get| get() else -1;
+}
+
+pub fn openPanel() void {
+    var ctx = iv.control_panel{ .flags = 0 };
+    iv.OpenControlPanel(&ctx);
+    if (iv.FindTaskByAppName(iv.CONTROL_PANEL_APP_PATH) < 1)
+        iv.Message(iv.ICON_WARNING, "PocketBook", "Не удалось открыть системную шторку", 3000);
 }

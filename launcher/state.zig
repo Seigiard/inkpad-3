@@ -54,6 +54,7 @@ pub const Action = union(enum) {
     usb,
     services_ready,
     open_kaft,
+    open_panel,
     confirmed: Power,
     power_timeout,
     preparation_failed,
@@ -75,6 +76,7 @@ pub const Effect = union(enum) {
     sync,
     apps,
     settings,
+    panel,
     power,
     schedule,
     brightness: i32,
@@ -166,8 +168,9 @@ pub const State = struct {
                 self.phase = .idle;
             },
             .cancel => self.input.held = null,
-            .down, .up, .open_kaft => {
+            .down, .up, .open_kaft, .open_panel => {
                 if (!self.visible or !self.portrait or self.busy()) return .none;
+                if (action == .open_panel) return .panel;
                 if (action == .open_kaft) return self.launch(.kaft);
                 if (action == .down) {
                     self.input.down(action.down.x, action.down.y);
@@ -339,4 +342,22 @@ test "all reachable foreground phases recover without another tap or USB" {
         for (events) |event| try std.testing.expect(closed.reduce(event) == .none);
         try std.testing.expect(!closed.visible);
     }
+}
+
+test "the control panel only opens on an interactive desktop" {
+    // #given
+    var state: State = .{};
+    try std.testing.expect(state.reduce(.open_panel) == .none);
+    show(&state);
+    try std.testing.expect(state.reduce(.open_panel) == .panel);
+    // #when
+    _ = state.reduce(.open_kaft);
+    try std.testing.expect(state.reduce(.open_panel) == .none);
+    _ = state.reduce(.hide);
+    // #then
+    try std.testing.expect(state.reduce(.open_panel) == .none);
+    show(&state);
+    try std.testing.expect(state.reduce(.open_panel) == .panel);
+    _ = state.reduce(.usb);
+    try std.testing.expect(state.reduce(.open_panel) == .none);
 }

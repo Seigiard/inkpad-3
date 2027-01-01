@@ -9,3 +9,5 @@ Scan the top level of `/mnt/ext1/applications/` each time either menu opens. Inc
 Save the selected path in `applications/launcher-poc/reader` by replacing it with a completed temporary file. Validate the choice on use. A missing target reopens the chooser. With no saved path, honor the old KOReader marker and otherwise default to Kaft. The existing reboot shortcut goes through Launcher confirmation even when selected as the primary action.
 
 To undo, restore the previous Launcher executable and move the new preference to a private backup. The old marker remains untouched. Verify both menus, paging, persistence and recovery from a missing target on hardware.
+
+[0032](0032-native-launcher-ui.md) replaces manual paging and confirmation menus with native InkView lists and dialogs.

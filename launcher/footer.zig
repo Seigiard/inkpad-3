@@ -5,15 +5,18 @@ const sync = @import("sync.zig");
 const std = @import("std");
 const catalog = @import("catalog.zig");
 
-fn item(index: c_short, title: [*:0]const u8) iv.imenu {
-    return .{ .type = if (index == 0) iv.ITEM_HEADER else iv.ITEM_ACTIVE, .index = index, .text = @constCast(title), .submenu = null };
-}
+const view = @import("view.zig");
 
-fn show(items: [*]iv.imenu, handler: iv.iv_menuhandler) void {
-    const bounds = iv.GetMenuRect(items);
+fn item(index: c_short, title: [*:0]const u8) iv.imenuex {
+    return .{ .type = if (index == 0) iv.ITEM_HEADER else iv.ITEM_ACTIVE, .index = index, .text = @constCast(title) };
+}
+const separator = iv.imenuex{ .type = iv.ITEM_SEPARATOR, .text = @constCast("") };
+
+fn show(items: [*]iv.imenuex, handler: iv.iv_menuhandler) void {
+    const bounds = iv.GetMenuRectEx(items);
     const x = @divTrunc(iv.ScreenWidth() - @max(0, bounds.w), 2);
     const y = @divTrunc(iv.ScreenHeight() - @max(0, bounds.h), 2);
-    iv.OpenMenu(items, 0, @max(0, x), @max(0, y), handler);
+    iv.OpenMenuEx(items, 0, @max(0, x), @max(0, y), handler);
 }
 
 fn open(path: [*:0]const u8) bool {
@@ -34,7 +37,7 @@ fn isReboot(app: *const catalog.App) bool {
 }
 
 pub fn confirmReboot() void {
-    confirm(2);
+    confirm(.reboot);
 }
 
 pub fn chooseReader() void {
@@ -42,14 +45,14 @@ pub fn chooseReader() void {
 }
 
 var reader_label: [320]u8 = undefined;
-var options = [_]iv.imenu{ item(0, "Настройки"), item(1, "Читалка · Kaft"), item(2, "Настройки PocketBook"), item(3, "Выйти из Launcher"), iv.imenu{}, .{} };
+var options = [_]iv.imenuex{ item(0, "Настройки"), item(1, "Читалка"), item(5, "Системная шторка"), item(2, "Настройки PocketBook"), separator, item(3, "Выйти из Launcher"), .{}, .{} };
 
-pub fn settings(selected: *const ?catalog.App) void {
+pub fn settings() void {
     home.trace("settings");
-    const name = if (selected.*) |*app| app.name() else "Выбрать";
-    options[1] = item(1, std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
-    options[3] = item(3, if (home.persistent or home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
-    options[4] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
+    const name = if (selected_reader.*) |*app| app.name() else "Выбрать";
+    options[1].text = @constCast(std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
+    options[5].text = @constCast(if (home.persistent or home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
+    options[6] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
     show(&options, setting);
 }
 
@@ -57,42 +60,39 @@ fn setting(id: c_int) callconv(.c) void {
     switch (id) {
         1 => chooseReader(),
         2 => launchApp("/ebrmain/bin/settings.app"),
-        3 => if (home.persistent) {
-            if (!blocked()) show(&restore_menu, restoreDesktop);
-        } else iv.CloseApp(),
-        4 => if (home.available() and !blocked()) show(&trial_menu, startTrial),
+        3 => if (home.persistent) confirm(.restore) else iv.CloseApp(),
+        4 => if (home.available()) confirm(.trial),
+        5 => dispatch(.open_panel),
         else => {},
     }
-}
-
-var restore_menu = [_]iv.imenu{ item(0, "Вернуть рабочий стол PocketBook?"), item(1, "Отмена"), item(2, "Вернуть и перезагрузить"), .{} };
-
-fn restoreDesktop(id: c_int) callconv(.c) void {
-    if (id != 2 or blocked()) return;
-    dispatch(.{ .confirmed = .restore });
-}
-
-var trial_menu = [_]iv.imenu{ item(0, "Launcher на одну загрузку?"), item(1, "Отмена"), item(2, "Перезагрузить и попробовать"), .{} };
-
-fn startTrial(id: c_int) callconv(.c) void {
-    if (id != 2 or blocked()) return;
-    dispatch(.{ .confirmed = .trial });
 }
 
 fn launchApp(path: [*:0]const u8) void {
     if (!open(path)) iv.Message(iv.ICON_ERROR, "PocketBook", "Не удалось открыть приложение", 2500);
 }
 
-const page_size = 8;
-var menu: [page_size + 5]iv.imenu = undefined;
+var dispatch: *const fn (model.Action) void = undefined;
 var entries: []const catalog.App = &.{};
 var choosing = false;
-var offset: usize = 0;
+var selected_reader: *const ?catalog.App = undefined;
+var previous: iv.iv_handler = null;
+var panel_separator: c_int = 0;
+var pending: ?usize = null;
+const row_height = 132;
 
-var dispatch: *const fn (model.Action) void = undefined;
-
-pub fn init(send: *const fn (model.Action) void) void {
+pub fn init(send: *const fn (model.Action) void, selected: *const ?catalog.App) void {
+    selected_reader = selected;
     dispatch = send;
+    for ([_]usize{ 1, 2, 3, 5 }, [_]c_int{ iv.SYMBOL_MENU, iv.ARROW_DOWN, iv.ARROW_RIGHT, iv.ARROW_LEFT }) |index, symbol| {
+        options[index].icon = view.menuIcon(symbol);
+    }
+}
+
+pub fn close() void {
+    for (&options) |*entry| {
+        if (entry.icon != null) iv.free(entry.icon);
+        entry.icon = null;
+    }
 }
 
 pub fn applications() void {
@@ -101,7 +101,6 @@ pub fn applications() void {
 
 fn browse(select: bool) void {
     choosing = select;
-    offset = 0;
     entries = catalog.scan() catch {
         iv.Message(iv.ICON_ERROR, "Приложения", "Не удалось загрузить список", 2500);
         return;
@@ -110,74 +109,76 @@ fn browse(select: bool) void {
         iv.Message(iv.ICON_INFORMATION, "Читалка", "Нет доступных приложений", 2500);
         return;
     }
-    page();
+    previous = iv.GetEventHandler();
+    panel_separator = iv.IsPanelSeparatorEnabled();
+    pending = null;
+    iv.OpenList(if (choosing) "Читалка" else "Приложения", null, iv.ScreenWidth(), row_height, @intCast(lastRow() + 1), 0, listEvent);
 }
 
-fn page() void {
-    menu[0] = item(0, if (choosing) "Читалка" else "Приложения");
-    var count: usize = 1;
-    const end = @min(entries.len, offset + page_size);
-    for (entries[offset..end], 1..) |*app, i| {
-        menu[count] = item(@intCast(i), app.name());
-        count += 1;
-    }
-    if (!choosing and offset == 0) {
-        menu[count] = item(101, "Библиотека PocketBook");
-        count += 1;
-    }
-    if (offset > 0) {
-        menu[count] = item(102, "Назад");
-        count += 1;
-    }
-    if (end < entries.len) {
-        menu[count] = item(103, "Далее");
-        count += 1;
-    }
-    menu[count] = .{};
-    show(&menu, pick);
+fn lastRow() usize {
+    return entries.len + 1 + @as(usize, @intFromBool(!choosing));
 }
 
-fn pick(id: c_int) callconv(.c) void {
-    switch (id) {
-        101 => if (!choosing) {
-            _ = iv.SendGlobalRequest(iv.REQ_EXPLORER);
-        },
-        102 => if (offset >= page_size) {
-            offset -= page_size;
-            page();
-        },
-        103 => if (offset + page_size < entries.len) {
-            offset += page_size;
-            page();
-        },
-        1...page_size => {
-            const index = offset + @as(usize, @intCast(id - 1));
-            if (index >= entries.len) return;
-            const app = &entries[index];
-            if (choosing) {
-                dispatch(.{ .choose = app.* });
-            } else if (isReboot(app)) {
-                confirmReboot();
-            } else if (std.ascii.eqlIgnoreCase(app.file(), kaft)) {
-                dispatch(.open_kaft);
-            } else launchApp(app.file());
-        },
-        else => {},
-    }
+fn leaveList(row: ?usize) void {
+    const handler = previous orelse return;
+    previous = null;
+    pending = row;
+    _ = iv.SetPanelSeparatorEnabled(panel_separator);
+    _ = iv.SetEventHandler(handler);
 }
 
-var actions = [_]iv.imenu{ item(0, "Питание"), item(3, "Сон"), item(1, "Выключить"), item(2, "Перезагрузить"), .{} };
-var confirmation = [_]iv.imenu{ item(0, ""), item(1, "Отмена"), item(2, ""), .{} };
+fn listEvent(action: c_int, x: c_int, y: c_int, idx: c_int, _: c_int) callconv(.c) c_int {
+    if (action == iv.LIST_EXIT) {
+        leaveList(null);
+        return 0;
+    }
+    if (previous == null or idx < 0) return 0;
+    const row: usize = @intCast(idx);
+    if (row > lastRow()) return 0;
+    const back = row == 0 or row == lastRow();
+    if (action == iv.LIST_OPEN) {
+        leaveList(if (back) null else row);
+    } else if (action == iv.LIST_PAINT) {
+        const app = if (!back and row <= entries.len) &entries[row - 1] else null;
+        const name = if (back) "Назад" else if (app) |a| a.name().ptr else "Библиотека PocketBook";
+        const selected = choosing and if (selected_reader.*) |*r| app != null and std.mem.eql(u8, r.file(), app.?.file()) else false;
+        view.listRow(x, y, row_height, name, selected);
+    }
+    return 0;
+}
+
+// OpenList hides the desktop. Dispatch only after InkView restores the visible handler.
+pub fn shown() void {
+    const row = pending orelse return;
+    pending = null;
+    if (row > entries.len) {
+        _ = iv.SendGlobalRequest(iv.REQ_EXPLORER);
+        return;
+    }
+    const app = &entries[row - 1];
+    if (choosing) {
+        dispatch(.{ .choose = app.* });
+    } else if (isReboot(app)) {
+        confirmReboot();
+    } else if (std.ascii.eqlIgnoreCase(app.file(), kaft)) {
+        dispatch(.open_kaft);
+    } else launchApp(app.file());
+}
+
+var actions = [_]iv.imenuex{ item(0, "Питание"), item(3, "Сон"), separator, item(1, "Выключить"), item(2, "Перезагрузить"), .{} };
 
 pub fn power() void {
     show(&actions, powerAction);
 }
 
 fn powerAction(id: c_int) callconv(.c) void {
-    if (id == 3) {
-        if (!blocked()) _ = iv.SendGlobalRequest(iv.REQ_KEYLOCK);
-    } else {
-        confirm(id);
+    switch (id) {
+        1 => confirm(.shutdown),
+        2 => confirm(.reboot),
+        3 => if (!blocked()) {
+            _ = iv.SendGlobalRequest(iv.REQ_KEYLOCK);
+        },
+        else => {},
     }
 }
 
@@ -188,14 +189,17 @@ fn blocked() bool {
     return true;
 }
 
-fn confirm(id: c_int) callconv(.c) void {
-    if ((id != 1 and id != 2) or blocked()) return;
-    confirmation[0] = item(0, if (id == 1) "Выключить устройство?" else "Перезагрузить устройство?");
-    confirmation[2] = if (id == 1) item(2, "Выключить") else item(3, "Перезагрузить");
-    show(&confirmation, execute);
-}
-
-fn execute(id: c_int) callconv(.c) void {
-    if ((id != 2 and id != 3) or blocked()) return;
-    dispatch(.{ .confirmed = if (id == 2) .shutdown else .reboot });
+fn confirm(comptime op: model.Power) void {
+    if (blocked()) return;
+    const prompt, const button = switch (op) {
+        .shutdown => .{ "Выключить устройство?", "Выключить" },
+        .reboot => .{ "Перезагрузить устройство?", "Перезагрузить" },
+        .restore => .{ "Вернуть рабочий стол PocketBook и перезагрузить устройство?", "Вернуть" },
+        .trial => .{ "Перезагрузить устройство для пробного запуска Launcher?", "Попробовать" },
+    };
+    iv.Dialog(iv.ICON_QUESTION, "PocketBook", prompt, "Отмена", button, struct {
+        fn answer(id: c_int) callconv(.c) void {
+            if (id == 2 and !blocked()) dispatch(.{ .confirmed = op });
+        }
+    }.answer);
 }

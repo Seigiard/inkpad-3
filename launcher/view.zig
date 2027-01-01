@@ -157,7 +157,7 @@ fn lighting(input: controls.Input) void {
         }
         text(.{ .x = 600, .y = b.y, .w = 544, .h = b.h }, small, color, iv.ALIGN_LEFT, "Теплота по расписанию");
     } else {
-        text(b, small, ink, iv.ALIGN_CENTER, "Настроить SMARTlight ›");
+        text(b, small, ink, iv.ALIGN_CENTER, "Системная шторка ›");
     }
     slider(input, .brightness, "Яркость", input.level);
     slider(input, .warmth, "Теплота", input.warmth);
@@ -320,4 +320,17 @@ fn draw(state: *const model.State) void {
         text(panel, title, ink, iv.ALIGN_CENTER, caption);
     }
     iv.FullUpdate();
+}
+
+pub fn menuIcon(symbol: c_int) ?*iv.ibitmap {
+    iv.FillArea(0, 0, 72, 72, iv.WHITE);
+    iv.SetFont(label, iv.BLACK);
+    _ = iv.DrawSymbol(12, 12, symbol);
+    return iv.BitmapFromScreen(0, 0, 72, 72);
+}
+
+pub fn listRow(x: i32, y: i32, height: i32, name: [*:0]const u8, selected: bool) void {
+    const w = iv.ScreenWidth() - 100;
+    text(.{ .x = x + 36, .y = y, .w = w - 80, .h = height }, label, iv.BLACK, iv.ALIGN_LEFT | iv.DOTS, name);
+    if (selected) _ = iv.DrawSymbol(x + w - 16, y + @divTrunc(height, 2) - 20, iv.SYMBOL_OK);
 }
