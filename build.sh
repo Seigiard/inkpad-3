@@ -11,7 +11,7 @@ unzip -q "$archive" 'applications/*' -d "$work"
 cd "$work"
 mv applications/koreader applications/kaft
 mv applications/koreader.app applications/kaft.app
-for change in 01-side-by-side 02-library 03-resume; do
+for change in 01-side-by-side 02-library 03-resume 04-boot-focus; do
     patch -s -p1 -F 0 < "$repo/patches/$change.patch"
 done
 cp -R "$repo/overlay/." .

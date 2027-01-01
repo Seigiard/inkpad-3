@@ -19,10 +19,10 @@ Download [kaft-pocketbook-1.2.6.zip](https://github.com/maxvoltar/kaft-koreader/
 ./build.sh ~/Downloads/kaft-pocketbook-1.2.6.zip
 ```
 
-The script verifies the archive digest and prints a fresh output directory under `build/`. It never writes to the reader. It applies the three patches in order and adds the files from `overlay/`. Keep the device's existing settings and paired Syncthing installation. Review the [deployment order](docs/recovery.md) before copying files.
+The script verifies the archive digest and prints a fresh output directory under `build/`. It never writes to the reader. It applies the numbered patches in order and adds the files from `overlay/`. Keep the device's existing settings and paired Syncthing installation. Review the [deployment order](docs/recovery.md) before copying files.
 
 ## Daily use
 
-Open **+ → Sync with Syncthing** in the Kaft library or **Settings → Plugins → Sync with Syncthing**. The existing Sync script turns Wi-Fi off when it finishes. The separate PocketBook Sync button remains available. Close one reader before starting the other.
+Open **+ → Sync with Syncthing** in the Kaft library or **Settings → Plugins → Sync with Syncthing**. The Kaft screen shows the network state and file change count. Tap **Stop sync** to cancel. Back leaves the transfer running. Open the same menu to check it again. The session requests Wi-Fi shutdown when it ends. The separate PocketBook Sync button remains available. Close one reader before starting the other.
 
 The patches modify [Kaft](https://github.com/maxvoltar/kaft-koreader), a fork of [KOReader](https://github.com/koreader/koreader). See [AGPL v3](COPYING) for the upstream license. The firmware-specific format tables are configuration examples for this device.

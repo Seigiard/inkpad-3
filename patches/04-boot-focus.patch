@@ -1,0 +1,36 @@
+--- a/applications/kaft.app
++++ b/applications/kaft.app
+@@ -68,6 +68,12 @@
+ RETURN_VALUE=${KO_RC_RESTART}
+ while [ "${RETURN_VALUE}" -ne 0 ]; do
+     ./reader.lua "$@" >>crash.log 2>&1
++    child_status=$?
++    # Firmware may kill the reader before USB export or shutdown. Do not reopen storage.
++    if [ "$child_status" -eq 137 ]; then
++        RETURN_VALUE=$child_status
++        break
++    fi
+ 
+     # Account for the fact a hard crash may have prevented the KO_EXIT_CODE file from being written to...
+     if [ -f "${KO_EXIT_CODE}" ]; then
+--- a/applications/kaft/frontend/device/pocketbook/device.lua
++++ b/applications/kaft/frontend/device/pocketbook/device.lua
+@@ -286,6 +286,18 @@
+ end
+ 
+ function PocketBook:notifyBookState(title, document)
++    if not self.boot_focus_checked and os.getenv("KAFT_AUTOSTART") == "1" then
++        self.boot_focus_checked = true
++        local task = tonumber(inkview.GetCurrentTask())
++        if task and task > 0 and inkview.IsTaskActive() == 0 then
++            local rc = os.execute("unset LD_LIBRARY_PATH; if [ -x /usr/bin/iv2sh ]; then iv=/usr/bin/iv2sh; else iv=/ebrmain/bin/iv2sh; fi; "
++                .. "exec \"$iv\" SetActiveTask " .. task .. " 0")
++            logger.info("Kaft boot focus request", task, rc)
++        end
++        UIManager:scheduleIn(1, function()
++            logger.info("Kaft boot active", inkview.IsTaskActive())
++        end)
++    end
+     local fn = document and document.file or "/mnt/ext1/applications/kaft/resume.txt"
+     logger.dbg("Notify book state", title, fn)
+     os.remove("/tmp/.current")

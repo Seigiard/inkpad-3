@@ -2,6 +2,34 @@
 
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
+**Restart after USB.** At 11:16:07 the desktop started again. The wrapper logged “already attempted this boot” and skipped Kaft. The owner saw no reader. The earlier guard consumed the boot attempt even when Kaft was already running at 11:15:11. Reproduced that sequence on the Mac. With the new guard the second request launched Kaft after the earlier process exited. Two overlapping requests launched one copy.
+
+Backed up and replaced only `system/bin/bookshelf.app`. ShellCheck and syntax checks passed. Verified the transferred bytes and ejected. The owner confirmed that Kaft appeared on the first USB disconnect test after this change. Restore the wrapper from `c982011` to revert. [Decision](adr/0009-desktop-restart.md).
+
+**One foreground launch confirmed on hardware.** The owner saw Kaft open. At 11:12:46 the desktop requested startup. The wrapper started Kaft at 11:12:54. The book opened at 11:13:01. The focus request returned zero and InkView reported the task active at 11:13:02. A later kill had no crash retry in the log.
+
+On the next startup Kaft opened a book at 11:14:59. The desktop request arrived at 11:15:03. At 11:15:11 the wrapper detected the running instance and skipped a duplicate launch. The logs do not establish which component started the earlier instance. The empty Reading shelf case remains unverified. No device files changed during this check.
+
+**No fresh startup record.** The owner saw the desktop after restart. Both logs still ended before the foreground fix. The installed wrapper matched the previous commit. No evidence yet that the new focus code ran. A retained temporary directory reproduced the missing log in simulation. The device cause remains unknown.
+
+Saved the previous `system/bin/bookshelf.app` privately, updated that file alone and verified it after transfer. ShellCheck and simulations passed with and without a kernel boot ID. Check for a dated desktop request after a full power cycle. To revert, restore the wrapper from `933c760`. [Decision](adr/0008-boot-marker.md).
+
+**Foreground and shutdown fix.** The boot log confirmed the task manager was ready and the wrapper started Kaft. The reader log confirmed book rendering while the owner still saw the native desktop. The manual task had flags 0x80. The boot task had flags 0. Both shutdown and USB export coincided with a killed reader and the launcher's fallback code 42.
+
+Backed up and updated `system/bin/bookshelf.app`, `applications/kaft.app` and `applications/kaft/frontend/device/pocketbook/device.lua`. Compared all three with staging. On macOS an isolated shell process killed by signal 9 exited with 137 without a crash restart. An ordinary failure still entered crash handling. Simulated one activation request for an inactive boot task and none for manual or already active tasks. Verify foreground, shutdown and USB on hardware. [Decision](adr/0007-foreground.md) · [Rollback](recovery.md#undo-foreground-and-shutdown-changes).
+
+**Autostart trial.** A restart again showed the native desktop. Added `system/bin/bookshelf.app` and `applications/Kaft-Autostart.app` from [optional/autostart](../optional/autostart/). Both paths were absent, so no existing files needed copying. Compared both files byte for byte and ejected. macOS also created a hidden AppleDouble file beside the wrapper.
+
+ShellCheck and syntax checks passed. Simulated the stock launcher and reader on macOS with shell stand-ins. Verified argument forwarding, one attempt, a failed reader, toggling, missing reader, an existing reader process and an unavailable task manager. On the first trial the owner saw a crash screen during shutdown or restart. The visible log showed a book opened and then the process was killed. On power-up the native desktop stayed visible for at least one minute. The photo alone does not establish whether the boot wrapper ran. [Decision](adr/0006-boot.md) · [Rollback](recovery.md#disable-autostart).
+
+**Owner check after the shortcut change.** A restart showed the native desktop. The owner launched Kaft there. Sleep and wake returned to the open reader. Cold boot from an active Kaft book or library remains unverified. There is no independent startup service.
+
+**Native Syncthing screen.** The owner found the menu. The previous session log recorded connections and file transfers. To keep status and cancellation inside Kaft, replaced `applications/kaft/plugins/syncthing.koplugin/main.lua` and added `session.lua` in the same folder. Saved the old main module privately. Verified the two installed files against the rebuilt tree. The standalone button and pairing remain unchanged.
+
+On the Mac, simulated ten outcomes, navigation and cancellation. Ran the worker with local stand-ins for the network agent and daemon. Confirm a real transfer and Wi-Fi shutdown on the reader. [Rollback](recovery.md#replace-the-sync-plugin) · [ADR 0005](adr/0005-native-sync.md).
+
+**Shortcut icon.** The owner saw a broken icon and confirmed that Kaft opened. The log shows a book opened. The launch trigger is unknown. Generated four uncompressed 106 × 128 indexed BMPs from Kaft's bundled logo in `applications/icons/`. Added normal and focused icon paths to `system/config/desktop/view.json`. Verified the files and references. Check the rendered result on hardware. Restore the private pre-icon view and move the four added files out to undo this change.
+
 **Resume change after the failed restart.** Installed [patch 03](../patches/03-resume.patch) and `applications/kaft/resume.txt`. Changed `system/config/desktop/view.json` and `apps.json` with [desktop.py](../desktop.py). The bottom bar points to Kaft. KOReader remains in Applications. A private backup holds the five previous files. The marker was new. All six deployed files matched the staging copy. Five simulated startup cases passed on the Mac. The native boot path remains unverified. [Rollback](recovery.md#undo-resume-and-the-shortcut).
 
 **Boot observation.** The owner restarted the reader after the default change. PocketBook showed its desktop with the existing KOReader shortcut. The required result is the most recently read book still in progress, or the Kaft library if none qualifies. File associations alone did not guarantee this. See [ADR 0002](adr/0002-native-launch.md).
