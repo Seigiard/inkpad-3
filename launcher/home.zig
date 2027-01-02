@@ -24,15 +24,16 @@ pub fn enable() bool {
     return !persistent and !trial and ink.usbConnected() == 0 and stock.enable();
 }
 
-pub fn selectStock(mode: Stock) bool {
-    if (!persistent) return false;
-    if (ink.usbConnected() != 0) {
+pub fn selectStock(mode: Stock) ?@import("state.zig").StockFailure {
+    if (!persistent) return .startup;
+    const usb = ink.usbConnected();
+    if (usb != 0) {
         trace("stock blocked by USB state");
-        return false;
+        return if (usb > 0) .usb else .unknown_usb;
     }
     if (checking or handoff != null) {
         log(if (checking) "stock blocked during startup" else "stock already requested");
-        return false;
+        return if (checking) .startup else .pending;
     }
     mode.prepare() catch |err| {
         log(switch (err) {
@@ -40,12 +41,12 @@ pub fn selectStock(mode: Stock) bool {
             error.CreateMarker => "stock marker creation failed",
             error.CloseMarker => "stock marker close failed",
         });
-        return false;
+        return if (err == error.MissingDesktop) .missing else .save;
     };
     handoff = mode;
     trace(if (mode == .temporary) "stock until reboot" else "stock selected");
     saveTrace();
-    return true;
+    return null;
 }
 
 pub fn finishHandoff() void {

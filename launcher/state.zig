@@ -14,7 +14,9 @@ pub const Light = struct { automatic: ?bool, warmth: i32, on: bool, value: i32 }
 pub const Point = struct { x: i32, y: i32 };
 pub const Target = enum { kaft, selected };
 pub const Power = enum { reboot, shutdown, temporary, restore, enable, trial };
+pub const StockFailure = enum { usb, unknown_usb, startup, pending, missing, save };
 pub const Phase = union(enum) {
+    stock_failed: StockFailure,
     idle,
     waiting,
     opening,
@@ -30,11 +32,19 @@ pub const Phase = union(enum) {
                 .temporary, .restore => "Открываем рабочий стол PocketBook…",
                 .trial => "Запускаем пробный режим…",
             },
-            .idle, .failed => null,
+            .idle, .failed, .stock_failed => null,
         };
     }
 
     pub fn notice(self: Phase) [*:0]const u8 {
+        if (self == .stock_failed) return switch (self.stock_failed) {
+            .usb => "Отключите читалку от компьютера и повторите.",
+            .unknown_usb => "Не удалось проверить подключение USB.",
+            .startup => "Дождитесь загрузки Launcher и повторите.",
+            .pending => "Переход в PocketBook уже запрошен.",
+            .missing => "Рабочий стол PocketBook недоступен.",
+            .save => "Не удалось сохранить выбор рабочего стола.",
+        };
         if (self != .failed) return "";
         return switch (self.failed) {
             .reader => "Читалка не открылась. Нажмите ещё раз.",
@@ -60,6 +70,7 @@ pub const Action = union(enum) {
     confirmed: Power,
     power_timeout,
     preparation_failed,
+    stock_failed: StockFailure,
     failed,
     timeout,
     cancel,
@@ -158,6 +169,9 @@ pub const State = struct {
                 self.input.held = null;
                 self.phase = .{ .power = op };
                 return .{ .change_power = op };
+            },
+            .stock_failed => |reason| if (self.phase == .power and (self.phase.power == .temporary or self.phase.power == .restore)) {
+                self.phase = .{ .stock_failed = reason };
             },
             .preparation_failed, .power_timeout => if (self.phase == .power) {
                 const op = self.phase.power;

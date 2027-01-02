@@ -53,7 +53,7 @@ fn changePower(op: model.Power) void {
     iv.WaitForUpdateComplete();
     switch (op) {
         .temporary, .restore => {
-            if (!home.selectStock(if (op == .temporary) .temporary else .permanent)) return dispatch(.preparation_failed);
+            if (home.selectStock(if (op == .temporary) .temporary else .permanent)) |reason| return dispatch(.{ .stock_failed = reason });
             iv.CloseApp();
             return;
         },
