@@ -2,6 +2,22 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Stock Home handoff trial.** Verified firmware, previous wrapper and
+Launcher. Saved verified copies and existing wrapper AppleDouble metadata
+under private PB740-stock-handoff-20270102-_reh44mj. Restore both original
+executables to revert. Installed e569935 per [0043](adr/0043-stock-handoff.md)
+via the .handoff-new suffix, wrapper first. Verified executable access,
+identical bytes and SHA-256 for both files.
+
+- `system/bin/bookshelf.app`
+  7ea814089608e313397ce766e7076d6f00cf25180a5ce7e9128a4e47955725b2
+- `applications/Launcher.app`
+  b26a10582278db43ebc4d1dbccb70aa28592b6e207348dd6ef51f243638ba69d
+
+Removed generated `applications/._Launcher.app` after signature verification.
+Confirmed openlastbook=1, delayed startup disabled and no pending or disabled
+Home marker. Ejected. Both handoff modes await hardware checks.
+
 **Sync diagnostics verified.** After a USB disconnect and reconnect, the
 Home log showed exactly two sessions. Manual Stop cancelled the first after
 5.17 seconds, before the receiver started. The second started its receiver
