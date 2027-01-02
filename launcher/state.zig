@@ -78,6 +78,7 @@ pub const Action = union(enum) {
     down: Point,
     up: Point,
     light: Light,
+    schedule_sample: Light,
     minute: Header,
     observed: struct { network: wifi.Display, session: ?sync.Status },
 };
@@ -93,6 +94,7 @@ pub const Effect = union(enum) {
     panel,
     power,
     schedule,
+    recheck_light: c_int,
     brightness: i32,
     warmth: i32,
     launch: Target,
@@ -105,6 +107,8 @@ fn syncEffect(session: ?sync.Status) Effect {
     return .{ .stop_sync = current.pid };
 }
 
+const schedule_delays = [_]c_int{ 150, 350, 750, 1250, 2500 };
+
 pub const State = struct {
     visible: bool = false,
     closing: bool = false,
@@ -116,6 +120,7 @@ pub const State = struct {
     network: wifi.Display = .{},
     session: ?sync.Status = null,
     night: bool = false,
+    light_checks: u8 = 0,
 
     pub fn busy(self: *const State) bool {
         return self.phase.overlayText() != null;
@@ -153,6 +158,7 @@ pub const State = struct {
                 return .{ .save_reader = app };
             },
             .hide, .usb => {
+                self.light_checks = 0;
                 self.visible = false;
                 self.closing = action == .usb;
                 self.phase = .idle;
@@ -185,6 +191,14 @@ pub const State = struct {
             },
             .minute => |header| self.header = header,
             .light => |light| self.observe(light),
+            .schedule_sample => |light| {
+                if (!self.visible or !self.portrait) return .none;
+                self.observe(light);
+                if (self.light_checks == 0) return .none;
+                const delay = schedule_delays[schedule_delays.len - self.light_checks];
+                self.light_checks -= 1;
+                return .{ .recheck_light = delay };
+            },
             .observed => |data| {
                 if (self.input.held == .sync and !std.meta.eql(syncEffect(self.session), syncEffect(data.session))) {
                     self.input.held = null;
@@ -218,7 +232,10 @@ pub const State = struct {
                     .apps => .apps,
                     .settings => .settings,
                     .power => .power,
-                    .schedule => .schedule,
+                    .schedule => blk: {
+                        self.light_checks = if (self.input.automatic != null) schedule_delays.len else 0;
+                        break :blk .schedule;
+                    },
                     .light => .{ .brightness = self.input.toggle() },
                     .brightness => .{ .brightness = controls.intensity(x) },
                     .warmth => .{ .warmth = controls.intensity(x) },
@@ -452,4 +469,35 @@ test "Stop remains valid when the same worker starts transferring" {
     // #then
     const effect = state.reduce(.{ .up = .{ .x = 900, .y = 1500 } });
     try std.testing.expectEqual(Effect{ .stop_sync = 42 }, effect);
+}
+
+test "SMARTlight can report the new mode before applying its temperature" {
+    // #given
+    var state: State = .{};
+    show(&state);
+    var light = Light{ .on = true, .value = 50, .warmth = 37, .automatic = false };
+    _ = state.reduce(.{ .light = light });
+    try std.testing.expect(tap(&state, 525, 572) == .schedule);
+
+    // #when
+    light.automatic = true;
+    const next = state.reduce(.{ .schedule_sample = light });
+    try std.testing.expect(next == .recheck_light and next.recheck_light > 0);
+    light.warmth = 10;
+    var effect = state.reduce(.{ .schedule_sample = light });
+
+    // #then
+    try std.testing.expectEqual(10, state.input.warmth);
+    try std.testing.expect(tap(&state, 702, 907) == .none);
+    var remaining: usize = 10;
+    while (effect == .recheck_light and remaining > 0) : (remaining -= 1) {
+        effect = state.reduce(.{ .schedule_sample = light });
+    }
+    try std.testing.expect(effect == .none);
+    try std.testing.expect(tap(&state, 525, 572) == .schedule);
+    light.automatic = false;
+    _ = state.reduce(.{ .schedule_sample = light });
+    try std.testing.expect(tap(&state, 702, 907) == .warmth);
+    _ = state.reduce(.hide);
+    try std.testing.expect(state.reduce(.{ .schedule_sample = light }) == .none);
 }

@@ -125,10 +125,15 @@ fn perform(effect: model.Effect) void {
                 _ = iv.unlink(data ++ "night");
             }
         },
-        .brightness, .warmth, .schedule => {
+        .schedule => {
+            iv.ClearTimerEx(sampleSchedule, null);
+            ink.changeSchedule();
+            sampleSchedule(null);
+        },
+        .recheck_light => |delay| iv.SetWeakTimerEx("launcher-light", sampleSchedule, null, delay),
+        .brightness, .warmth => {
             const light = state.input;
             switch (effect) {
-                .schedule => ink.changeSchedule(),
                 .warmth => |value| if (value != light.warmth) {
                     iv.SetFrontlightColor(value);
                 },
@@ -141,6 +146,10 @@ fn perform(effect: model.Effect) void {
             dispatch(.{ .light = readLight() });
         },
     }
+}
+
+fn sampleSchedule(_: ?*anyopaque) callconv(.c) void {
+    if (state.visible and state.portrait and !state.closing) dispatch(.{ .schedule_sample = readLight() });
 }
 
 fn session() ?sync.Status {
@@ -230,6 +239,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(powerTimeout, null);
             iv.ClearTimerEx(refresh, null);
+            iv.ClearTimerEx(sampleSchedule, null);
             iv.ClearTimerEx(pollNetwork, null);
             home.trace(switch (kind) {
                 iv.EVT_USBSTORE_IN => "USB storage in",
@@ -283,6 +293,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(powerTimeout, null);
             iv.ClearTimerEx(refresh, null);
+            iv.ClearTimerEx(sampleSchedule, null);
             iv.ClearTimerEx(pollNetwork, null);
             footer.close();
             view.close();

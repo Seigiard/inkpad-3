@@ -1,7 +1,7 @@
 # 0011 Use the firmware SMARTlight schedule
 
-Accepted for the second standalone build on 2027-01-01. Device validation
-pending.
+Accepted for the second standalone build on 2027-01-01. See [0048](0048-smartlight-readback.md)
+for the PB740 timing issue and follow-up reads.
 
 The [first trial](0010-launcher-poc.md) confirmed manual brightness on PB740.
 The next screen needs warmth and automatic control. A launcher schedule would
