@@ -2,6 +2,17 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Wi-Fi responsiveness trial.** Verified firmware, Home wrapper, regular sync
+worker and previous Launcher. Saved and verified only
+`applications/Launcher.app` in private PB740-wifi-query-20270102-yvsxh3aw.
+Restore that file to roll back. Installed the [0040](adr/0040-async-wifi.md)
+build via `applications/Launcher.wifi-new`. Verified executable access, identical
+bytes and SHA-256
+b88ae3b6eae8636fa335943c89497c419c5fce80e8414ed4ee53042dc5d2a419.
+Ejected. macOS left `applications/._Launcher.app`. Check its AppleDouble
+signature and remove the generated sidecar on remount. Hardware checks for
+network display, toggling and sync are pending.
+
 **Follow-up trace for the Wi-Fi trial.** The worker started with Wi-Fi off,
 reported network readiness after 8.18 s and observed a partial file. At uptime
 170.69 s it stopped due to timeout, 9.08 s after observing the file. The
