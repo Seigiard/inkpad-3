@@ -14,11 +14,12 @@ Kaft 1.2.7 retains the same selection, cover and slider code.
 ## Decision
 
 Keep process reuse. Pursue four changes independently. Keep the resume policy
-local. For covers and sliders, reproduce each issue on unmodified
-[Kaft](https://github.com/maxvoltar/kaft-koreader) and check a second device
-backend. If the cause and fix are shared across devices, prepare separate
-upstream patches with reproductions and before-and-after results. Keep
-PocketBook-specific work separate.
+local. For covers and sliders, trace each issue through
+[Kaft](https://github.com/maxvoltar/kaft-koreader). If the cause and fix
+are in shared code and independent of our patches and PocketBook APIs,
+consider a separate upstream PR for each fix. Explain why the fix applies
+across devices and report the reproduction steps and results on PB740.
+Testing on PB740 alone is sufficient. Keep device-specific changes local.
 
 ### 1. Select the current book without building every shelf
 
