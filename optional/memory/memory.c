@@ -34,7 +34,7 @@ static long pss_kib(const char *pid) {
     return seen ? sum : -1;
 }
 
-static void process(FILE *out, const char *pid) {
+static void process(FILE *out, const char *pid, int kaft) {
     FILE *f = procfile(pid, "stat");
     if (!f) return;
     char line[2048], path[80], exe[512], state;
@@ -50,6 +50,14 @@ static void process(FILE *out, const char *pid) {
     if (sscanf(end + 1, " %c %ld %*s %*s %*s %*s %*s %*s %*s %*s %*s %lu %lu"
                " %*s %*s %*s %*s %*s %*s %llu %*s %ld",
                &state, &parent, &user, &system, &birth, &rss) != 6 || rss <= 0) return;
+    if (kaft) {
+        const char *name = start + 1;
+        if (!strcmp(name, "Launcher.app") || !strcmp(name, "kaft.app") ||
+            !strcmp(name, "reader.lua") || !strcmp(name, "luajit"))
+            fprintf(out, "task\t%s\t%ld\t%llu\t%s\t%lu\n",
+                    pid, parent, birth, name, user + system);
+        return;
+    }
     snprintf(path, sizeof path, "/proc/%s/exe", pid);
     ssize_t n = readlink(path, exe, sizeof exe - 1);
     if (n < 0) strcpy(exe, "-");
@@ -57,6 +65,17 @@ static void process(FILE *out, const char *pid) {
     fprintf(out, "proc\t%s\t%ld\t%llu\t%c\t%lu\t%ld\t%ld\t%s\t%s\n",
             pid, parent, birth, state, user + system, rss * (sysconf(_SC_PAGESIZE) / 1024),
             pss_kib(pid), start + 1, exe);
+}
+
+static int tasks(FILE *out, int kaft) {
+    DIR *dir = opendir("/proc");
+    if (!dir) return -1;
+    struct dirent *entry;
+    while ((entry = readdir(dir))) {
+        if (entry->d_name[0] >= '0' && entry->d_name[0] <= '9')
+            process(out, entry->d_name, kaft);
+    }
+    return closedir(dir);
 }
 
 static void snapshot(FILE *out) {
@@ -76,19 +95,37 @@ static void snapshot(FILE *out) {
         while (fgets(line, sizeof line, f)) fputs(line, out);
         fclose(f);
     }
-    DIR *dir = opendir("/proc");
-    if (!dir) return;
-    struct dirent *entry;
-    while ((entry = readdir(dir))) {
-        if (entry->d_name[0] >= '0' && entry->d_name[0] <= '9')
-            process(out, entry->d_name);
-    }
-    closedir(dir);
+    tasks(out, 0);
 }
 
-int main(void) {
+static int sample_kaft(void) {
+    char *data = NULL;
+    size_t size = 0;
+    FILE *trace = open_memstream(&data, &size);
+    if (!trace) return 1;
+    struct timespec start, now;
+    if (clock_gettime(CLOCK_MONOTONIC, &start)) return 1;
+    for (;;) {
+        if (clock_gettime(CLOCK_MONOTONIC, &now)) return 1;
+        long ms = (now.tv_sec - start.tv_sec) * 1000L +
+                  (now.tv_nsec - start.tv_nsec) / 1000000L;
+        fprintf(trace, "sample\t%ld\n", ms);
+        if (tasks(trace, 1) || ferror(trace)) return 1;
+        if (ms >= 60000) break;
+        if (usleep(250000)) return 1;
+    }
+    if (fputs("end\n", trace) == EOF || fclose(trace)) return 1;
+    FILE *out = fopen("/mnt/ext1/applications/launcher-poc/kaft.tsv", "wx");
+    if (!out) return 1;
+    int failed = fwrite(data, 1, size, out) != size;
+    free(data);
+    return fclose(out) || failed;
+}
+
+int main(int argc, char **argv) {
     int lock = open("/tmp/inkpad-memory.lock", O_RDWR | O_CREAT, 0600);
     if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB)) return 1;
+    if (argc == 2 && !strcmp(argv[1], "--kaft")) return sample_kaft();
     const int seconds[] = {0, 5, 10, 20, 25, 30, 40, 45, 50, 60};
     struct timespec t;
     if (clock_gettime(CLOCK_MONOTONIC, &t)) return 1;
