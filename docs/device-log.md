@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Temporary loopback worker installed.** The Mac mounted PB740 during the idle check. Two Launcher starts reached the task manager. The last USB trace was still in RAM. Verified firmware, Launcher, wrapper and original worker. Backed up only `applications/sync.app` to private PB740-usb-test-20270102-el3ky62s. Restore this file from the backup and verify SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5 before normal sync.
+
+Installed [0038](adr/0038-usb-loopback.md) via `applications/sync.usb-test-new`, removed generated AppleDouble after signature verification, checked identical bytes, executable access and SHA-256 71e9d87a324b4480ddc841cb816a99655fec86169ce2b24eb0a6b1623c419448. Ejected. In the offline ARM run, allocation rose from 384 to 640 KiB. Both waits finished 2.09 seconds after the worker observed cancellation. Hardware cancellation remains unverified.
+
 **USB handoff update installed.** Verified firmware, matching Home wrapper, disabled legacy autostart and absent startup guards and probe tickets. Backed up and verified only `applications/Launcher.app` and `applications/sync.app` in private PB740-usb-sync-20270102-eelxsmih. Restore both from that backup with sync stopped to undo.
 
 Installed [0037](adr/0037-sync-ownership.md) from 2e5439f via temporary files with suffix `.usb-new`. Removed the two generated AppleDouble entries after checking their signatures. Verified bytes and executable access for Launcher (SHA-256 454ab22bf5c2a93f3baee6497253c48bf4105cc9540eb13b00b94afa0e8d3cbe) and sync (e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5). Verified unchanged wrapper and ejected. Pairing and books unchanged. Pending idle PC connection, then isolated cancellation under load. USB events reach the persistent log on the next Home launch.
