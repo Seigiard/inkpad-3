@@ -2,6 +2,17 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Sync touch trial.** Verified firmware, Home wrapper, regular sync worker
+and previous Launcher. Saved and verified only `applications/Launcher.app`
+in private PB740-sync-touch-20270102-nl2e8ryb. Restore this file to roll back.
+Installed build 5f5448c via `applications/Launcher.touch-new` to prevent a
+Stop gesture from starting or stopping a different session per
+[0041](adr/0041-sync-touch.md). Removed the generated
+`applications/._Launcher.app` after checking its AppleDouble signature.
+Verified executable access, identical bytes and SHA-256
+f7b5c9915eb29329cb1fe27258c0581a491ee328958f6bebd75351bc71425a6a.
+Ejected. Normal stop and release after completion await hardware checks.
+
 **Wi-Fi trial follow-up.** The owner confirmed Wi-Fi toggling, network name
 after returning from Kaft and sync starting with Wi-Fi off. USB mounted.
 Latest recorded startup took 460 ms. Task manager present. Syncthing databases
