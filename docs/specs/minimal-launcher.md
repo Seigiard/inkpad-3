@@ -14,15 +14,12 @@ This document describes intended behavior. See the
 
 ## Next steps
 
-1. **Kaft recovery.** With isolated settings and a disposable book, simulate
-   an unexpected exit. Check Home, relaunch and USB. Change the retry or
-   chooser only if this test exposes a problem.
-2. **USB during sync.** [The RAM transfer](../adr/0039-usb-wifi.md) confirmed
+1. **USB during sync.** [The RAM transfer](../adr/0039-usb-wifi.md) confirmed
    cancellation. With disposable data, check whether writes stop before PC
    access, the lock clears and Wi-Fi returns to its initial state. Cover ask,
    charge only and PC link from Launcher, Kaft and active sync. Verify a
    complete file by content after a normal transfer.
-3. **Timing and panel checks.** Run the [four timing measurements](#performance-and-scope)
+2. **Timing and panel checks.** Run the [four timing measurements](#performance-and-scope)
    five times each. Verify visible readiness with an early tap. Check both
    themes, touch boundaries and stale digits after changing brightness from
    100% to 5%.

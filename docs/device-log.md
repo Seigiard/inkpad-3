@@ -2,6 +2,18 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Isolated Kaft exit verified.** The trace reached prompt, exiting and
+trial-exit. The owner saw Launcher return and opened regular Kaft.
+Kaft logged initialization and input restoration. USB storage mounted.
+This covers abrupt exit of the isolated process. The regular wrapper's
+crash retry policy was outside the trial.
+
+Verified firmware, Home wrapper, Launcher and shortcut. Saved and verified
+`applications/KaftRecovery.app` and `applications/launcher-poc/recovery.log`
+under private PB740-kaft-recovered-20270102-3ponxhwx. Removed both and
+confirmed absence. Restore only the shortcut to repeat the trial. Left USB
+mounted.
+
 **Kaft exit prompt.** The second trial recorded sample-open and inactive.
 InkView reported an inactive task when the timer fired. The test skipped
 the exit. Installed b781cfa to request confirmation in the sample reader.
