@@ -39,7 +39,7 @@ LUA
 cat > Trial.txt <<'BOOK'
 Проверка возврата в Launcher
 
-Через пять секунд тестовая читалка закроется сама.
+Тестовая книга. Для проверки выберите «Завершить тест».
 BOOK
 cat > patches/2-recovery.lua <<'LUA'
 local home = assert(os.getenv("KO_HOME"))
@@ -68,17 +68,25 @@ device.notifyBookState = function(_, _, document)
     end
     armed = true
     trace("sample-open")
-    ui:scheduleIn(5, function()
-        local reader = require("apps/reader/readerui").instance
-        if not reader or reader.document ~= document or document.file ~= home .. "/Trial.txt" then
-            trace("document-changed")
-        elseif require("ffi/inkview").IsTaskActive() == 0 then
-            trace("inactive")
-        else
-            assert(io.open(home .. "/armed", "w")):close()
-            trace("exiting")
-            ffi.C._exit(137)
-        end
+    ui:nextTick(function()
+        local box = require("ui/widget/confirmbox")
+        ui:show(box:new{
+            text = "Завершить тестовую читалку без сохранения?",
+            ok_text = "Завершить тест",
+            cancel_text = "Отмена",
+            cancel_callback = function() trace("cancelled") end,
+            ok_callback = function()
+                local reader = require("apps/reader/readerui").instance
+                if not reader or reader.document ~= document or document.file ~= home .. "/Trial.txt" then
+                    trace("document-changed")
+                    return
+                end
+                assert(io.open(home .. "/armed", "w")):close()
+                trace("exiting")
+                ffi.C._exit(137)
+            end,
+        })
+        trace("prompt")
     end)
 end
 trace("patch-ready")
