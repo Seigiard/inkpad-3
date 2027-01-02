@@ -2,6 +2,31 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Restored the original power menu.** Rebuilt 3a64b7d and matched the
+pre-experiment backup byte for byte. Verified firmware, wrapper, startup
+markers and installed hash. Saved and verified `applications/Launcher.app`
+under private PB740-restore-power-20270102-q0fznacz. Restoring that file
+would bring back the rejected dialog. Replaced only this executable via
+`applications/Launcher.restore-new`. Removed generated
+`applications/._Launcher.app` after signature verification. Verified
+executable access, identical bytes and SHA-256
+47280c67190f3d34dcfc9ed7f1187baf3e8eba35b38705982c97dd996df54d1f.
+Ejected. The restored menu has not been opened since transfer.
+
+**Power dialog rejected on hardware.** Tested [0047](adr/0047-power-dialog.md)
+on 3a64b7d with only the power menu replaced by InkView Dialog3.
+The owner could not dismiss it without choosing a power action.
+The ARM simulation tested callback handling only. The previous desktop
+menu remains installed. Rollback follows in the entry above.
+Verified firmware, Home wrapper, disabled delayed startup, absence of
+pending and disable markers, and prior executable hash. Saved and verified
+only `applications/Launcher.app` under private PB740-power-20270102-4lim7ah3.
+Restore that file to revert. Installed via `applications/Launcher.power-new`.
+Removed generated `applications/._Launcher.app` after signature verification.
+Verified executable access, identical bytes and SHA-256
+d8f2e18ea62e9ad94adf71b03032627e10f4755851e6a7e8824d6b4499a6c181.
+Ejected.
+
 **Desktop switching verified by the owner on 3a64b7d.** Temporary stock
 Home returned to Launcher on reboot. Permanent stock Home survived reboot.
 Opening Launcher from PocketBook Applications and confirming reactivation
