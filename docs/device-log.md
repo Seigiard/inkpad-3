@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Automatic Wi-Fi restored in the test worker.** The previous generator omitted the network setup block. The ARM check reproduced the missing enable request. With the corrected [0039](adr/0039-usb-wifi.md) worker the simulated agent received on then off for an initially disabled radio and no commands for an enabled radio. Both transfers grew before USB cancellation. Actual radio behavior remains pending.
+
+Verified firmware, wrapper, Launcher and previous probe. Saved the outgoing `applications/sync.app` under private PB740-usb-auto-20270102-g_yq5nl7. The previous sender is stopped. Restore normal sync from verified PB740-usb-wifi-20270102-uj5emqb3 instead. Replaced only `applications/sync.app` via `applications/sync.auto-new`, removed generated AppleDouble after signature verification, verified executable access and identical bytes with SHA-256 ab5a0b9b1071f2bfc20a2a70fca522ee1fc7d91627ffa385c306f446994df359. Ejected.
+
 **Wi-Fi cancellation probe installed.** Verified firmware, wrapper, Launcher, regular worker and Syncthing executable. Two ARM container receivers connected in succession through the Mac LAN address. Both partial files grew from 512 to 768 KiB. Each receiver wait completed 1.06 seconds after cancellation. Both released the lock. PB740 transfer and cancellation remain pending.
 
 Saved and verified `applications/sync.app` in private PB740-usb-wifi-20270102-uj5emqb3. Restore that file for normal sync and verify SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Installed the temporary [0039](adr/0039-usb-wifi.md) receiver via `applications/sync.wifi-new`, removed generated AppleDouble after signature verification, verified executable access and identical bytes with SHA-256 dd1feef0f4e72412cc287b02b9df5e9d0527b9b40d91efc0bd0ae9be13136553. Ejected. Real pairing and books unchanged.

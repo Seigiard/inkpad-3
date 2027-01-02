@@ -51,7 +51,7 @@ def config(sender):
 sample = lab / "sample"
 (sample / ".stfolder").mkdir(parents=True)
 (sample / "sample.bin").write_bytes(os.urandom(6 * 1024 * 1024))
-setup = """report peer
+setup = """check_stop
 mkdir "$lab" || finish failed
 created=yes
 cd "$lab" || finish failed
@@ -73,8 +73,11 @@ trace() {
     read -r up rest </proc/uptime
     echo "wifi-test $up $1" >>/tmp/inkpad-home/events
 }""")
-source = source[:source.index('[ -x "$home/syncthing" ]')] + setup + source[source.index("STMONITORED=yes"):]
+source = source[:source.index('[ -x "$home/syncthing" ]')] + setup + source[source.index("report wifi"):]
 source = source.replace('"$home/syncthing"', '"$lab/syncthing"')
+source = source.replace('report wifi', 'trace "initial radio ${2:-standalone}"\nreport wifi')
+source = source.replace('report peer', 'trace "network ready"\nreport peer')
+source = source.replace('    report "$result"', '    trace "restore=$restore result=$result"\n    report "$result"')
 source = source.replace('    stop_owned "$daemon"', '''    trace "stop $result"
     stop_owned "$daemon"
     trace "receiver waited $result"
