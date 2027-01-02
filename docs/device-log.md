@@ -2,6 +2,18 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Isolated Kaft exit trial staged.** Verified firmware, Home wrapper,
+Launcher hash and Kaft resources. Installed only
+`applications/KaftRecovery.app` from 3223ca3 for the
+[exit trial](../optional/kaft-recovery/README.md). The shortcut and
+`applications/launcher-poc/recovery.log` were absent. No backup was needed.
+Removed generated `applications/._KaftRecovery.app` after signature
+verification. Verified executable access, identical bytes and SHA-256
+71cb59263de2461d6c06da87e4391068e0a2e96f77f861944d440a47f14d0716.
+Ejected. ARM LuaJIT with simulated UI callbacks exercised the active sample,
+wrong document and hidden task. Hardware recovery awaits observation.
+Save the result privately and remove the shortcut and result to revert.
+
 **Kaft reuse verified.** The first mount had no completed trace. The repeat
 captured 229 samples over 60.101 seconds. The first 11 had no reader.
 From 2.885 seconds onward, all 218 samples showed the same reader PID
