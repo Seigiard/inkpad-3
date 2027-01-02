@@ -2,6 +2,8 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Repeat trace confirms USB cancellation during transfer.** Wi-Fi was initially off. The network became ready after 8.16 s. The receiver observed a partial file at uptime 902.57 s. After USB background, the worker logged USB during transfer and stop cancelled at 929.73 s. Receiver wait completed at 930.74 s. The next entries are Home startup. There is no confirmation of lock release or Wi-Fi restoration for this attempt. Verified the regular worker still matches the overlay. Left USB mounted.
+
 **Repeat transfer reached PC mount.** The owner connected the cable during the receiving status. The sender recorded connection at 09:40:25 and EOF at 09:40:55 CET. PB740 mounted. The persistent log ended at the prior Home startup. Cancellation cause, receiver exit and lock release await the next Home trace.
 
 Verified firmware, wrapper, Launcher and outgoing probe. Saved the probe from `applications/sync.app` to private PB740-usb-repeat-end-20270102-wb2t1gbi. Restored regular sync from PB740-usb-repeat-20270102-aggjuis7 via `applications/sync.restore-new`. Removed generated AppleDouble after signature verification. Verified executable access, identical bytes to the overlay and SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Ejected. Removed the test sender and disposable build directory. Use [0039](adr/0039-usb-wifi.md) to create a fresh pair for any repeat.

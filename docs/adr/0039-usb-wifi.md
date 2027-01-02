@@ -17,3 +17,7 @@ The sender expired during peer wait. After it restarted, the receiver reached a 
 Allow 150 seconds for peer wait, then another 150 seconds from the first observed partial file. Use /proc/uptime to avoid clock adjustments when Wi-Fi comes online. A completed file can end the test earlier. Log USB during transfer only when the receiver is alive, the partial file exists and a USB marker is present. Log timeout with the current phase. This affects the probe only.
 
 The ARM check advances the simulated clock to 149 seconds before the partial file appears and to 151 seconds after it appears. Require continued file growth, explicit USB cancellation, process exit and lock release. Repeat with the real clock and Wi-Fi initially on.
+
+## PB740 repeat result
+
+The USB marker arrived with a live receiver and a partial file 27.16 seconds after the first partial file observation. The worker cancelled and finished waiting for the receiver 1.01 seconds later. The trace lacks a final radio restore result and lock release confirmation. This validates cancellation during a RAM transfer. It does not prove that the receiver exited before firmware exported storage.
