@@ -2,6 +2,18 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Stock desktop retry.** The owner saw the overlay disappear and Launcher
+respond again. Verified firmware, matching Home wrapper, previous executable,
+delayed startup disabled, openlastbook=1 and no pending or disabled marker.
+Saved and verified only `applications/Launcher.app` under private
+PB740-stock-exit-20270102-nhbm1l50. Restore it to revert. Installed 3a64b7d
+via `applications/Launcher.exit-new` for [0045](adr/0045-home-exit-event.md)
+and specific rejection notices. Removed generated `applications/._Launcher.app`
+after signature verification. Verified executable access, identical bytes
+and SHA-256
+47280c67190f3d34dcfc9ed7f1187baf3e8eba35b38705982c97dd996df54d1f.
+Ejected. Permanent selection and return to Launcher await hardware checks.
+
 **On-device return to Launcher.** Verified firmware, matching Home wrapper,
 delayed startup disabled, no pending or manual disable marker and previous
 Launcher. Saved and verified only `applications/Launcher.app` under private
