@@ -55,6 +55,7 @@ pub fn settings() void {
     options[1].text = @constCast(std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
     options[5].text = @constCast(if (home.persistent) "Рабочий стол PocketBook" else if (home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
     options[6] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
+    if (home.canEnable()) options[6] = item(8, "Сделать Launcher основным");
     if (home.armed()) options[6] = item(6, "Имитировать сбой Launcher");
     if (home.stallArmed()) options[6] = item(7, "Приостановить Launcher на 15 с");
     show(&options, setting);
@@ -77,6 +78,7 @@ fn setting(id: c_int) callconv(.c) void {
         3 => if (home.persistent) show(&desktops, desktopAction) else iv.CloseApp(),
         4 => if (home.available()) confirm(.trial),
         5 => dispatch(.open_panel),
+        8 => if (home.canEnable()) confirm(.enable),
         6 => if (home.armed() and !blocked()) {
             iv.Dialog(iv.ICON_QUESTION, "Проверка восстановления", "Завершить Launcher? Если рабочий стол не вернётся, удерживайте кнопку питания 10–12 секунд.", "Отмена", "Завершить", struct {
                 fn answer(button: c_int) callconv(.c) void {
@@ -225,7 +227,8 @@ fn confirm(comptime op: model.Power) void {
         .shutdown => .{ "Выключить устройство?", "Выключить" },
         .reboot => .{ "Перезагрузить устройство?", "Перезагрузить" },
         .temporary => unreachable,
-        .restore => .{ "Сделать рабочий стол PocketBook основным? Чтобы вернуть Launcher, понадобится компьютер.", "Сделать основным" },
+        .enable => .{ "Сделать Launcher основным и перезагрузить устройство?", "Перезагрузить" },
+        .restore => .{ "Сделать рабочий стол PocketBook основным? Вернуть Launcher можно через «Приложения → Launcher → Настройки».", "Сделать основным" },
         .trial => .{ "Перезагрузить устройство для пробного запуска Launcher?", "Попробовать" },
     };
     iv.Dialog(iv.ICON_QUESTION, "PocketBook", prompt, "Отмена", button, struct {

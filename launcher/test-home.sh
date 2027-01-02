@@ -169,8 +169,32 @@ done
 # #then
 test "$(cat /tmp/events)" = "$(printf 'stock\nstock\nstock')"
 test "$(cat system/config/global.cfg)" = 'openlastbook=1'
+
+# #given A manual disable and a separate crash guard.
+mkdir applications/launcher-poc/home.pending
+: >/tmp/events
+# #when
+rc=0
+LD_LIBRARY_PATH=/tmp /app/stock-sim enable launcher || rc=$?
+"$desktop"
+# #then
+test "$rc" = 2
+test "$(cat /tmp/events)" = stock
+test -d applications/launcher-poc/home.pending
+test -f applications/launcher-poc/home.disabled
+
+# #given Only the manual disable remains.
+rmdir applications/launcher-poc/home.pending
+: >/tmp/events
+# #when
+LD_LIBRARY_PATH=/tmp /app/stock-sim enable launcher
+rm -rf /tmp/inkpad-home
+"$desktop"
+# #then
+test "$(cat /tmp/events)" = launcher
+test "$(cat system/config/global.cfg)" = 'openlastbook=1'
+
 # #given The stock executable exists but its interpreter cannot start.
-rm applications/launcher-poc/home.disabled
 printf '%s\n' '#!/missing-interpreter' >/ebrmain/bin/bookshelf.app
 : >/tmp/events
 # #when

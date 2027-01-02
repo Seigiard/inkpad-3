@@ -191,9 +191,12 @@ Stop sync and open **Настройки → Рабочий стол PocketBook**
 - **До перезагрузки** selects PocketBook until the next cold boot. Sleep
   and USB do not reset this choice.
 - **Сделать основным** asks for confirmation and creates
-  `applications/launcher-poc/home.disabled`. To re-enable Launcher, connect
-  over USB, back up and move this empty file off the device, eject and reboot.
-  Keep any crash guard in place until the cause is understood.
+  `applications/launcher-poc/home.disabled`. To re-enable Launcher, open
+  **Приложения → Launcher → Настройки → Сделать Launcher основным** and
+  confirm the reboot. If the request fails after the change, reboot manually.
+  If the option is missing, check the wrapper and guards over USB. Keep any
+  crash guard in place until the cause is understood. For manual recovery,
+  back up and move the empty disable file off the device, eject and reboot.
 
 Both choices preserve the firmware startup preference. On the earlier build,
 **Настройки → Вернуться в PocketBook** disables Launcher and requests a reboot.

@@ -29,3 +29,5 @@ Back up both files before installation. Install launcher/home.sh as
 `system/bin/bookshelf.app` before updating `applications/Launcher.app`.
 Restore both backups for rollback. See [recovery](../recovery.md#persistent-home)
 for re-enabling Launcher.
+
+[0044](0044-enable-launcher.md) adds on-device return to Launcher.

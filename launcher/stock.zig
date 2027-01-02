@@ -37,3 +37,27 @@ pub const Mode = enum {
         _ = iv.execl(wrapper, wrapper, @as(?[*:0]const u8, null));
     }
 };
+
+const expected = @embedFile("home.sh");
+
+fn matches(path: [*:0]const u8, bytes: []const u8) bool {
+    const file = iv.fopen(path, "rb") orelse return false;
+    defer _ = iv.fclose(file);
+    var buf: [expected.len + 1]u8 = undefined;
+    const n = iv.fread(&buf, 1, bytes.len + 1, file);
+    return iv.feof(file) != 0 and iv.ferror(file) == 0 and @import("std").mem.eql(u8, buf[0..n], bytes);
+}
+
+pub fn canEnable() bool {
+    return linux.E.init(linux.access("/mnt/ext1/applications/launcher-poc/home.pending", 0)) == .NOENT and
+        iv.access("/mnt/ext1/system/kaft-autostart.disabled", iv.F_OK) == 0 and
+        iv.access("/mnt/ext1/applications/Launcher.app", iv.X_OK) == 0 and
+        iv.access(wrapper, iv.X_OK) == 0 and
+        matches(Mode.permanent.marker(), "") and matches(wrapper, expected);
+}
+
+pub fn enable() bool {
+    if (!canEnable() or iv.unlink(Mode.permanent.marker()) != 0) return false;
+    linux.sync();
+    return true;
+}

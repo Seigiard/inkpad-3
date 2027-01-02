@@ -13,19 +13,19 @@ pub const Header = struct {
 pub const Light = struct { automatic: ?bool, warmth: i32, on: bool, value: i32 };
 pub const Point = struct { x: i32, y: i32 };
 pub const Target = enum { kaft, selected };
-pub const Power = enum { reboot, shutdown, temporary, restore, trial };
+pub const Power = enum { reboot, shutdown, temporary, restore, enable, trial };
 pub const Phase = union(enum) {
     idle,
     waiting,
     opening,
     power: Power,
-    failed: enum { reader, reboot, shutdown, restore, trial },
+    failed: enum { reader, reboot, shutdown, restore, enable, trial },
 
     pub fn overlayText(self: Phase) ?[*:0]const u8 {
         return switch (self) {
             .waiting, .opening => "Открываем читалку…",
             .power => |op| switch (op) {
-                .reboot => "Перезагружаем…",
+                .enable, .reboot => "Перезагружаем…",
                 .shutdown => "Выключаем…",
                 .temporary, .restore => "Открываем рабочий стол PocketBook…",
                 .trial => "Запускаем пробный режим…",
@@ -40,6 +40,7 @@ pub const Phase = union(enum) {
             .reader => "Читалка не открылась. Нажмите ещё раз.",
             .reboot => "Перезагрузка не началась.",
             .shutdown => "Выключение не началось.",
+            .enable => "Не удалось сделать Launcher основным.",
             .restore => "Не удалось открыть рабочий стол PocketBook.",
             .trial => "Проверка не пройдена. Запуск отменён.",
         };
@@ -164,6 +165,7 @@ pub const State = struct {
                     .shutdown => .shutdown,
                     .reboot => .reboot,
                     .temporary, .restore => .restore,
+                    .enable => if (action == .preparation_failed) .enable else .reboot,
                     .trial => if (action == .preparation_failed) .trial else .reboot,
                 } };
             },
@@ -332,6 +334,7 @@ test "all reachable foreground phases recover without another tap or USB" {
         .preparation_failed,
         .{ .confirmed = .shutdown },
         .{ .confirmed = .reboot },
+        .{ .confirmed = .enable },
         .{ .confirmed = .temporary },
         .{ .confirmed = .restore },
         .{ .confirmed = .trial },

@@ -57,6 +57,7 @@ fn changePower(op: model.Power) void {
             iv.CloseApp();
             return;
         },
+        .enable => if (!home.enable()) return dispatch(.preparation_failed),
         .trial => if (!home.arm()) return dispatch(.preparation_failed),
         .shutdown, .reboot => home.beforePowerChange(),
     }

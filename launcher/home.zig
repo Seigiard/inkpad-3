@@ -12,8 +12,17 @@ const Command = *align(1) const fn (c_long, c_long) callconv(.c) c_long;
 pub var persistent = false;
 pub var trial = false;
 
-const Stock = @import("stock.zig").Mode;
+const stock = @import("stock.zig");
+const Stock = stock.Mode;
 var handoff: ?Stock = null;
+
+pub fn canEnable() bool {
+    return !persistent and !trial and stock.canEnable();
+}
+
+pub fn enable() bool {
+    return !persistent and !trial and ink.usbConnected() == 0 and stock.enable();
+}
 
 pub fn selectStock(mode: Stock) bool {
     if (!persistent or checking or handoff != null or ink.usbConnected() != 0) return false;
