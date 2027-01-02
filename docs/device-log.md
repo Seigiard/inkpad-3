@@ -2,6 +2,18 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Desktop dialog with the original power menu.** Installed 96b9376 for
+[0046](adr/0046-desktop-dialog.md) after the owner reported the old desktop
+menu. Verified firmware, Home wrapper, startup markers and prior hash.
+Saved and verified only `applications/Launcher.app` under private
+PB740-desktop-dialog-20270102-xlvnr2ot. Restore that file to revert.
+Installed via `applications/Launcher.desktop-new`. Removed generated
+`applications/._Launcher.app` after signature verification. Verified
+executable access, identical bytes and SHA-256
+7345445cfdb489a195ee1e2bcae511b1bfbb4f54510385872d99d9aaaf525939.
+Ejected. ARM simulation passed cancellation and both desktop choices.
+The dialog and power menu still need a panel check on this build.
+
 **Restored the original power menu.** Rebuilt 3a64b7d and matched the
 pre-experiment backup byte for byte. Verified firmware, wrapper, startup
 markers and installed hash. Saved and verified `applications/Launcher.app`
