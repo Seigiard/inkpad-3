@@ -16,8 +16,35 @@ run = """
 set -eu
 hk check --all
 betterleaks git --revision HEAD --allow-external-objects --redact
+# hk supplies both endpoints for a single push range. Otherwise run all tests.
+if [ -n "${HK_FROM_REF:-}" ] && [ -n "${HK_TO_REF:-}" ] &&
+    [ "$HK_FROM_REF" != "$HK_TO_REF" ] &&
+    [ "$HK_TO_REF" = "$(git rev-parse HEAD)" ] &&
+    git diff --quiet --no-renames "$HK_FROM_REF" "$HK_TO_REF" -- . ':(exclude)docs/**' ':(exclude)*.md'; then
+    echo "Documentation-only push: skipping launcher tests"
+    exit 0
+fi
+set --
 for module in state controls radio; do
-    zig test "launcher/$module.zig"
-    zig test "launcher/$module.zig" -O ReleaseSmall
+    (zig test "launcher/$module.zig" && zig test "launcher/$module.zig" -O ReleaseSmall) &
+    set -- "$@" "$!"
 done
+failed=0
+for pid do
+    wait "$pid" || failed=1
+done
+exit "$failed"
+"""
+
+[tasks.arm]
+description = "Build both Launcher variants and simulate Home, sync and Wi-Fi on ARMv7"
+run = """
+set -eu
+export ZIG="$(command -v zig)"
+export LAUNCHER_OUT="$PWD/build/verification"
+sh launcher/build.sh
+sh launcher/build.sh --home-probe
+sh launcher/test-home.sh
+sh launcher/test-sync.sh
+sh launcher/test-wifi.sh
 """

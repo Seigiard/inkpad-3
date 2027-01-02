@@ -2,14 +2,14 @@
 set -eu
 cd "$(dirname "$0")/.."
 zig=${ZIG:-$PWD/build/launcher/tools/ziglang/zig}
-out=$PWD/build/launcher
+out=${LAUNCHER_OUT:-$PWD/build/launcher}
 "$zig" build-obj launcher/wifi-sim.zig -target arm-linux-gnueabi -mcpu cortex_a7 \
     -O ReleaseSmall -lc -I"$out/sdk" -femit-bin="$out/wifi-sim.o"
 cd "$out/sdk"
 "$zig" ld.lld --dynamic-linker /lib/ld-linux.so.3 -o ../wifi-sim \
     crt1.o crti.o ../wifi-sim.o libc-2.23.so libc_nonshared.a ld-2.23.so crtn.o
 docker run --network none --platform linux/arm/v7 --rm -i -v "$out:/app:ro" \
-    arm32v7/debian:bookworm-slim sh -es <<'ARM'
+    arm32v7/debian@sha256:b1e01ee52612a4fc28103db8e354ff22b638dc1c9ff95f6ba3157c295ee397eb sh -es <<'ARM'
 # #given
 mkdir -p /ebrmain/bin
 cp /app/sdk/ld-2.23.so /lib/ld-linux.so.3

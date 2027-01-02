@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 docker run -i --rm --network none --platform linux/arm/v7 \
-    -v "$PWD/overlay/applications/sync.app:/worker:ro" arm32v7/debian:bookworm-slim sh -es <<'ARM'
+    -v "$PWD/overlay/applications/sync.app:/worker:ro" arm32v7/debian@sha256:b1e01ee52612a4fc28103db8e354ff22b638dc1c9ff95f6ba3157c295ee397eb sh -es <<'ARM'
 base=/tmp/inkpad-sync
 home=/mnt/ext1/applications/syncthing
 mkdir -p "$home" /test /ebrmain/bin

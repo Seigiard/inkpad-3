@@ -30,14 +30,29 @@ mise exec -- hk install --mise
 mise run check
 ```
 
-The commit hook checks staged files. Before a push, the full check also scans
-the history reachable from HEAD and runs the launcher tests in Debug and
-ReleaseSmall. GitHub Actions runs the same command on pull requests and pushes
-to main. It needs no device, private files or Kaft archive.
+Use the same Git version for hook installation and pushes. Git 2.54 and later
+support config-based hooks. Earlier versions need hook scripts.
+
+The commit hook checks staged files, including Zig formatting. Pre-push runs
+`mise run check`. It checks sources, scans history reachable from HEAD and runs
+the state, controls and radio tests in parallel in Debug and ReleaseSmall.
+It skips only the Zig tests when hk supplies a push range ending at HEAD and
+all changes are under `docs/` or in Markdown files. Run `mise run check`
+directly for a full local check.
+
+GitHub Actions runs `mise run check` and `mise run arm` on pull requests and
+pushes to main. Run the latter locally with Docker and ARMv7 support. The
+first run needs network access for the pinned SDK and container image.
+Both regular and diagnostic builds go to `build/verification/`. Files for
+installation in `build/launcher/` stay intact.
+
+The ARM simulations cover Home recovery, concurrent sync requests, slow
+shutdown and a stalled Wi-Fi helper. They run offline with test data.
+Check USB handoff, real network transfers and
+[InkView timer delivery](docs/adr/0036-home-stall-probe.md) on the reader.
 
 Use `mise exec -- arbitre update --diff --freeze --min-age 7` to review action
-updates. Run the separate ARM simulation with `sh launcher/test-home.sh` on a
-Docker host that supports ARMv7.
+updates.
 
 ## Rebuild on a Mac
 

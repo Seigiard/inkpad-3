@@ -1,6 +1,10 @@
 amends "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Config.pkl"
 
 local checks = new Mapping<String, Step> {
+  ["zig-format"] {
+    glob = "*.zig"
+    check = "zig fmt --check {{files}}"
+  }
   ["shellcheck"] {
     glob = List("*.sh", "*.app")
     check = "shellcheck -- {{files}}"
