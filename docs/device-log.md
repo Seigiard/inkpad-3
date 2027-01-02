@@ -2,6 +2,17 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**On-device return to Launcher.** Verified firmware, matching Home wrapper,
+delayed startup disabled, no pending or manual disable marker and previous
+Launcher. Saved and verified only `applications/Launcher.app` under private
+PB740-enable-home-20270102-x9ajz_7t. Restore it to revert. Installed 2011703
+via `applications/Launcher.enable-new` for [0044](adr/0044-enable-launcher.md).
+Removed generated `applications/._Launcher.app` after signature verification.
+Verified executable access, identical bytes and SHA-256
+05a4c05e128970e8e6b34dfae3b11784faac1ab77ec91a7307c219155eefa853.
+Ejected. ARM simulation passed cancellation, confirmation and crash guard
+checks. Physical desktop switching and reboot remain unverified.
+
 **Stock Home handoff trial.** Verified firmware, previous wrapper and
 Launcher. Saved verified copies and existing wrapper AppleDouble metadata
 under private PB740-stock-handoff-20270102-_reh44mj. Restore both original
