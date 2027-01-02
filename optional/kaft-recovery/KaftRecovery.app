@@ -47,22 +47,41 @@ assert(home:match("^/tmp/kaft%-recovery%.%w+$") or home:match("^/var/tmp/kaft%-r
 assert(require("datastorage"):getDataDir() == home)
 local device = require("device")
 device.isStartupScriptUpToDate = function() return true end
-device.notifyBookState = function() end
 device.getDefaultCoverPath = function() return home .. "/cover.bmp" end
 device.associateFileExtensions = function() end
 local ui = require("ui/uimanager")
 local ffi = require("ffi")
 ffi.cdef[[void _exit(int status);]]
-ui:nextTick(function()
+local function trace(stage)
+    local log = io.open("/mnt/ext1/applications/launcher-poc/recovery.log", "a")
+    if log then
+        log:write(stage, "\n")
+        log:close()
+    end
+end
+local armed = false
+device.notifyBookState = function(_, _, document)
+    if armed or not document then return end
+    if document.file ~= home .. "/Trial.txt" then
+        trace("other-document")
+        return
+    end
+    armed = true
+    trace("sample-open")
     ui:scheduleIn(5, function()
         local reader = require("apps/reader/readerui").instance
-        if reader and reader.document and reader.document.file == home .. "/Trial.txt"
-            and require("ffi/inkview").IsTaskActive() ~= 0 then
+        if not reader or reader.document ~= document or document.file ~= home .. "/Trial.txt" then
+            trace("document-changed")
+        elseif require("ffi/inkview").IsTaskActive() == 0 then
+            trace("inactive")
+        else
             assert(io.open(home .. "/armed", "w")):close()
+            trace("exiting")
             ffi.C._exit(137)
         end
     end)
-end)
+end
+trace("patch-ready")
 LUA
 rc=0
 ./reader.lua "$work/Trial.txt" > run.log 2>&1 || rc=$?

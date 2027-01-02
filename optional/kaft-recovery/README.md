@@ -20,6 +20,9 @@ Verify that both paths below are absent. Copy only the shortcut and eject.
   checks the active task and sample path before calling process-local
   `_exit(137)`. It never sends a signal to another process.
 - `applications/launcher-poc/recovery.log` blocks a second run.
+  `patch-ready` confirms the hook loaded. `sample-open` starts the five-second
+  timer after Kaft reports the sample. `other-document`, `document-changed`
+  and `inactive` explain why the test skipped the exit.
   `reader-active` means the regular reader was running. Only `trial-exit`
   confirms the armed exit. The result cannot establish which task appeared
   next or whether it accepted input.
