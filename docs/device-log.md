@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**USB handoff update installed.** Verified firmware, matching Home wrapper, disabled legacy autostart and absent startup guards and probe tickets. Backed up and verified only `applications/Launcher.app` and `applications/sync.app` in private PB740-usb-sync-20270102-eelxsmih. Restore both from that backup with sync stopped to undo.
+
+Installed [0037](adr/0037-sync-ownership.md) from 2e5439f via temporary files with suffix `.usb-new`. Removed the two generated AppleDouble entries after checking their signatures. Verified bytes and executable access for Launcher (SHA-256 454ab22bf5c2a93f3baee6497253c48bf4105cc9540eb13b00b94afa0e8d3cbe) and sync (e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5). Verified unchanged wrapper and ejected. Pairing and books unchanged. Pending idle PC connection, then isolated cancellation under load. USB events reach the persistent log on the next Home launch.
+
 **Bounded stall on PB740.** The owner saw the completion message and a responsive interface. The same process logged a 15.001 s pause and the two-second InkView timer callback at +15.069 s, 68 ms after the pause. USB was absent at all three samples. No restart occurred during the pause.
 
 Verified the installed probe, wrapper and consumed ticket. Restored `applications/Launcher.app` from private PB740-stall-probe-20270102-47u81zdc via `applications/Launcher.restore-new`. Removed generated `applications/._Launcher.app` after signature verification. Checked identical bytes, executable access, SHA-256 24f7c254092febc5631cf880c0f2ab4b082abf53b5afd086efe5e210dd4f6ea4 and unchanged wrapper. Left USB mounted. Follow [0036](adr/0036-home-stall-probe.md) to repeat.
