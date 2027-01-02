@@ -2,6 +2,8 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Follow-up trace for the Wi-Fi trial.** The worker started with Wi-Fi off, reported network readiness after 8.18 s and observed a partial file. At uptime 170.69 s it stopped due to timeout, 9.08 s after observing the file. The receiver wait completed at 171.72 s before the logged USB background and exit events. The worker reported restore=yes result=timeout at 173.77 s. Launcher confirmed lock release. This confirms a Wi-Fi shutdown request without a final radio reading. USB cancellation during active transfer remains unverified. The regular worker still matched the overlay on remount.
+
 **PC connection during Wi-Fi transfer.** The owner connected USB while Launcher displayed the receiving status. After restarting the expired test sender, the Mac logged a peer connection at 09:28:05 CET and EOF at 09:28:17. The container reported 1.23 MB of outgoing traffic. PB740 mounted. Receiver exit, lock release and Wi-Fi restoration still need the RAM trace after Home restarts. The sample was in RAM.
 
 Verified firmware, wrapper, Launcher and test worker. Saved the outgoing `applications/sync.app` in private PB740-usb-wifi-end-20270102-ubm2e6tg. Restored regular sync from PB740-usb-wifi-20270102-uj5emqb3 via `applications/sync.restore-new`. Removed generated AppleDouble after signature verification. Verified executable access, identical bytes to the overlay and SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Ejected. Removed both test containers and private build directories. To repeat, generate a fresh pair per [0039](adr/0039-usb-wifi.md).
