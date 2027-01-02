@@ -11,3 +11,9 @@ Restore the regular worker, verify its bytes and remove the disposable container
 ## PB740 timing result
 
 The sender expired during peer wait. After it restarted, the receiver reached a partial file with only 9.08 seconds remaining before timeout. The stop reason was timeout before the USB events. For a repeat, start a fresh sender and give the transfer a separate monotonic deadline from the first partial file. Require a USB cancellation marker while the receiver is active. The receiving label alone can remain visible during cleanup.
+
+## Repeat with independent deadlines
+
+Allow 150 seconds for peer wait, then another 150 seconds from the first observed partial file. Use /proc/uptime to avoid clock adjustments when Wi-Fi comes online. A completed file can end the test earlier. Log USB during transfer only when the receiver is alive, the partial file exists and a USB marker is present. Log timeout with the current phase. This affects the probe only.
+
+The ARM check advances the simulated clock to 149 seconds before the partial file appears and to 151 seconds after it appears. Require continued file growth, explicit USB cancellation, process exit and lock release. Repeat with the real clock and Wi-Fi initially on.

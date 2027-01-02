@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Repeat Wi-Fi probe installed.** The previous ARM worker timed out after a simulated 149-second wait and two seconds of transfer. The [revised probe](adr/0039-usb-wifi.md) continued receiving past that point. Both simulated and real clock runs logged USB during transfer, cancelled, reaped the receiver and released the lock. Hardware confirmation pending.
+
+Verified firmware, wrapper, Launcher, regular worker and Syncthing executable. Saved and verified `applications/sync.app` in private PB740-usb-repeat-20270102-aggjuis7. Restore that file for normal sync and verify SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Installed via `applications/sync.repeat-new`, removed generated AppleDouble after signature verification, verified executable access and identical bytes with SHA-256 13d46996f14491d35beb500c530ef251d5495113f4926f9aeae03416d7a5caed. Ejected.
+
 **Follow-up trace for the Wi-Fi trial.** The worker started with Wi-Fi off, reported network readiness after 8.18 s and observed a partial file. At uptime 170.69 s it stopped due to timeout, 9.08 s after observing the file. The receiver wait completed at 171.72 s before the logged USB background and exit events. The worker reported restore=yes result=timeout at 173.77 s. Launcher confirmed lock release. This confirms a Wi-Fi shutdown request without a final radio reading. USB cancellation during active transfer remains unverified. The regular worker still matched the overlay on remount.
 
 **PC connection during Wi-Fi transfer.** The owner connected USB while Launcher displayed the receiving status. After restarting the expired test sender, the Mac logged a peer connection at 09:28:05 CET and EOF at 09:28:17. The container reported 1.23 MB of outgoing traffic. PB740 mounted. Receiver exit, lock release and Wi-Fi restoration still need the RAM trace after Home restarts. The sample was in RAM.

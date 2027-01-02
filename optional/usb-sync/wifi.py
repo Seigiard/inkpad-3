@@ -82,18 +82,28 @@ source = source.replace('    stop_owned "$daemon"', '''    trace "stop $result"
     stop_owned "$daemon"
     trace "receiver waited $result"
     if [ "$created" = yes ]; then cd /tmp && rm -rf "$lab"; fi''')
-source = source[:source.index("activity=$start")] + """trace "receiver started"
-seen=no
+source = source[:source.index("start=$(date +%s)", source.index("daemon=$!"))] + """phase=waiting
+read -r stamp rest </proc/uptime || finish failed
+deadline=$((${stamp%%.*} + 150))
+trace "receiver started"
+partial=$lab/in/.syncthing.sample.bin.tmp
 while :; do
-    check_stop
     kill -0 "$daemon" 2>/dev/null || finish failed
-    if [ "$seen" = no ] && [ -f "$lab/in/.syncthing.sample.bin.tmp" ]; then
-        seen=yes
+    if [ -f "$lab/in/sample.bin" ]; then trace "completed before USB"; finish cancelled; fi
+    read -r stamp rest </proc/uptime || finish failed
+    now=${stamp%%.*}
+    if [ "$phase" = waiting ] && [ -f "$partial" ]; then
+        phase=transfer
+        deadline=$((now + 150))
         trace "partial file present"
         report transfer
     fi
-    if [ -f "$lab/in/sample.bin" ]; then trace "completed before USB"; finish cancelled; fi
-    [ $(($(date +%s)-start)) -lt 150 ] || finish timeout
+    if [ -f "$base.export" ] || [ -f "$usb" ]; then
+        if [ -f "$partial" ]; then trace "USB during transfer"; else trace "USB without partial file"; fi
+        finish cancelled
+    fi
+    check_stop
+    if [ "$now" -ge "$deadline" ]; then trace "timeout during $phase"; finish timeout; fi
     sleep 1
 done
 """
