@@ -741,7 +741,7 @@ pairing remain unchanged.
 On the Mac, simulated ten outcomes, navigation and cancellation. Ran the worker
 with local stand-ins for the network agent and daemon. Confirm a real transfer
 and Wi-Fi shutdown on the reader.
-[Rollback](recovery.md#replace-the-sync-plugin) ·
+[Rollback](recovery.md#restore-the-kaft-sync-plugin) ·
 [ADR 0005](adr/0005-native-sync.md).
 
 **Shortcut icon.** The owner saw a broken icon and confirmed that Kaft opened.

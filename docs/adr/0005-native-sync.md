@@ -19,7 +19,7 @@ deletions. The screen does not claim a percentage or a verified match with the
 peer. The network agent may show firmware prompts if no network is saved.
 
 To revert, restore the previous plugin as described in
-[recovery](../recovery.md#replace-the-sync-plugin).
+[recovery](../recovery.md#restore-the-kaft-sync-plugin).
 
 [ADR 0013](0013-launcher-sync.md) moves synchronization to the launcher and
 removes the Kaft plugin.
