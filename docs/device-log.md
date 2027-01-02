@@ -2,6 +2,8 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Crash loop guard, normal operation.** The owner confirmed reboot, Kaft, Home and USB reconnection. The saved trace shows a Kaft request, return to Launcher, PC-link exit and subsequent task manager detection. The Mac mounted the reader again. Neither failure message nor a pending or disabled guard was present. Verified both installed hashes and ejected without changing device files. Two consecutive crashes remain simulation-only.
+
 **Crash loop guard installed.** Verified firmware, previous executable and wrapper hashes, disabled legacy startup and absence of pending, disabled or probe markers for Launcher. Backed up and verified both files and existing wrapper metadata under private PB740-home-loop-20270102-789_jljw. Installed [0035](adr/0035-home-crash-loop.md) from c630281. Staged `applications/Launcher.loop-new` and `system/bin/bookshelf.loop-new`, then replaced `applications/Launcher.app` before `system/bin/bookshelf.app`. Removed generated `applications/._Launcher.app` after AppleDouble signature verification. Existing `system/bin/._bookshelf.app` stayed identical.
 
 Verified executable access, identical bytes and SHA-256 for Launcher (24f7c254092febc5631cf880c0f2ab4b082abf53b5afd086efe5e210dd4f6ea4) and wrapper (d2505c95f9fdfafe693681ee79bcf0d57a8f9d9988b445de350a5d06aa482676). Ejected. Restore the saved wrapper first and Launcher second to revert. ARM simulation covered repeated failures and USB exits. Boot, Home, repeated PC links and fallback still need hardware confirmation on this build.
