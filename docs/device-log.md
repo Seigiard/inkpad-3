@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Restored normal sync after the loopback test.** The trace showed lo=0x8 and both peers reported no-address. USB cancellation started at uptime 593.28 s. The receiver wait completed at 594.30 s. There was no sender wait or lock release record. The Mac mounted the volume. This confirms cancellation during peer wait only. See [0038](adr/0038-usb-loopback.md).
+
+Verified firmware, wrapper, Launcher and diagnostic bytes. Saved and verified the outgoing `applications/sync.app` under private PB740-usb-end-20270102-wg108zde for diagnostic rollback. Restored the regular worker from PB740-usb-test-20270102-el3ky62s via `applications/sync.restore-new`. Removed the generated AppleDouble entry after signature verification. Verified executable access, identical bytes to the overlay and SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Kept Launcher and USB mount unchanged. Active transfer cancellation remains unverified.
+
 **USB test timeout diagnostics installed.** The owner saw the waiting state followed by a misleading 30-minute message. The test allows 90 seconds after spawning the receiver. The latest RAM trace was unavailable at mount. The previous generation error predates the offline profiles. No current connection failure cause established.
 
 Verified firmware, wrapper and prior hashes. Saved verified copies of `applications/Launcher.app` and `applications/sync.app` under private PB740-usb-timeout-20270102-8z13xm23. Restore both for the previous probe or restore only the original worker from PB740-usb-test-20270102-el3ky62s for normal sync. Installed the duration-neutral Launcher and [0038](adr/0038-usb-loopback.md) diagnostic via suffix .timeout-new. Removed two generated AppleDouble entries after signature checks. Verified executable access, identical bytes and SHA-256 078f344ebace71669c9d5be7bbb4175a0d31a9847fc31e229ae54c6198058fda and aff1cef8f698a8b61330d7f1014ccf5cc5980f163a93649d4763384f8c9e4b12 respectively. Ejected. ARM simulation showed connected peers and cancellation. Hardware connection and cancellation remain pending.

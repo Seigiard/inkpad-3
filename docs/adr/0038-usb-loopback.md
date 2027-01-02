@@ -15,3 +15,7 @@ The device returned exit code 1 from Syncthing generate for the sender before ei
 ## Distinguish probe timeout from production timeout
 
 Launcher displays a duration-neutral timeout because the test allows 90 seconds and the regular worker allows 30 minutes. The test clock starts after the receiver spawns. Sample loopback flags and classify each peer's log after ten seconds and when a partial file appears. On timeout, record elapsed seconds, partial file observation and peer categories if no USB cancellation marker exists. Missing log patterns are inconclusive. Keep peer IDs and raw logs private.
+
+## PB740 result
+
+On firmware U740.6.8.4473 both peers reported no-address. The loopback flags were 0x8 (IFF_LOOPBACK without IFF_UP). The probe never observed a partial file. USB triggered cancellation during peer wait. The trace confirmed the receiver wait but ended before confirmation of sender exit or lock release. Do not repeat this test under the same network conditions. A transfer test needs a working route between disposable peers.
