@@ -2,6 +2,22 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Kaft exit timer retry.** The owner saw no automatic exit.
+`applications/launcher-poc/recovery.log` contained only `started`.
+The original timer missed a delayed book open in ARM simulation. The
+device cause is unknown. The updated trial waits for the sample document
+and logs progress. ARM simulation covered late opening, a different file,
+a replaced document and an inactive task. Physical recovery remains open.
+
+Verified firmware, wrapper, Launcher and previous shortcut. Backed up and
+verified `applications/KaftRecovery.app` and the result under private
+PB740-kaft-timer-20270102-oo4f2lhz. Restore both to revert. Installed
+c599f68 via `applications/KaftRecovery.timer-new`. Removed verified
+AppleDouble `applications/._KaftRecovery.app` and the saved result to allow
+one retry. Verified executable access, identical bytes and SHA-256
+d5533ee0c347e31222b666406878ea8de91d94964d38eb004a77650668737788.
+Ejected.
+
 **Isolated Kaft exit trial staged.** Verified firmware, Home wrapper,
 Launcher hash and Kaft resources. Installed only
 `applications/KaftRecovery.app` from 3223ca3 for the
