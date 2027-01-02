@@ -12,7 +12,7 @@ Installed via `applications/Launcher.desktop-new`. Removed generated
 executable access, identical bytes and SHA-256
 7345445cfdb489a195ee1e2bcae511b1bfbb4f54510385872d99d9aaaf525939.
 Ejected. ARM simulation passed cancellation and both desktop choices.
-The dialog and power menu still need a panel check on this build.
+The owner confirmed that the desktop dialog and power menu work on PB740.
 
 **Restored the original power menu.** Rebuilt 3a64b7d and matched the
 pre-experiment backup byte for byte. Verified firmware, wrapper, startup
