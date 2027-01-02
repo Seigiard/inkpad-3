@@ -14,6 +14,9 @@ This document describes intended behavior. See the
 
 ## Next steps
 
+**Kaft performance.** Follow [0049](../adr/0049-kaft-performance.md) for
+book selection, cover updates, light sliders and background measurements.
+
 **Panel checks during normal use.** In both themes, watch for missed taps
 near control edges and stale digits when changing brightness from 100% to 5%.
 
