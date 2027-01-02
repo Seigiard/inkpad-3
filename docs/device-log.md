@@ -2,6 +2,17 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**SMARTlight readback trial.** The owner saw 37% after enabling automatic
+warmth and 10% after disabling it. Installed 1e3b50c for
+[0048](adr/0048-smartlight-readback.md). Verified firmware, wrapper,
+startup markers and prior Launcher. Saved and verified only
+`applications/Launcher.app` under private PB740-warm-20270102-r_eq4mlx.
+Restore it to revert. Used `applications/Launcher.warm-new` and removed
+generated `applications/._Launcher.app` after signature verification.
+Verified executable access, identical bytes and SHA-256
+1c60035b27aa43b19eaeb04ef49a5952fd04999ad5e1337484ca5fa6936d2755.
+Ejected. Delayed readback passed in ARM simulation. Panel check pending.
+
 **Frontlight redraw trial.** Installed 3f9f091 after verifying firmware,
 Home wrapper, startup markers and previous Launcher. Saved and verified
 only `applications/Launcher.app` under private PB740-slider-20270102-_o_of7ty.
