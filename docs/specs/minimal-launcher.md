@@ -14,19 +14,24 @@ This document describes intended behavior. See the
 
 ## Next steps
 
-1. Add the temporary desktop handoff and check the existing permanent return.
-   Preserve the firmware startup preference in both cases.
-2. Check Kaft task reuse and recovery with a temporary process sampler.
-   Open Kaft from a stopped state, return Home and reopen it several times.
-   Compare PID and process start time, check for overlapping reader processes
-   and verify page turns. Test unexpected exit separately with a disposable
-   book and isolated settings. Verify Home, a fresh launch and USB.
-3. Revisit failure controls only if the existing retry or chooser proves
-   inadequate in these checks.
+1. **Kaft task reuse and recovery.** Adapt the [temporary process sampler](../../optional/memory/README.md)
+   to sample around each launch. Compare PID and start tick after a cold start,
+   a double tap and repeated Home returns. Check for overlapping instances and
+   verify page turns. With isolated settings and a disposable book, simulate
+   an unexpected exit. Check Home, relaunch and USB. Change the retry or
+   chooser only if this test exposes a problem.
+2. **USB during sync.** [The RAM transfer](../adr/0039-usb-wifi.md) confirmed
+   cancellation. With disposable data, check whether writes stop before PC
+   access, the lock clears and Wi-Fi returns to its initial state. Cover ask,
+   charge only and PC link from Launcher, Kaft and active sync. Verify a
+   complete file by content after a normal transfer.
+3. **Timing and panel checks.** Run the [four timing measurements](#performance-and-scope)
+   five times each. Verify visible readiness with an early tap. Check both
+   themes, touch boundaries and stale digits after changing brightness from
+   100% to 5%.
 
-[ADR 0036](../adr/0036-home-stall-probe.md) measured a deliberate pause.
-The cause of the earlier unresponsive Home incident is unknown. Revisit a
-watchdog only with evidence of a persistent Launcher stall during normal use.
+Use the [acceptance matrix](#acceptance-on-pb740) for regression testing.
+The [device log](../device-log.md) records results in reverse chronological order.
 
 ## One screen
 
@@ -179,8 +184,8 @@ return to the minimal launcher.
 
 ### Deployment gates
 
-Start with the [standalone proof of concept](launcher-poc.md). It covers the
-first owner trial within stage 1.
+These are rollout criteria. The [standalone trial](launcher-poc.md) preceded
+the current persistent Home installation.
 
 1. Run as a normal application first. Verify all controls, reader switching and
    USB. Keep stock Home available.
@@ -217,7 +222,7 @@ sync on charge from the MVP.
 | Scenario | Evidence required |
 | --- | --- |
 | First boot offline | One screen fits. The primary action responds. Record the four timing measurements separately. |
-| Change Kaft to KOReader and back | The selected app becomes visible and accepts input. Selection survives reboot. File associations and pairing stay unchanged. |
+| Switch readers when a second reader is installed | The selected app becomes visible and accepts input. Selection survives reboot. File associations and pairing stay unchanged. |
 | Missing reader or repeated taps | One launch at most. A failed launch leaves a usable chooser and controls. |
 | Light and power | Manual brightness, warmth and automatic mode survive switching apps. Sleep and wake preserve the foreground task. |
 | Sync with Wi-Fi initially on and off | Verify a real received file, cancellation, unreachable peers and duplicate requests. Check the final radio state in each case. |

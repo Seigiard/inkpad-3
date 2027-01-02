@@ -1,7 +1,10 @@
 # Launcher proof of concept on InkPad 3
 
-**Local Zig build · 2027-01-01 · PB740 · U740.6.8.4473 · No hardware results
-yet**
+Historical standalone trial · 2027-01-01 · PB740 · U740.6.8.4473
+
+Launcher now runs as Home. Use the [current plan](minimal-launcher.md#next-steps)
+for remaining checks and the [device log](../device-log.md) for hardware results.
+The instructions below describe the original trial.
 
 Would you use this screen every day to open a reader and adjust the light? Try
 it as a normal PocketBook application before deciding whether to replace Home.

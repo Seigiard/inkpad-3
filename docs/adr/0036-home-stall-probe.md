@@ -44,3 +44,6 @@ The owner saw the completion message and confirmed input worked. The firmware
 did not restart Launcher during this interval. A hard InkView timer cannot
 reliably recover this blocked handler while it is stalled. The experiment does
 not establish how firmware treats longer stalls.
+
+Revisit a watchdog only if normal use reveals a persistent Launcher stall.
+The earlier unresponsive Home incident has no confirmed cause.

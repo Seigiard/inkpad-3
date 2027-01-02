@@ -1,6 +1,6 @@
 # 0040 Keep Wi-Fi queries off the Launcher event loop
 
-2027-01-02. Experimental on PB740. Amends [0012](0012-wifi.md).
+2027-01-02. Verified on PB740. Amends [0012](0012-wifi.md).
 
 The pinned InkView library runs netagent net info through a pipe in NetInfo.
 Waiting for output can stall input and USB handling. A switch command that
@@ -20,9 +20,8 @@ cleanup until it returns.
 
 Run ./launcher/build.sh and sh launcher/test-wifi.sh with Docker. The ARM
 simulation covers stalled queries, cancellation on hide, return with closed
-standard streams and a switch that ignores SIGTERM. On hardware, check the
-network name after returning from Kaft, toggle Wi-Fi twice and start sync
-with Wi-Fi off. Hardware verification is pending.
+standard streams and a switch that ignores SIGTERM. The owner confirmed Wi-Fi toggling,
+the network name after returning from Kaft and sync startup with Wi-Fi off.
 
 Restore the previous Launcher executable to reverse this change. No firmware
 settings or saved networks change during installation.

@@ -1,6 +1,6 @@
 # 0045 Hand off Home before InkView terminates the process
 
-2027-01-02. Local ARM trial. Amends [0043](0043-stock-handoff.md).
+2027-01-02. Both handoffs verified on PB740 after this change. Amends [0043](0043-stock-handoff.md).
 
 The owner reported a return to Launcher after the stock desktop overlay.
 The mounted PB740 log contained a temporary selection and a later Launcher

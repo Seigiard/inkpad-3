@@ -1,6 +1,6 @@
 # 0037 Serialize sync ownership during USB handoff
 
-2027-01-02. Local implementation, pending PB740 verification. Amends
+2027-01-02. Partial PB740 verification. See [0039](0039-usb-wifi.md). Amends
 [0013](0013-launcher-sync.md), [0021](0021-early-usb.md) and
 [0027](0027-event-usb.md).
 

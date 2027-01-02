@@ -1,8 +1,11 @@
 # Maintaining this InkPad 3
 
-This public repository tracks a physical PocketBook PB740. Kaft and KOReader
-share books. They have separate launchers and settings. The staging tree is
-reproducible. The reader also contains private, mutable data.
+This public repository tracks a PocketBook PB740. Launcher owns Home.
+Kaft is the only installed third-party reader. Keep personal data private.
+
+For remaining work, use [Next steps](docs/specs/minimal-launcher.md#next-steps).
+Check newer entries in the [device log](docs/device-log.md) before treating
+a trial or a pending ADR check as open.
 
 - Run `mise run check` before finishing. All checks must pass.
 - Regenerate files under `build/` with the build scripts. Never edit them by hand.

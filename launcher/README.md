@@ -1,8 +1,7 @@
-# Standalone InkPad 3 launcher
+# InkPad 3 launcher
 
-Local prototype for PB740 U740.6.8.4473 in portrait, 1404 × 1872. See the
-[walkthrough](../docs/specs/launcher-poc.md) and
-[decision](../docs/adr/0010-launcher-poc.md). Hardware behavior is unverified.
+PB740 U740.6.8.4473, portrait, 1404 × 1872. See the [current plan](../docs/specs/minimal-launcher.md#next-steps),
+[hardware results](../docs/device-log.md) and [original standalone trial](../docs/specs/launcher-poc.md).
 
 ## Build on macOS
 

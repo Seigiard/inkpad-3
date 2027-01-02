@@ -1,6 +1,6 @@
 # 0044 Re-enable Launcher from PocketBook Applications
 
-2027-01-02. Local ARM trial. Extends [0043](0043-stock-handoff.md).
+2027-01-02. Reactivation verified on PB740. Extends [0043](0043-stock-handoff.md).
 
 A permanent manual return to PocketBook previously required a computer to
 undo. Use the existing Launcher entry in Applications. A separate shortcut

@@ -1,7 +1,7 @@
 # 0043 Switch to PocketBook for one boot or permanently
 
-2027-01-02. ARM simulation only. Amends [0020](0020-persistent-home.md)
-and [0030](0030-power-overlay.md). PB740 verification is pending.
+2027-01-02. Both modes verified on PB740. Amends [0020](0020-persistent-home.md)
+and [0030](0030-power-overlay.md).
 
 The old return path always disabled Launcher and requested a reboot.
 Use a native submenu on persistent Home. A temporary choice creates
@@ -18,12 +18,10 @@ second desktop in parallel. On USB storage entry or PC exit, defer startup
 to the next Home request. If exec fails, remove the new marker and retry
 through the wrapper. An error after a successful exec is outside this guard.
 
-The ARM tests exercise the real marker and exec code with a stand-in stock
-desktop. Firmware task registration, sleep, USB and post-exec behavior still
-need hardware checks. First cancel permanent selection. Then try temporary
-selection, Home, sleep, wake, USB and a cold boot. Check that the selected
-reader and firmware startup preference survive. Test permanent selection
-last and check two cold boots.
+The owner confirmed that temporary selection restored Launcher on reboot,
+permanent selection kept PocketBook after reboot and reactivation restored
+Launcher. See the [device log](../device-log.md). These observations do not
+cover every sleep, USB or repeated cold boot combination.
 
 Back up both files before installation. Install launcher/home.sh as
 `system/bin/bookshelf.app` before updating `applications/Launcher.app`.

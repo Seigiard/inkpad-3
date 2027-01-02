@@ -1,6 +1,6 @@
 # 0041 Bind a sync gesture to the displayed action
 
-2027-01-02. Local implementation, pending PB740 verification. Extends
+2027-01-02. See [0042](0042-sync-diagnostics.md) for PB740 session results. Extends
 [0029](0029-launcher-state.md) and [0037](0037-sync-ownership.md).
 
 A transfer can finish between touch down and release. A generic toggle based
