@@ -11,7 +11,8 @@ Restore it to revert. Used `applications/Launcher.warm-new` and removed
 generated `applications/._Launcher.app` after signature verification.
 Verified executable access, identical bytes and SHA-256
 1c60035b27aa43b19eaeb04ef49a5952fd04999ad5e1337484ca5fa6936d2755.
-Ejected. Delayed readback passed in ARM simulation. Panel check pending.
+Ejected. Delayed readback passed in ARM simulation. The owner confirmed
+that warmth updates correctly when toggling the schedule on PB740.
 
 **Frontlight redraw trial.** Installed 3f9f091 after verifying firmware,
 Home wrapper, startup markers and previous Launcher. Saved and verified

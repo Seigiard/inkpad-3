@@ -1,6 +1,6 @@
 # Refresh SMARTlight state after a schedule change
 
-2027-01-02. Local ARM verification. Extends [0011](0011-screen-light.md).
+2027-01-02. Verified on PB740. Extends [0011](0011-screen-light.md).
 
 On PB740 the control locked at 37% and showed 10% only after the next tap.
 The firmware can expose the mode and temperature at different times. One
@@ -13,5 +13,5 @@ export or exit. Each sample updates the shared light state. Only changed
 values trigger a redraw. Keep the device's actual value when manual control
 resumes. Do not write an inferred temperature or run a permanent poll.
 
-ARM simulation covered delayed temperature changes in both themes. Verify
-the timing on PB740. Restore the previous Launcher to revert.
+ARM simulation covered delayed temperature changes in both themes. The owner
+confirmed the fix on PB740. Restore the previous Launcher to revert.
