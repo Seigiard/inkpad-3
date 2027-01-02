@@ -2,6 +2,12 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Desktop switching verified by the owner on 3a64b7d.** Temporary stock
+Home returned to Launcher on reboot. Permanent stock Home survived reboot.
+Opening Launcher from PocketBook Applications and confirming reactivation
+restored Launcher after reboot. These results cover the previous menu flow.
+The single dialog in 3be0ad1 still needs a panel check.
+
 **Stock desktop retry.** The owner saw the overlay disappear and Launcher
 respond again. Verified firmware, matching Home wrapper, previous executable,
 delayed startup disabled, openlastbook=1 and no pending or disabled marker.
