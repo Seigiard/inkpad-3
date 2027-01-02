@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Repeat transfer reached PC mount.** The owner connected the cable during the receiving status. The sender recorded connection at 09:40:25 and EOF at 09:40:55 CET. PB740 mounted. The persistent log ended at the prior Home startup. Cancellation cause, receiver exit and lock release await the next Home trace.
+
+Verified firmware, wrapper, Launcher and outgoing probe. Saved the probe from `applications/sync.app` to private PB740-usb-repeat-end-20270102-wb2t1gbi. Restored regular sync from PB740-usb-repeat-20270102-aggjuis7 via `applications/sync.restore-new`. Removed generated AppleDouble after signature verification. Verified executable access, identical bytes to the overlay and SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Ejected. Removed the test sender and disposable build directory. Use [0039](adr/0039-usb-wifi.md) to create a fresh pair for any repeat.
+
 **Repeat Wi-Fi probe installed.** The previous ARM worker timed out after a simulated 149-second wait and two seconds of transfer. The [revised probe](adr/0039-usb-wifi.md) continued receiving past that point. Both simulated and real clock runs logged USB during transfer, cancelled, reaped the receiver and released the lock. Hardware confirmation pending.
 
 Verified firmware, wrapper, Launcher, regular worker and Syncthing executable. Saved and verified `applications/sync.app` in private PB740-usb-repeat-20270102-aggjuis7. Restore that file for normal sync and verify SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Installed via `applications/sync.repeat-new`, removed generated AppleDouble after signature verification, verified executable access and identical bytes with SHA-256 13d46996f14491d35beb500c530ef251d5495113f4926f9aeae03416d7a5caed. Ejected.
