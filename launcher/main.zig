@@ -287,6 +287,8 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             footer.close();
             view.close();
             home.cleanExit();
+            // InkView may terminate the process as soon as EVT_EXIT returns.
+            if (!state.closing) home.finishHandoff();
         },
         else => {},
     }

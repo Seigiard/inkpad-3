@@ -25,8 +25,23 @@ pub fn enable() bool {
 }
 
 pub fn selectStock(mode: Stock) bool {
-    if (!persistent or checking or handoff != null or ink.usbConnected() != 0) return false;
-    if (!mode.prepare()) return false;
+    if (!persistent) return false;
+    if (ink.usbConnected() != 0) {
+        trace("stock blocked by USB state");
+        return false;
+    }
+    if (checking or handoff != null) {
+        log(if (checking) "stock blocked during startup" else "stock already requested");
+        return false;
+    }
+    mode.prepare() catch |err| {
+        log(switch (err) {
+            error.MissingDesktop => "stock executable unavailable",
+            error.CreateMarker => "stock marker creation failed",
+            error.CloseMarker => "stock marker close failed",
+        });
+        return false;
+    };
     handoff = mode;
     trace(if (mode == .temporary) "stock until reboot" else "stock selected");
     saveTrace();
@@ -34,7 +49,10 @@ pub fn selectStock(mode: Stock) bool {
 }
 
 pub fn finishHandoff() void {
-    if (handoff) |mode| mode.replace();
+    const mode = handoff orelse return;
+    handoff = null;
+    trace("stock exec");
+    mode.replace();
 }
 
 pub const probe = @hasDecl(iv, "INKPAD_HOME_PROBE");

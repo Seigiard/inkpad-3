@@ -14,15 +14,14 @@ pub const Mode = enum {
         };
     }
 
-    pub fn prepare(self: Mode) bool {
-        if (iv.access(desktop, iv.X_OK) != 0) return false;
-        const file = iv.fopen(self.marker(), "wx") orelse return false;
+    pub fn prepare(self: Mode) error{ MissingDesktop, CreateMarker, CloseMarker }!void {
+        if (iv.access(desktop, iv.X_OK) != 0) return error.MissingDesktop;
+        const file = iv.fopen(self.marker(), "wx") orelse return error.CreateMarker;
         if (iv.fclose(file) != 0) {
             self.undo();
-            return false;
+            return error.CloseMarker;
         }
         if (self == .permanent) linux.sync();
-        return true;
     }
 
     fn undo(self: Mode) void {
