@@ -75,7 +75,7 @@ pub const Effect = union(enum) {
     save_theme,
     save_reader: App,
     toggle_wifi,
-    sync,
+    stop_sync: c_int,
     apps,
     settings,
     panel,
@@ -86,6 +86,13 @@ pub const Effect = union(enum) {
     launch: Target,
     change_power: Power,
 };
+fn syncEffect(session: ?sync.Status) Effect {
+    const current = session orelse return .none;
+    if (!current.running()) return .start_sync;
+    if (current.phase == .stopping or current.pid <= 1) return .none;
+    return .{ .stop_sync = current.pid };
+}
+
 pub const State = struct {
     visible: bool = false,
     closing: bool = false,
@@ -163,6 +170,9 @@ pub const State = struct {
             .minute => |header| self.header = header,
             .light => |light| self.observe(light),
             .observed => |data| {
+                if (self.input.held == .sync and !std.meta.eql(syncEffect(self.session), syncEffect(data.session))) {
+                    self.input.held = null;
+                }
                 self.network = data.network;
                 self.session = data.session;
             },
@@ -187,7 +197,7 @@ pub const State = struct {
                         self.night = !self.night;
                         break :blk .save_theme;
                     },
-                    .sync => if (self.session != null) .sync else .none,
+                    .sync => syncEffect(self.session),
                     .wifi => .toggle_wifi,
                     .apps => .apps,
                     .settings => .settings,
@@ -390,4 +400,38 @@ test "a shortcut starts sync only on an interactive desktop" {
     try std.testing.expect(state.reduce(.start_sync) == .start_sync);
     _ = state.reduce(.usb);
     try std.testing.expect(state.reduce(.start_sync) == .none);
+}
+
+test "releasing Stop after completion cannot start a new sync" {
+    // #given
+    var state: State = .{ .session = .{ .phase = .transfer, .pid = 42 } };
+    show(&state);
+    _ = state.reduce(.{ .down = .{ .x = 900, .y = 1500 } });
+    // #when
+    _ = state.reduce(.{ .observed = .{ .network = .{}, .session = .{ .phase = .done, .pid = 42 } } });
+    // #then
+    try std.testing.expect(state.reduce(.{ .up = .{ .x = 900, .y = 1500 } }) == .none);
+}
+
+test "a pending touch cannot stop a replacement sync worker" {
+    // #given
+    var state: State = .{ .session = .{ .phase = .transfer, .pid = 42 } };
+    show(&state);
+    _ = state.reduce(.{ .down = .{ .x = 900, .y = 1500 } });
+    // #when
+    _ = state.reduce(.{ .observed = .{ .network = .{}, .session = .{ .phase = .starting, .pid = 43 } } });
+    // #then
+    try std.testing.expect(state.reduce(.{ .up = .{ .x = 900, .y = 1500 } }) == .none);
+}
+
+test "Stop remains valid when the same worker starts transferring" {
+    // #given
+    var state: State = .{ .session = .{ .phase = .peer, .pid = 42 } };
+    show(&state);
+    _ = state.reduce(.{ .down = .{ .x = 900, .y = 1500 } });
+    // #when
+    _ = state.reduce(.{ .observed = .{ .network = .{}, .session = .{ .phase = .transfer, .pid = 42 } } });
+    // #then
+    const effect = state.reduce(.{ .up = .{ .x = 900, .y = 1500 } });
+    try std.testing.expectEqual(Effect{ .stop_sync = 42 }, effect);
 }

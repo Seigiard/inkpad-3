@@ -86,8 +86,12 @@ fn perform(effect: model.Effect) void {
                 },
             }
         },
-        .sync, .start_sync => {
-            if (effect == .sync) sync.tap() else sync.start();
+        .start_sync => {
+            sync.start();
+            pollNetwork(null);
+        },
+        .stop_sync => |pid| {
+            sync.stopSession(pid);
             pollNetwork(null);
         },
         .toggle_wifi => {

@@ -176,14 +176,9 @@ pub fn manualWifi() void {
     }
 }
 
-pub fn tap() void {
-    const was_running = status.running();
+pub fn stopSession(pid: c_int) void {
     poll();
-    if (was_running) {
-        stop();
-        return;
-    }
-    start();
+    if (status.pid == pid) stop();
 }
 
 pub fn start() void {
