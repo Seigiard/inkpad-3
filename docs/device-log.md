@@ -2,6 +2,23 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Kaft reuse probe staged.** Verified firmware, Home wrapper, Launcher
+hash and Kaft entry points. Installed the [temporary sampler](../optional/memory/README.md#kaft-reuse-trial)
+from 838d21e. Both destinations and `applications/launcher-poc/kaft.tsv`
+were absent. No existing file needed a backup. Verified executable access,
+byte equality and SHA-256 for both additions.
+
+- `applications/KaftCheck.app`
+  9609d95104bb612853dfbcfa729aa7d51f2881f732b4ae81268721392bd0b306
+- `applications/launcher-poc/memory-probe`
+  5bb1196deb6797639f89e20356735315c78945a503d4846e5e4524718c821bb0
+
+Removed generated `applications/._KaftCheck.app` and
+`applications/launcher-poc/._memory-probe` after signature checks. Ejected.
+ARM Linux recorded 240 samples with zero, one and two simulated readers.
+PB740 task reuse and input await verification. To revert, save the trace
+privately if present and remove the two additions and generated trace.
+
 **Desktop dialog with the original power menu.** Installed 96b9376 for
 [0046](adr/0046-desktop-dialog.md) after the owner reported the old desktop
 menu. Verified firmware, Home wrapper, startup markers and prior hash.
