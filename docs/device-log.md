@@ -2,6 +2,18 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Sync diagnostics trial.** The owner reported no obvious issue during the
+touch trial. The old logs could not establish the number of sessions.
+Verified firmware, Home wrapper, Launcher and previous worker. Saved and
+verified only `applications/sync.app` under private
+PB740-sync-trace-20270102-cuwc34zt. Restore this file to roll back.
+Installed 881af32 via `applications/sync.trace-new` for session and cancellation
+logging per [0042](adr/0042-sync-diagnostics.md). Removed the generated
+`applications/._sync.app` after verifying its AppleDouble signature.
+Verified executable access, identical bytes and SHA-256
+918d02561ad24f409e91573c693038255fa253ff1de1941f8c07ea99d1572e93.
+Ejected. Hardware traces of manual stop and normal completion remain pending.
+
 **Sync touch trial.** Verified firmware, Home wrapper, regular sync worker
 and previous Launcher. Saved and verified only `applications/Launcher.app`
 in private PB740-sync-touch-20270102-nl2e8ryb. Restore this file to roll back.
