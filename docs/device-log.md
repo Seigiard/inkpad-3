@@ -2,6 +2,17 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Wi-Fi trial follow-up.** The owner confirmed Wi-Fi toggling, network name
+after returning from Kaft and sync starting with Wi-Fi off. USB mounted.
+Latest recorded startup took 460 ms. Task manager present. Syncthing databases
+had fresh timestamps. The current RAM trace and final sync result were not
+available on this mount.
+
+Verified firmware, Home wrapper, Launcher and sync worker. Verified AppleDouble
+signature, backed up and removed only `applications/._Launcher.app`. To undo,
+restore it from private PB740-wifi-query-20270102-yvsxh3aw/metadata.
+Rechecked Launcher bytes and executable access. Left USB mounted.
+
 **Wi-Fi responsiveness trial.** Verified firmware, Home wrapper, regular sync
 worker and previous Launcher. Saved and verified only
 `applications/Launcher.app` in private PB740-wifi-query-20270102-yvsxh3aw.
