@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Bounded stall on PB740.** The owner saw the completion message and a responsive interface. The same process logged a 15.001 s pause and the two-second InkView timer callback at +15.069 s, 68 ms after the pause. USB was absent at all three samples. No restart occurred during the pause.
+
+Verified the installed probe, wrapper and consumed ticket. Restored `applications/Launcher.app` from private PB740-stall-probe-20270102-47u81zdc via `applications/Launcher.restore-new`. Removed generated `applications/._Launcher.app` after signature verification. Checked identical bytes, executable access, SHA-256 24f7c254092febc5631cf880c0f2ab4b082abf53b5afd086efe5e210dd4f6ea4 and unchanged wrapper. Left USB mounted. Follow [0036](adr/0036-home-stall-probe.md) to repeat.
+
 **Bounded stall probe installed.** Verified firmware, installed Launcher and wrapper hashes, inactive legacy autostart and absence of guards and crash tickets. Saved and verified `applications/Launcher.app` under private PB740-stall-probe-20270102-47u81zdc. Staged the [0036 diagnostic build](adr/0036-home-stall-probe.md) from 3045956 at `applications/Launcher.stall-new`, replaced the executable and created empty `applications/launcher-poc/probe.stall`. Removed generated `applications/._Launcher.app` and `applications/launcher-poc/._probe.stall` after AppleDouble signature checks. Verified ticket, executable access, identical bytes, SHA-256 90bbf4357aa97658fa7375745b80adbc295571409a595da32d7068eb1b620dfd and unchanged wrapper. Ejected. Restore the saved executable and remove any unused stall ticket to revert. Hardware response and timer delivery are pending.
 
 **Crash loop fallback confirmed on PB740.** Two manual process deaths were 6.042 seconds apart. After the first, the new process entered initialization at +227 ms and passed the frame and manager checks at +330 ms. After the second, the wrapper logged stock fallback. The owner saw PocketBook and rebooted. USB mounted with the empty persistent guard still present, both tickets consumed and no manual disable flag.
