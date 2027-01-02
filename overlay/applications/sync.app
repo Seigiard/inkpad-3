@@ -12,6 +12,7 @@ agent=
 daemon=
 restore=no
 result=failed
+cause=worker
 standalone=yes
 if [ "${1:-}" = --launcher ]; then standalone=no; fi
 
@@ -68,6 +69,12 @@ if ! claim; then
     exit 0
 fi
 
+record_sync() {
+    [ -d /tmp/inkpad-home ] || return 0
+    read -r uptime _ </proc/uptime || return 0
+    printf 'sync uptime=%s worker=%s %s\n' "$uptime" "$$" "$1" 2>/dev/null >>/tmp/inkpad-home/events || :
+}
+
 report() {
     printf '%s %s %s %s\n' "$$" "$1" "$changes" "$(date +%s)" > "$base.$$.new" &&
         mv -f "$base.$$.new" "$base.state"
@@ -122,6 +129,7 @@ cleanup() {
         date +%s > "$base.last.new" && mv -f "$base.last.new" "$base.last"
     fi
     report "$result"
+    record_sync "end cause=$cause result=$result"
     if [ -f "$usb" ] || [ -f "$base.export" ]; then standalone=no; fi
     rm -f "$log" "$usb" "$stop" "$base.$$.keep" "$base.$$.new"
     if [ "$(cat "$base.lock" 2>/dev/null)" = "$identity" ]; then rm -f "$base.lock"; fi
@@ -133,10 +141,20 @@ cleanup() {
     esac
 }
 trap cleanup EXIT
-
+record_sync start
 
 check_stop() {
-    if [ "$cancelled" = yes ] || [ -f "$base.export" ] || [ -f "$usb" ] || [ -f "$stop" ]; then finish cancelled; fi
+    if [ -f "$base.export" ] || [ -f "$usb" ]; then
+        cause=usb
+    elif [ "$cancelled" = yes ]; then
+        cause=signal
+    elif [ -f "$stop" ]; then
+        cause=stop
+        if [ -f "$base.$$.keep" ]; then cause=wifi; fi
+    else
+        return 0
+    fi
+    finish cancelled
 }
 
 check_stop
@@ -160,6 +178,7 @@ report peer
 check_stop
 STMONITORED=yes STNORESTART=1 STNOUPGRADE=1 "$home/syncthing" --home="$home" >"$log" 2>&1 &
 daemon=$!
+record_sync "receiver=$daemon"
 start=$(date +%s)
 activity=$start
 connected=no

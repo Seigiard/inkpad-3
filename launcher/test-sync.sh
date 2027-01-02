@@ -91,4 +91,30 @@ test ! -f "$base.lock"
 ! kill -0 "$(cat /tmp/started)" 2>/dev/null || exit 1
 grep -q "^$owner cancelled " "$base.state"
 echo 'recycled PID and worker termination OK'
+# #given
+mkdir -p /tmp/inkpad-home
+events=/tmp/inkpad-home/events
+: >"$events"
+: >/tmp/started
+# #when
+for reason in stop usb; do
+    sh /worker --launcher on &
+    owner=$!
+    for i in $(seq 1 100); do
+        [ -s /tmp/started ] && break
+        sleep .05
+    done
+    test -s /tmp/started
+    daemon=$(cat /tmp/started)
+    touch "$base.$owner.$reason"
+    wait "$owner"
+    echo "worker=$owner start" >>/tmp/expected
+    echo "worker=$owner receiver=$daemon" >>/tmp/expected
+    echo "worker=$owner end cause=$reason result=cancelled" >>/tmp/expected
+    : >/tmp/started
+done
+# #then
+sed -E 's/^sync uptime=[0-9.]+ //' "$events" >/tmp/actual
+diff -u /tmp/expected /tmp/actual
+echo 'sync trace OK'
 ARM
