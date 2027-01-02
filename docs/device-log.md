@@ -1,5 +1,11 @@
 # Device log
 
+## 2027-01-02 · PB740 · U740.6.8.4473
+
+**Crash loop guard installed.** Verified firmware, previous executable and wrapper hashes, disabled legacy startup and absence of pending, disabled or probe markers for Launcher. Backed up and verified both files and existing wrapper metadata under private PB740-home-loop-20270102-789_jljw. Installed [0035](adr/0035-home-crash-loop.md) from c630281. Staged `applications/Launcher.loop-new` and `system/bin/bookshelf.loop-new`, then replaced `applications/Launcher.app` before `system/bin/bookshelf.app`. Removed generated `applications/._Launcher.app` after AppleDouble signature verification. Existing `system/bin/._bookshelf.app` stayed identical.
+
+Verified executable access, identical bytes and SHA-256 for Launcher (24f7c254092febc5631cf880c0f2ab4b082abf53b5afd086efe5e210dd4f6ea4) and wrapper (d2505c95f9fdfafe693681ee79bcf0d57a8f9d9988b445de350a5d06aa482676). Ejected. Restore the saved wrapper first and Launcher second to revert. ARM simulation covered repeated failures and USB exits. Boot, Home, repeated PC links and fallback still need hardware confirmation on this build.
+
 ## 2027-01-01 · PB740 · U740.6.8.4473
 
 **Home recovery confirmed once.** The owner saw Launcher restart before reconnecting. After the controlled SIGKILL, a different PID entered InkView initialization at +442 ms and passed the first-frame and task manager checks at +549 ms. The same-boot marker persisted and USB was absent at all three samples. Touch latency, hangs and crash loops remain untested. PC link mounted afterward.
