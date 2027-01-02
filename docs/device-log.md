@@ -2,6 +2,27 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Frontlight redraw trial.** Installed 3f9f091 after verifying firmware,
+Home wrapper, startup markers and previous Launcher. Saved and verified
+only `applications/Launcher.app` under private PB740-slider-20270102-_o_of7ty.
+Restore that file to revert. Used `applications/Launcher.slider-new` and
+removed generated `applications/._Launcher.app` after signature verification.
+Verified executable access, identical bytes and SHA-256
+08a8c99724061a7e941634fcd7dade30249e0a752958b6746d05c27528d6f0df.
+Ejected. ARM InkView simulation confirmed that changing one slider from
+100% to 5% clears and updates 1284 × 172 instead of 1284 × 496 in both
+themes. Repeated values did not refresh. Power toggles refreshed the block.
+Panel ghosting and perceived speed require hardware observation.
+
+**Pre-trial timing baseline.** The last five Launcher process starts took
+418, 460, 517, 468 and 471 ms through the first FullUpdate return (max
+517 ms). This excludes firmware boot and cannot establish panel or input
+readiness. The last five Kaft initialization-to-input intervals were 8, 8,
+6, 6 and 6 seconds (max 8). During the reuse trial the last five intervals
+from Launcher background to Kaft input restoration were 0, 1, 0, 1 and 0
+seconds (max 1). Both Kaft series use second-resolution timestamps and
+exclude the preceding tap. Zero means the same timestamp second.
+
 **Isolated Kaft exit verified.** The trace reached prompt, exiting and
 trial-exit. The owner saw Launcher return and opened regular Kaft.
 Kaft logged initialization and input restoration. USB storage mounted.
