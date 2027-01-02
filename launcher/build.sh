@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
-out=$root/build/launcher
+out=${LAUNCHER_OUT:-$root/build/launcher}
 mkdir -p "$out/sdk"
 cd "$out/sdk"
 sdk=https://raw.githubusercontent.com/pocketbook/SDK_6.3.0/dd8de463733a2bc0d53d1214b64734586fac427e/SDK-B288/usr/arm-obreey-linux-gnueabi/sysroot

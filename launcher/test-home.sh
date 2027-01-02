@@ -5,7 +5,7 @@ docker run -i --rm --network none --platform linux/arm/v7 \
     -v "$PWD/home.sh:/persistent:ro" \
     -v "$PWD/home-once.sh:/trial:ro" \
     -v "$PWD/../optional/autostart/system/bin/bookshelf.app:/previous:ro" \
-    arm32v7/debian:bookworm-slim sh -es <<'TEST'
+    arm32v7/debian@sha256:b1e01ee52612a4fc28103db8e354ff22b638dc1c9ff95f6ba3157c295ee397eb sh -es <<'TEST'
 # #given
 mkdir -p /mnt/ext1/applications/launcher-poc /mnt/ext1/system/bin /ebrmain/bin
 cd /mnt/ext1
