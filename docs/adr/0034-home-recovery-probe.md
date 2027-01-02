@@ -17,3 +17,5 @@ This test covers process death only. Leave restart limits and hang detection unc
 ## Result on PB740 U740.6.8.4473
 
 One controlled process death recovered without a separate supervisor or manual restart. The owner observed the return before USB reconnection. See the [device log](../device-log.md) for timings and limits. This confirms a single restart only.
+
+[0035](0035-home-crash-loop.md#two-manual-failures-on-pb740) adds an optional second manual confirmation for testing repeated failures.

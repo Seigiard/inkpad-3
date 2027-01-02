@@ -23,6 +23,7 @@ pub fn disable() bool {
 
 pub const probe = @hasDecl(iv, "INKPAD_HOME_PROBE");
 const ticket = dir ++ "probe.once";
+const extra_ticket = dir ++ "probe.extra";
 var accepted = false;
 
 pub fn armed() bool {
@@ -49,7 +50,8 @@ fn sample(label: [*:0]const u8) bool {
 
 pub fn simulateFailure() void {
     if (!probe) return;
-    if (armed() and safeToProbe() and iv.unlink(ticket) == 0) {
+    const next = if (iv.access(extra_ticket, iv.F_OK) == 0) extra_ticket else ticket;
+    if (armed() and safeToProbe() and iv.unlink(next) == 0) {
         std.os.linux.sync();
         if (safeToProbe() and sample("kill") and iv.kill(iv.getpid(), iv.SIGKILL) == 0) return;
     }

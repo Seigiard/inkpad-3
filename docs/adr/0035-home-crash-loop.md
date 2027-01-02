@@ -11,3 +11,11 @@ If the next unclean restart comes less than 60 seconds later, the wrapper runs s
 The ARM wrapper test covers repeated deaths, a cold boot after fallback and expiry. A separate simulated InkView run exercised the compiled Launcher with SIGKILL, three USB storage events without exit callbacks and normal exits. Hardware checks remain for repeated USB connections, foreground input, and the second failure. Do not infer touch readiness from service detection.
 
 Install the verified executable before the wrapper. Restore the previous wrapper first and then the matching executable to roll back. Follow [persistent Home recovery](../recovery.md#persistent-home) before retrying.
+
+## Two manual failures on PB740
+
+Use the [diagnostic build and recovery procedure](0034-home-recovery-probe.md) with the verified loop guard wrapper. Check that both ticket paths are unused. In addition to the empty `applications/launcher-poc/probe.once`, create an empty `applications/launcher-poc/probe.extra`. The latter permits one extra confirmation only while the normal ticket exists. The regular executable ignores both files.
+
+With sync stopped and USB unplugged, confirm the failure once. Wait for Launcher to return. Confirm the same command again within 60 seconds of the first restart. Expect stock Home. Reboot without a cable and confirm stock Home remains available. Reconnect and verify two kill samples, one retry, the fallback message and the empty pending directory. If the second launch fails to fall back, stop the test and inspect logs before retrying.
+
+Restore the regular executable and remove any unused diagnostic tickets. Only after confirming the expected fallback, follow [recovery](../recovery.md#persistent-home) to clear the test guard. Do not remove a manual disable flag.
