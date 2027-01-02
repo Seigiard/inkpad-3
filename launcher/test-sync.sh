@@ -1,0 +1,78 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+docker run -i --rm --network none --platform linux/arm/v7 \
+    -v "$PWD/overlay/applications/sync.app:/worker:ro" arm32v7/debian:bookworm-slim sh -es <<'ARM'
+base=/tmp/inkpad-sync
+home=/mnt/ext1/applications/syncthing
+mkdir -p "$home" /test /ebrmain/bin
+export PATH=/test:$PATH
+echo configured >"$home/config.xml"
+printf '%s\n' '#!/bin/sh' 'echo "inet addr"' >/test/ifconfig
+cat >/test/pidof <<'SH'
+#!/bin/sh
+if [ "$SESSION" = contender ]; then
+    touch /tmp/claimed
+    while [ ! -e /tmp/go ]; do sleep .05; done
+fi
+exit 1
+SH
+cat >/test/cat <<'SH'
+#!/bin/sh
+/bin/cat "$@"
+if [ "$SESSION" = recovery ] && [ "$1" = /tmp/inkpad-sync.lock ]; then
+    touch /tmp/read
+    while [ ! -e /tmp/go ]; do sleep .05; done
+fi
+SH
+cat >"$home/syncthing" <<'SH'
+#!/bin/sh
+if [ "$SESSION" = slow ]; then trap '' TERM; fi
+echo $$ >>/tmp/started
+exec sleep 25
+SH
+chmod +x /test/* "$home/syncthing"
+await_file() {
+    for i in $(seq 1 100); do [ -s "$1" ] && return 0; sleep .05; done
+    echo "Missing $1" >&2
+    exit 1
+}
+# #given A child ignores graceful shutdown.
+SESSION=slow sh /worker --launcher on &
+owner=$!
+await_file /tmp/started
+daemon=$(cat /tmp/started)
+# #when
+touch "$base.$owner.usb"
+for i in $(seq 1 140); do [ -f "$base.lock" ] || break; sleep .1; done
+# #then
+test ! -f "$base.lock"
+if kill -0 "$daemon" 2>/dev/null; then echo 'released a live daemon' >&2; exit 1; fi
+wait "$owner"
+echo 'slow shutdown OK'
+# #given Pause a contender after it reads the old owner, then retire that owner.
+rm /tmp/started
+sh /worker --launcher on &
+owner=$!
+await_file /tmp/started
+SESSION=recovery sh /worker --launcher on &
+b=$!
+for i in $(seq 1 100); do [ -e /tmp/read ] && break; sleep .05; done
+test -e /tmp/read
+touch "$base.$owner.stop"
+wait "$owner"
+# #when
+SESSION=contender sh /worker --launcher on &
+c=$!
+for i in $(seq 1 100); do [ -e /tmp/claimed ] && break; kill -0 "$c" 2>/dev/null || break; sleep .05; done
+touch /tmp/go
+for i in $(seq 1 100); do [ "$(wc -l </tmp/started)" -ge 2 ] && break; sleep .05; done
+sleep .3
+# #then
+test "$(wc -l </tmp/started)" = 2
+touch "$base.$b.stop" "$base.$c.stop"
+wait "$b"
+wait "$c"
+test ! -e "$base.lock"
+echo 'exclusive recovery OK'
+ARM

@@ -4,7 +4,7 @@ const iv = ink.iv;
 const wifi = @import("wifi.zig");
 
 const base = "/tmp/inkpad-sync";
-const worker = "/mnt/ext1/applications/sync.app";
+pub const worker = "/mnt/ext1/applications/sync.app";
 const home = "/mnt/ext1/applications/syncthing/";
 const Phase = enum { idle, starting, wifi, peer, transfer, quiet, stopping, done, cancelled, busy, offline, @"unreachable", cleanup, errors, failed, missing, timeout, switching };
 
@@ -51,7 +51,12 @@ var child: c_int = 0;
 var cancelling = false;
 var override: ?Phase = null;
 
+pub fn resumeStorage() void {
+    if (ink.usbConnected() == 0) _ = iv.unlink(base ++ ".export");
+}
+
 pub fn init() void {
+    resumeStorage();
     available = iv.access(worker, iv.R_OK) == 0 and iv.access(home ++ "syncthing", iv.X_OK) == 0 and iv.access(home ++ "config.xml", iv.R_OK) == 0;
     if (available) poll();
 }
@@ -76,6 +81,16 @@ fn read() Status {
     return result;
 }
 
+fn liveOwner() c_int {
+    const pid = number(base ++ ".lock");
+    return if (pid > 1 and iv.kill(pid, 0) == 0) pid else 0;
+}
+
+pub fn observeNetwork(network: wifi.Display) void {
+    if (override == .switching and !wifi.active() and network.state != .unknown) override = null;
+    poll();
+}
+
 pub fn poll() void {
     if (!available) return;
     if (child > 0) {
@@ -88,6 +103,8 @@ pub fn poll() void {
         }
     }
     var next = read();
+    const owner = liveOwner();
+    if (owner > 1 and !next.running()) next = .{ .phase = .starting, .pid = owner, .last = next.last };
     if (child > 0 and next.pid != child and !next.running()) next = .{ .phase = .starting, .pid = child, .last = next.last };
     if (next.running()) {
         override = null;
@@ -111,17 +128,23 @@ pub fn stop() void {
     if (status.running() and status.pid > 1 and !cancelling) cancelling = signal(status.pid, "stop");
 }
 
-pub fn handoff() void {
+pub fn requestHandoff() void {
+    if (iv.fopen(base ++ ".export", "w")) |file| _ = iv.fclose(file);
     poll();
     // The shortcut can own the lock before it publishes its first status.
-    const owner = number(base ++ ".lock");
+    const owner = liveOwner();
     if (owner > 1) _ = signal(owner, "usb");
     if (child > 1 and child != owner) _ = signal(child, "usb");
     if (child <= 1 and owner <= 1) return;
     cancelling = true;
+}
+
+// Only the final USB event or exit may wait. Background and hide can both precede it.
+pub fn finishHandoff() void {
+    if (!cancelling and child == 0 and liveOwner() == 0) return;
     for (0..60) |_| {
         poll();
-        if (child == 0 and number(base ++ ".lock") <= 1) {
+        if (child == 0 and liveOwner() == 0) {
             @import("home.zig").trace(if (status.phase == .cancelled) "sync cancelled for USB" else "sync worker released lock");
             return;
         }
@@ -144,11 +167,17 @@ pub fn tap() void {
         stop();
         return;
     }
+    start();
+}
+
+pub fn start() void {
+    poll();
     if (!available or status.running() or child > 0) return;
     if (ink.usbConnected() > 0) {
         iv.Message(iv.ICON_WARNING, "Syncthing", "Отключите USB-кабель", 2500);
         return;
     }
+    resumeStorage();
     const radio = wifi.observe();
     if (wifi.active() or radio.state == .unknown) {
         override = .switching;

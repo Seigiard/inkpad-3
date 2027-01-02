@@ -13,3 +13,5 @@ The launcher passes the observed Wi-Fi state. The shortcut uses the presence of 
 Show changes from the log including deletions. A quiet interval of 45 seconds ends the session without verifying peer equality. The worker keeps status and the latest successful time in /tmp for this boot. The launcher requests cancellation at USB export. Firmware shutdown order and the physical transfer still require hardware checks. Stop sync before exporting storage during the trial.
 
 Reverse with the [pre-migration backup](../recovery.md#restore-the-kaft-sync-plugin).
+
+[0037](0037-sync-ownership.md) updates session ownership and USB cancellation.

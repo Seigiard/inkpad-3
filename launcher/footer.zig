@@ -25,9 +25,11 @@ fn open(path: [*:0]const u8) bool {
 }
 
 const kaft = "/mnt/ext1/applications/kaft.app";
-pub fn openReader(target: model.Target, selected: *const ?catalog.App) enum { opened, missing, reboot, failed } {
+pub fn openReader(target: model.Target, selected: *const ?catalog.App) enum { opened, missing, reboot, sync, failed } {
     if (target == .kaft) return if (open(kaft)) .opened else .failed;
     const app = if (selected.*) |*app| app else return .missing;
+    if (iv.access(app.file(), iv.X_OK) != 0) return .missing;
+    if (std.ascii.eqlIgnoreCase(app.file(), sync.worker)) return .sync;
     if (isReboot(app)) return .reboot;
     return if (open(app.file())) .opened else .failed;
 }
@@ -174,6 +176,8 @@ pub fn shown() void {
     const app = &entries[row - 1];
     if (choosing) {
         dispatch(.{ .choose = app.* });
+    } else if (std.ascii.eqlIgnoreCase(app.file(), sync.worker)) {
+        dispatch(.start_sync);
     } else if (isReboot(app)) {
         confirmReboot();
     } else if (std.ascii.eqlIgnoreCase(app.file(), kaft)) {

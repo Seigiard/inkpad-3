@@ -21,22 +21,33 @@ notify() {
     fi
 }
 
-# Link a complete PID file so competing starts never observe a half-written owner.
-echo "$$" > "$base.$$.owner" || exit 1
-if [ -f "$base.lock" ] && mkdir "$base.recover" 2>/dev/null; then
-    owner=$(cat "$base.lock" 2>/dev/null)
-    case "$owner" in
-        ''|*[!0-9]*) : ;;
-        *) if ! kill -0 "$owner" 2>/dev/null; then rm -f "$base.lock"; fi ;;
-    esac
-    rmdir "$base.recover"
-fi
-if ! ln "$base.$$.owner" "$base.lock" 2>/dev/null; then
+# Every claimant must pass the same gate, including when the old owner exits
+# between reading its PID and removing a stale lock.
+claim() {
+    mkdir "$base.recover" 2>/dev/null || return 1
+    trap 'rm -f "$base.$$.owner"; rmdir "$base.recover"; exit 1' TERM INT HUP
+    if [ -f "$base.lock" ]; then
+        owner=$(cat "$base.lock" 2>/dev/null)
+        case "$owner" in
+            ''|*[!0-9]*) : ;;
+            *) if ! kill -0 "$owner" 2>/dev/null; then rm -f "$base.lock"; fi ;;
+        esac
+    fi
+    claimed=no
+    if echo "$$" > "$base.$$.owner" && ln "$base.$$.owner" "$base.lock" 2>/dev/null; then
+        claimed=yes
+    fi
     rm -f "$base.$$.owner"
+    trap - TERM INT HUP
+    rmdir "$base.recover"
+    [ "$claimed" = yes ]
+}
+
+if [ "$standalone" = yes ] && [ -f "$base.export" ]; then exit 0; fi
+if ! claim; then
     notify "Синхронизация уже запущена"
     exit 0
 fi
-rm -f "$base.$$.owner"
 
 report() {
     printf '%s %s %s %s\n' "$$" "$1" "$changes" "$(date +%s)" > "$base.$$.new" &&
@@ -48,32 +59,52 @@ finish() {
     exit 0
 }
 
-stop_owned() {
-    [ -n "$1" ] && kill -0 "$1" 2>/dev/null || return 0
-    kill -TERM "$1" 2>/dev/null || return 0
-    retries=8
-    while kill -0 "$1" 2>/dev/null; do
-        [ "$retries" -gt 0 ] || return 1
+# Check parentage before signaling because the shell can reap a child early.
+owned() {
+    [ -n "$1" ] && [ -r "/proc/$1/stat" ] || return 1
+    read -r stat <"/proc/$1/stat" || return 1
+    fields=${stat##*) }
+    fields=${fields#* }
+    [ "${fields%% *}" = "$$" ]
+}
+
+await_child() {
+    retries=$2
+    while owned "$1" && [ "$retries" -gt 0 ]; do
         retries=$((retries-1))
         sleep 1
     done
-    wait "$1" 2>/dev/null || :
+    if owned "$1"; then
+        result=cleanup
+        kill -KILL "$1" 2>/dev/null || :
+    fi
+    wait "$1" 2>/dev/null
+}
+
+stop_owned() {
+    [ -n "$1" ] || return 0
+    if owned "$1"; then
+        kill -TERM "$1" 2>/dev/null || :
+    fi
+    await_child "$1" 8 || :
 }
 
 cleanup() {
     trap - EXIT
     trap '' TERM INT HUP
-    stop_owned "$daemon" || result=cleanup
-    stop_owned "$agent" || result=cleanup
+    stop_owned "$daemon"
+    stop_owned "$agent"
     if [ "$restore" = yes ] && [ ! -f "$base.$$.keep" ]; then
-        "$net" net off >/dev/null 2>&1 || result=cleanup
+        "$net" net off >/dev/null 2>&1 &
+        await_child "$!" 8 || result=cleanup
     fi
     if [ "$result" = "done" ]; then
         date +%s > "$base.last.new" && mv -f "$base.last.new" "$base.last"
     fi
     report "$result"
-    if [ -f "$usb" ]; then standalone=no; fi
-    rm -f "$log" "$usb" "$stop" "$base.$$.keep" "$base.$$.new" "$base.lock"
+    if [ -f "$usb" ] || [ -f "$base.export" ]; then standalone=no; fi
+    rm -f "$log" "$usb" "$stop" "$base.$$.keep" "$base.$$.new"
+    if [ "$(cat "$base.lock" 2>/dev/null)" = "$$" ]; then rm -f "$base.lock"; fi
     case "$result" in
         done) notify "Сеанс завершён. Изменений: $changes" ;;
         busy) notify "Syncthing уже работает" ;;
@@ -85,7 +116,7 @@ trap cleanup EXIT
 trap 'finish cancelled' TERM INT HUP
 
 check_stop() {
-    if [ -f "$usb" ] || [ -f "$stop" ]; then finish cancelled; fi
+    if [ -f "$base.export" ] || [ -f "$usb" ] || [ -f "$stop" ]; then finish cancelled; fi
 }
 
 check_stop

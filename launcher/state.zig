@@ -53,6 +53,7 @@ pub const Action = union(enum) {
     hide,
     usb,
     services_ready,
+    start_sync,
     open_kaft,
     open_panel,
     confirmed: Power,
@@ -70,6 +71,7 @@ pub const Action = union(enum) {
 };
 pub const Effect = union(enum) {
     none,
+    start_sync,
     save_theme,
     save_reader: App,
     toggle_wifi,
@@ -168,8 +170,9 @@ pub const State = struct {
                 self.phase = .idle;
             },
             .cancel => self.input.held = null,
-            .down, .up, .open_kaft, .open_panel => {
+            .down, .up, .start_sync, .open_kaft, .open_panel => {
                 if (!self.visible or !self.portrait or self.busy()) return .none;
+                if (action == .start_sync) return .start_sync;
                 if (action == .open_panel) return .panel;
                 if (action == .open_kaft) return self.launch(.kaft);
                 if (action == .down) {
@@ -309,8 +312,18 @@ test "all reachable foreground phases recover without another tap or USB" {
         try pending.append(std.testing.allocator, state);
     }
     const events = [_]Action{
-        .services_ready,     .open_kaft,                  .failed,                   .timeout,                   .power_timeout,           .dismiss,
-        .preparation_failed, .{ .confirmed = .shutdown }, .{ .confirmed = .reboot }, .{ .confirmed = .restore }, .{ .confirmed = .trial },
+        .start_sync,
+        .services_ready,
+        .open_kaft,
+        .failed,
+        .timeout,
+        .power_timeout,
+        .dismiss,
+        .preparation_failed,
+        .{ .confirmed = .shutdown },
+        .{ .confirmed = .reboot },
+        .{ .confirmed = .restore },
+        .{ .confirmed = .trial },
     };
     // #when
     var i: usize = 0;
@@ -360,4 +373,21 @@ test "the control panel only opens on an interactive desktop" {
     try std.testing.expect(state.reduce(.open_panel) == .panel);
     _ = state.reduce(.usb);
     try std.testing.expect(state.reduce(.open_panel) == .none);
+}
+
+test "a shortcut starts sync only on an interactive desktop" {
+    // #given
+    var state: State = .{};
+    show(&state);
+    try std.testing.expect(state.reduce(.start_sync) == .start_sync);
+    // #when
+    _ = state.reduce(.open_kaft);
+    try std.testing.expect(state.reduce(.start_sync) == .none);
+    _ = state.reduce(.hide);
+    try std.testing.expect(state.reduce(.start_sync) == .none);
+    // #then
+    show(&state);
+    try std.testing.expect(state.reduce(.start_sync) == .start_sync);
+    _ = state.reduce(.usb);
+    try std.testing.expect(state.reduce(.start_sync) == .none);
 }

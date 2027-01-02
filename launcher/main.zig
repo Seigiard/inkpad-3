@@ -75,6 +75,10 @@ fn perform(effect: model.Effect) void {
                 .opened => if (state.busy()) {
                     iv.SetWeakTimerEx("launcher-open", timeout, null, 15000);
                 },
+                .sync => {
+                    dispatch(.dismiss);
+                    dispatch(.start_sync);
+                },
                 .failed => dispatch(.failed),
                 .missing, .reboot => {
                     dispatch(.dismiss);
@@ -82,8 +86,8 @@ fn perform(effect: model.Effect) void {
                 },
             }
         },
-        .sync => {
-            sync.tap();
+        .sync, .start_sync => {
+            if (effect == .sync) sync.tap() else sync.start();
             pollNetwork(null);
         },
         .toggle_wifi => {
@@ -137,9 +141,10 @@ fn session() ?sync.Status {
 fn pollNetwork(_: ?*anyopaque) callconv(.c) void {
     iv.ClearTimerEx(pollNetwork, null);
     if (!state.visible or !state.portrait) return;
-    sync.poll();
+    const network = wifi.observe();
+    sync.observeNetwork(network);
     if (sync.status.running()) iv.BanSleep(6);
-    dispatch(.{ .observed = .{ .session = session(), .network = wifi.observe() } });
+    dispatch(.{ .observed = .{ .session = session(), .network = network } });
     if (settling > 0) settling -= 1;
     if (sync.status.running() or wifi.active() or settling > 0 or state.network.state == .connecting)
         iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 1000);
@@ -189,6 +194,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             if ((kind == iv.EVT_REPAINT or kind == iv.EVT_ORIENTATION) and !state.visible) return 0;
             if (kind == iv.EVT_FOREGROUND and state.visible) return 0;
             if (!state.visible) {
+                sync.resumeStorage();
                 home.trace("visible");
                 dispatch(.{ .selected = catalog.selected() });
             }
@@ -216,9 +222,10 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
                 iv.EVT_HIDE => "hide",
                 else => "background",
             });
-            if (kind == iv.EVT_USBSTORE_IN or ink.usbConnected() > 0) sync.handoff();
+            if (kind == iv.EVT_USBSTORE_IN or ink.usbConnected() > 0) sync.requestHandoff();
             if (kind == iv.EVT_USBSTORE_IN) {
                 home.usbStoreIn();
+                sync.finishHandoff();
                 iv.CloseApp();
             }
         },
@@ -249,7 +256,11 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
         },
         iv.EVT_EXIT => {
             home.trace("exit");
-            if (!state.closing and ink.usbConnected() > 0) sync.handoff();
+            if (!state.closing and ink.usbConnected() > 0) {
+                sync.requestHandoff();
+                home.cleanExit();
+                sync.finishHandoff();
+            }
             home.stop();
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(powerTimeout, null);
