@@ -62,3 +62,11 @@ waiting for the receiver 1.01 seconds later. The trace lacks a final radio
 restore result and lock release confirmation. This validates cancellation
 during a RAM transfer. It does not prove that the receiver exited before
 firmware exported storage.
+
+## Disposition
+
+Closed by owner decision on 2027-01-02. Keep the existing start guard and
+event-driven cancellation. The firmware controls storage export. No supported
+way to delay it was found. The measured cancellation does not guarantee
+write ordering. Stop sync before connecting for file transfers. Revisit only
+if a failure is observed or a firmware mechanism to defer export becomes available.

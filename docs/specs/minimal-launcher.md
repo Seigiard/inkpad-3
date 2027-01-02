@@ -14,12 +14,7 @@ This document describes intended behavior. See the
 
 ## Next steps
 
-1. **USB during sync.** [The RAM transfer](../adr/0039-usb-wifi.md) confirmed
-   cancellation. With disposable data, check whether writes stop before PC
-   access, the lock clears and Wi-Fi returns to its initial state. Cover ask,
-   charge only and PC link from Launcher, Kaft and active sync. Verify a
-   complete file by content after a normal transfer.
-2. **Timing and panel checks.** Run the [four timing measurements](#performance-and-scope)
+**Timing and panel checks.** Run the [four timing measurements](#performance-and-scope)
    five times each. Verify visible readiness with an early tap. Check both
    themes, touch boundaries and stale digits after changing brightness from
    100% to 5%.
@@ -128,8 +123,9 @@ as busy and leave it alone.
   last successful run.
 - Allow reading during a transfer. Refresh the library through a supported
   reader action or on its next open. Avoid indexing books in the launcher.
-- On USB export, stop writes and release storage before handing it to the
-  computer. Do not resume a cancelled session on disconnect.
+- Request cancellation when PC export is detected. Firmware controls when
+  storage becomes available. Do not resume a cancelled session on disconnect.
+  See [the USB decision](../adr/0039-usb-wifi.md#disposition).
 
 Never publish pairing data, book names or raw logs.
 
@@ -220,7 +216,7 @@ sync on charge from the MVP.
 | Missing reader or repeated taps | One launch at most. A failed launch leaves a usable chooser and controls. |
 | Light and power | Manual brightness, warmth and automatic mode survive switching apps. Sleep and wake preserve the foreground task. |
 | Sync with Wi-Fi initially on and off | Verify a real received file, cancellation, unreachable peers and duplicate requests. Check the final radio state in each case. |
-| USB from launcher, reader and active sync | Check all USB modes. In PC mode copy a test file, verify its contents, eject and reconnect. Confirm no writes during export. |
+| USB from launcher, reader and active sync | Verify PC connection and cancellation on USB handoff. Firmware export timing is outside Launcher control. See [0039](../adr/0039-usb-wifi.md#disposition). |
 | Desktop residency | Check task identity and executable paths after boot, while reading and after leaving settings. Only the selected desktop remains resident. A shared executable name is insufficient evidence. |
 | Temporary return | Switch to stock Home, sleep, wake and reboot. Verify both transitions, the saved reader choice and USB access. |
 | Persistent return | Cancel first, then confirm. Verify stock Home after two cold boots with Main menu selected. Check that the firmware preference is unchanged. Re-enable the launcher explicitly. |
