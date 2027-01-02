@@ -19,3 +19,5 @@ Use the [diagnostic build and recovery procedure](0034-home-recovery-probe.md) w
 With sync stopped and USB unplugged, confirm the failure once. Wait for Launcher to return. Confirm the same command again within 60 seconds of the first restart. Expect stock Home. Reboot without a cable and confirm stock Home remains available. Reconnect and verify two kill samples, one retry, the fallback message and the empty pending directory. If the second launch fails to fall back, stop the test and inspect logs before retrying.
 
 Restore the regular executable and remove any unused diagnostic tickets. Only after confirming the expected fallback, follow [recovery](../recovery.md#persistent-home) to clear the test guard. Do not remove a manual disable flag.
+
+When the task manager becomes ready during an early power request, arm the same runtime guard before accepting startup. Firmware may reject the request and leave Launcher running.

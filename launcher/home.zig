@@ -222,6 +222,20 @@ pub fn cleanExit() void {
     if (persistent) _ = iv.unlink(running);
 }
 
+fn acceptRunning(reason: [*:0]const u8) bool {
+    // Arm before clearing home.pending so a crash always leaves a guard.
+    if (persistent) {
+        const marker = iv.fopen(running, "w") orelse {
+            log("cannot arm runtime guard");
+            return false;
+        };
+        if (iv.fclose(marker) != 0) {
+            return false;
+        }
+    }
+    return acceptHome(reason);
+}
+
 fn checkServices(_: ?*anyopaque) callconv(.c) void {
     if (!checking) return;
     const ready = requested and managerReady();
@@ -235,19 +249,7 @@ fn checkServices(_: ?*anyopaque) callconv(.c) void {
         log("no portrait frame, leaving Home");
         iv.CloseApp();
     } else if (ready) {
-        // Arm before clearing home.pending so a crash always leaves a guard.
-        if (persistent) {
-            const marker = iv.fopen(running, "w") orelse {
-                log("cannot arm runtime guard");
-                iv.CloseApp();
-                return;
-            };
-            if (iv.fclose(marker) != 0) {
-                iv.CloseApp();
-                return;
-            }
-        }
-        if (!acceptHome("task manager present")) iv.CloseApp() else if (persistent) {
+        if (!acceptRunning("task manager present")) iv.CloseApp() else if (persistent) {
             if (probe) {
                 accepted = true;
                 _ = sample("ready");
@@ -267,7 +269,7 @@ pub fn beforePowerChange() void {
         return;
     }
     stop();
-    _ = acceptHome("task manager present at power request");
+    if (!acceptRunning("task manager present at power request")) iv.CloseApp();
 }
 
 pub fn usbStoreIn() void {
