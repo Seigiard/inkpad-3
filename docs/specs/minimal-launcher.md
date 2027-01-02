@@ -14,10 +14,7 @@ This document describes intended behavior. See the
 
 ## Next steps
 
-1. **Kaft task reuse and recovery.** Adapt the [temporary process sampler](../../optional/memory/README.md)
-   to sample around each launch. Compare PID and start tick after a cold start,
-   a double tap and repeated Home returns. Check for overlapping instances and
-   verify page turns. With isolated settings and a disposable book, simulate
+1. **Kaft recovery.** With isolated settings and a disposable book, simulate
    an unexpected exit. Check Home, relaunch and USB. Change the retry or
    chooser only if this test exposes a problem.
 2. **USB during sync.** [The RAM transfer](../adr/0039-usb-wifi.md) confirmed

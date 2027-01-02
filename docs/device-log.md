@@ -2,6 +2,20 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Kaft reuse verified.** The first mount had no completed trace. The repeat
+captured 229 samples over 60.101 seconds. The first 11 had no reader.
+From 2.885 seconds onward, all 218 samples showed the same reader PID
+and start tick with one parent shell. Launcher retained its identity throughout.
+No second reader appeared. The longest sample interval was 279 ms, so shorter
+overlaps could escape detection. Kaft logged one initialization and repeated
+input restoration. Unexpected exit recovery is a separate trial.
+
+Verified firmware, Launcher, wrapper and both probe hashes. Saved and verified
+private copies under PB740-kaft-reuse-20270102-r6v9lhsy. Removed only
+`applications/KaftCheck.app`, `applications/launcher-poc/memory-probe` and
+`applications/launcher-poc/kaft.tsv`. Confirmed absence. Restore the first two
+to repeat the trial. Left USB mounted.
+
 **Kaft reuse probe staged.** Verified firmware, Home wrapper, Launcher
 hash and Kaft entry points. Installed the [temporary sampler](../optional/memory/README.md#kaft-reuse-trial)
 from 838d21e. Both destinations and `applications/launcher-poc/kaft.tsv`
