@@ -54,6 +54,7 @@ pub fn settings() void {
     options[5].text = @constCast(if (home.persistent or home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
     options[6] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
     if (home.armed()) options[6] = item(6, "Имитировать сбой Launcher");
+    if (home.stallArmed()) options[6] = item(7, "Приостановить Launcher на 15 с");
     show(&options, setting);
 }
 
@@ -68,6 +69,13 @@ fn setting(id: c_int) callconv(.c) void {
             iv.Dialog(iv.ICON_QUESTION, "Проверка восстановления", "Завершить Launcher? Если рабочий стол не вернётся, удерживайте кнопку питания 10–12 секунд.", "Отмена", "Завершить", struct {
                 fn answer(button: c_int) callconv(.c) void {
                     if (button == 2 and !blocked()) home.simulateFailure();
+                }
+            }.answer);
+        },
+        7 => if (home.stallArmed() and !blocked()) {
+            iv.Dialog(iv.ICON_QUESTION, "Проверка отклика", "Приостановить Launcher на 15 секунд? Дождитесь окончания паузы. Не подключайте USB.", "Отмена", "Приостановить", struct {
+                fn answer(button: c_int) callconv(.c) void {
+                    if (button == 2 and !blocked()) home.simulateStall();
                 }
             }.answer);
         },

@@ -58,6 +58,33 @@ pub fn simulateFailure() void {
     iv.Message(iv.ICON_WARNING, "Launcher", "Не удалось запустить проверку", 3000);
 }
 
+const stall_ticket = dir ++ "probe.stall";
+
+pub fn stallArmed() bool {
+    return probe and persistent and accepted and !armed() and iv.access(stall_ticket, iv.F_OK) == 0;
+}
+
+fn stallTimer(_: ?*anyopaque) callconv(.c) void {
+    if (ink.usbConnected() == 0) _ = sample("stall-timer");
+}
+
+pub fn simulateStall() void {
+    if (!probe) return;
+    if (stallArmed() and safeToProbe() and iv.unlink(stall_ticket) == 0) {
+        std.os.linux.sync();
+        if (safeToProbe() and sample("stall-start")) {
+            iv.SetHardTimerEx("probe-stall", stallTimer, null, 2000);
+            std.Thread.sleep(15 * std.time.ns_per_s);
+            if (ink.usbConnected() == 0) {
+                _ = sample("stall-end");
+                iv.Message(iv.ICON_INFORMATION, "Launcher", "Пауза завершена", 1500);
+            }
+            return;
+        }
+    }
+    iv.Message(iv.ICON_WARNING, "Launcher", "Не удалось запустить проверку", 3000);
+}
+
 fn safeToProbe() bool {
     return iv.access("/tmp/inkpad-sync.lock", iv.F_OK) != 0 and
         managerReady() and iv.system("! pidof syncthing >/dev/null 2>&1") == 0 and ink.usbConnected() == 0;
