@@ -145,6 +145,10 @@ fn pollNetwork(_: ?*anyopaque) callconv(.c) void {
     sync.observeNetwork(network);
     if (sync.status.running()) iv.BanSleep(6);
     dispatch(.{ .observed = .{ .session = session(), .network = network } });
+    if (wifi.reading()) {
+        iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 250);
+        return;
+    }
     if (settling > 0) settling -= 1;
     if (sync.status.running() or wifi.active() or settling > 0 or state.network.state == .connecting)
         iv.SetWeakTimerEx("launcher-wifi", pollNetwork, null, 1000);
@@ -212,6 +216,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             if (kind == iv.EVT_SHOW) footer.shown();
         },
         iv.EVT_HIDE, iv.EVT_BACKGROUND, iv.EVT_USBSTORE_IN => {
+            wifi.cancelQuery();
             dispatch(if (kind == iv.EVT_USBSTORE_IN) .usb else .hide);
             iv.ClearTimerEx(timeout, null);
             iv.ClearTimerEx(powerTimeout, null);
@@ -258,6 +263,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             iv.CloseApp();
         },
         iv.EVT_EXIT => {
+            wifi.cancelQuery();
             home.trace("exit");
             if (!state.closing and ink.usbConnected() > 0) {
                 sync.requestHandoff();
