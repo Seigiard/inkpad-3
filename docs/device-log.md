@@ -2,6 +2,8 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Sender generation failed on PB740.** The installed diagnostic reported generate-sender rc=1 in applications/launcher-poc/home.log. Neither transfer nor USB cancellation was exercised. The original Syncthing error output was unavailable. The [updated probe](adr/0038-usb-loopback.md) prepares disposable identities offline. In the ARM container the partial file grew from 512 to 768 KiB and both processes exited after cancellation. The reader disconnected before transfer of the revised probe. No device writes in this check.
+
 **Loopback setup diagnostics.** The owner saw a generic startup or connection failure. The persistent trace only showed the preceding idle USB background and exit. The failing step remains unknown. Verified firmware, wrapper, Launcher and test worker. Saved and verified the first diagnostic script under private PB740-usb-diag-20270102-n2jnhxl4. Updated only `applications/sync.app` via `applications/sync.diag-new`. Removed the generated AppleDouble entry after signature verification. Verified bytes, executable access and SHA-256 13455464a743c729869ee04c75890d26e4c1da9f39f81d07fed171b4ed86d8aa. Ejected. Restore normal sync from PB740-usb-test-20270102-el3ky62s as below.
 
 The diagnostic records failure stage and exit code in the RAM trace and appends the error to `applications/launcher-poc/home.log` if no USB cancellation marker exists. It reads generated XML fields with shell builtins. The ARM container passed both cancellation during transfer and missing-executable diagnostics. Awaiting PB740 retry.

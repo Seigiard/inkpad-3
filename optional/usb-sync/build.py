@@ -1,9 +1,38 @@
 """Generate a temporary loopback-only worker from the deployed sync script."""
+import os
 from pathlib import Path
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[2]
+build = root / "build/launcher"
+os.umask(0o077)
+
+
+def profiles():
+    lines = ['mkdir sender receiver || fail_stage profiles "$?"']
+    with tempfile.TemporaryDirectory(dir=build) as temp:
+        subprocess.run([
+            "docker", "run", "--rm", "--network", "none", "--platform", "linux/arm/v7",
+            "-v", f"{build}/sync-device-bin:/syncthing:ro", "-v", f"{temp}:/lab",
+            "arm32v7/debian:bookworm-slim", "sh", "-ec",
+            'for side in sender receiver; do /syncthing generate --home="/lab/$side" >/dev/null; done',
+        ], check=True)
+        for side in ("sender", "receiver"):
+            folder = Path(temp) / side
+            config = ET.parse(folder / "config.xml").getroot()
+            lines.append(f"{side}={config.find('device').attrib['id']}")
+            for name in ("cert.pem", "key.pem"):
+                pem = (folder / name).read_text().strip()
+                lines.extend([f"cat >{side}/{name} <<'PEM' || fail_stage profile-write \"$?\"", pem, "PEM"])
+        lines.append(f"version={int(config.attrib['version'])}")
+    return "\n".join(lines)
+
+
 source = (root / "overlay/applications/sync.app").read_text()
 setup = (Path(__file__).with_name("loopback.sh")).read_text()
+setup = setup.replace("@PROFILES@", profiles())
 start = source.index('[ -x "$home/syncthing" ]')
 end = source.index('STMONITORED=yes', start)
 source = source[:start] + setup + source[end:]
@@ -44,4 +73,5 @@ done
 '''
 assert "/Books" not in source and "netagent" not in source
 out = root / "build/launcher/usb-test.app"
+out.unlink(missing_ok=True)
 out.write_text(source)

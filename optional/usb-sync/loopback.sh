@@ -1,7 +1,24 @@
 fail_stage() {
-    trace "failed stage=$1 rc=$2"
+    reason=unknown
+    case "$1" in
+        sender|receiver)
+            output=$log
+            if [ "$1" = sender ]; then output=sender.log; fi
+            while IFS= read -r line; do
+                case "$line" in
+                    *"no space left"*) reason=space ;;
+                    *"permission denied"*) reason=permission ;;
+                    *"cannot allocate memory"*|*"out of memory"*) reason=memory ;;
+                    *"address already in use"*) reason=port ;;
+                    *"read-only file system"*) reason="readonly" ;;
+                    *"unknown flag"*|*"environment variable"*) reason=options ;;
+                    *"database"*) reason=database ;;
+                esac
+            done <"$output" ;;
+    esac
+    trace "failed stage=$1 rc=$2 reason=$reason"
     if [ ! -f "$base.export" ] && [ ! -f "$usb" ] && [ -d /mnt/ext1/applications/launcher-poc ]; then
-        echo "usb-test failed stage=$1 rc=$2" >>/mnt/ext1/applications/launcher-poc/home.log
+        echo "usb-test failed stage=$1 rc=$2 reason=$reason" >>/mnt/ext1/applications/launcher-poc/home.log
     fi
     finish failed
 }
@@ -15,25 +32,9 @@ cp "$bin" "$lab/syncthing" || fail_stage "copy-binary" "$?"
 chmod 700 "$lab/syncthing" || fail_stage "chmod" "$?"
 mkdir -p in/.stfolder out/.stfolder || fail_stage "folders" "$?"
 dd if=/dev/urandom of=out/sample.bin bs=4096 count=1024 2>/dev/null || fail_stage "payload" "$?"
-for side in sender receiver; do
-    check_stop
-    ./syncthing generate --home="$lab/$side" >generate.log 2>&1 || fail_stage "generate-$side" "$?"
-done
-device_id() {
-    while IFS= read -r line; do
-        case "$line" in
-            *'<device id="'*) value=${line#*'<device id="'}; echo "${value%%\"*}"; return ;;
-        esac
-    done < "$1/config.xml"
-}
-sender=$(device_id sender)
-receiver=$(device_id receiver)
-[ -n "$sender" ] && [ -n "$receiver" ] && [ "$sender" != "$receiver" ] || fail_stage "identities" 1
+check_stop
+@PROFILES@
 configure() {
-    IFS= read -r line < "$1/config.xml" || return 1
-    value=${line#*'version="'}
-    version=${value%%\"*}
-    case "$version" in ''|*[!0-9]*) return 1 ;; esac
     cat >"$1/config.xml" <<XML
 <configuration version="$version">
 <folder id="usb-test" path="$lab/$2" type="$3" fsWatcherEnabled="false" rescanIntervalS="300">
