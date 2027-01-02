@@ -1,6 +1,6 @@
 # Minimal launcher for PocketBook InkPad 3
 
-**Status** · Proposed MVP · 2027-01-01
+**Status** · PB740 implementation and acceptance plan · 2027-01-02
 
 **Target** · PB740, firmware U740.6.8.4473, 1404 × 1872 monochrome E Ink,
 portrait
@@ -11,6 +11,22 @@ Syncthing pairing intact.
 
 This document describes intended behavior. See the
 [device log](../device-log.md) for what has actually run on hardware.
+
+## Next steps
+
+1. Add the temporary desktop handoff and check the existing permanent return.
+   Preserve the firmware startup preference in both cases.
+2. Check Kaft task reuse and recovery with a temporary process sampler.
+   Open Kaft from a stopped state, return Home and reopen it several times.
+   Compare PID and process start time, check for overlapping reader processes
+   and verify page turns. Test unexpected exit separately with a disposable
+   book and isolated settings. Verify Home, a fresh launch and USB.
+3. Revisit failure controls only if the existing retry or chooser proves
+   inadequate in these checks.
+
+[ADR 0036](../adr/0036-home-stall-probe.md) measured a deliberate pause.
+The cause of the earlier unresponsive Home incident is unknown. Revisit a
+watchdog only with evidence of a persistent Launcher stall during normal use.
 
 ## One screen
 
@@ -60,9 +76,11 @@ keep their own interfaces.
    entry point. Verify that selecting a book actually uses the requested reader
    before advertising that option. Until then keep the stock library accessible
    via Applications.
-6. If a reader disappears, fails or stays in the background, offer **Повторить**
-   and **Выбрать читалку**. Keep device controls usable. Never close another
-   reader or discard unsaved reading state to switch apps.
+6. If the selected reader is missing, the primary button opens the chooser.
+   A rejected launch or a 15-second timeout while Launcher stays in front
+   unlocks the screen and shows a retry notice. Retry with the primary button
+   or change the reader in Settings. A failed boot request for Kaft shows
+   the notice even when Kaft is missing. Keep device controls usable.
 
 Reader selection changes only the primary action. Keep the existing file
 associations intact. An explicit, reversible association editor can follow
@@ -70,13 +88,14 @@ later. Never infer the active reader from a book filename.
 
 ## Startup and physical controls
 
-Show the launcher after a cold boot by default. The MVP must work with reader
-autostart disabled. An optional **Открывать читалку при включении** checkbox
-belongs in Settings once foreground activation is reliable.
+Use the PocketBook startup preference as the single source of truth
+([ADR 0028](../adr/0028-kaft-resume.md)). Main menu leaves Launcher visible.
+With openlastbook=1, Launcher requests Kaft once after the service check.
+Keep this setting in firmware. The manual reader choice is independent.
 
 | Event | Required outcome |
 | --- | --- |
-| Cold boot with autostart enabled | Once the system is ready, run the primary action once per boot. On failure stay in the launcher. |
+| Cold boot with autostart enabled | Once the system is ready, request Kaft once per boot. On failure stay in the launcher. |
 | Home in a reader | Return to the launcher. The next primary tap resumes the existing task. |
 | Home in the launcher | Remain on the launcher. A return from Home must never trigger autostart. |
 | Long Home | Preserve the firmware task manager. |
@@ -136,7 +155,7 @@ available while the reader is active. The firmware task manager, USB handling,
 network and power services must continue to work. Opening system settings must
 not leave a second desktop running.
 
-The optional reader autostart setting controls only the reader. Turning it off
+The firmware startup setting controls only the reader. Turning it off
 keeps the minimal launcher as Home. Disable any earlier delayed-launch wrapper
 when making the launcher the home task.
 
@@ -146,7 +165,7 @@ without a PC.
 | Choice | Current session | Next cold boot |
 | --- | --- | --- |
 | **До перезагрузки** | Hand Home to the stock desktop and exit the minimal launcher. Sleep and wake keep the stock desktop. | Restore the minimal launcher and its saved reader preference. |
-| **Сделать основным** | Confirm the change. Disable the custom home override and reader autostart. Hand Home to the stock desktop. | Keep stock Home until the user explicitly enables the minimal launcher again. |
+| **Сделать основным** | Confirm the change. Disable the custom home override. Preserve the firmware startup setting. Hand Home to the stock desktop. | Keep stock Home until the user explicitly enables the minimal launcher again. |
 
 Cancel leaves the active desktop and boot choice unchanged. A failed handoff
 must leave one working desktop. Do not delete the launcher, reader settings,
@@ -205,10 +224,10 @@ sync on charge from the MVP.
 | USB from launcher, reader and active sync | Check all USB modes. In PC mode copy a test file, verify its contents, eject and reconnect. Confirm no writes during export. |
 | Desktop residency | Check task identity and executable paths after boot, while reading and after leaving settings. Only the selected desktop remains resident. A shared executable name is insufficient evidence. |
 | Temporary return | Switch to stock Home, sleep, wake and reboot. Verify both transitions, the saved reader choice and USB access. |
-| Persistent return | Cancel first, then confirm. Verify stock Home after two cold boots and no reader autostart. Re-enable the launcher explicitly. |
+| Persistent return | Cancel first, then confirm. Verify stock Home after two cold boots with Main menu selected. Check that the firmware preference is unchanged. Re-enable the launcher explicitly. |
 | Failure recovery | Simulate a failed start and repeated crashes. Verify automatic stock fallback, no retry loop, working Home and USB, and recovery without a factory reset. |
 | Controls | Verify the [control contract](design-system.md#control-contract) on the panel in both themes. Check short and long Home and stock settings. |
-| Optional autostart | Verify disabled and enabled cold boots. Check the actual foreground screen. No extra launch after wake, USB or Home. |
+| Firmware startup setting | Verify disabled and enabled cold boots. Check the actual foreground screen. No extra launch after wake, USB or Home. |
 
 ## Evidence and limits
 
