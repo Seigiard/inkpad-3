@@ -1,0 +1,52 @@
+amends "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Config.pkl"
+
+local checks = new Mapping<String, Step> {
+  ["shellcheck"] {
+    glob = List("*.sh", "*.app")
+    check = "shellcheck -- {{files}}"
+  }
+  ["ruff"] {
+    glob = "*.py"
+    check = "ruff check -- {{files}}"
+  }
+  ["format"] {
+    glob = "*.py"
+    check = "ruff format --check -- {{files}}"
+  }
+  ["types"] {
+    glob = "*.py"
+    check = "ty check --error-on-warning -- {{files}}"
+  }
+  ["markdown"] {
+    glob = "*.md"
+    check = "rumdl check -- {{files}}"
+  }
+  ["instructions"] {
+    glob = List("AGENTS.md", "CLAUDE.md")
+    check = "agnix --strict AGENTS.md CLAUDE.md"
+  }
+  ["actions"] {
+    glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
+    check = "arbitre --profile pedantic -- {{files}}"
+  }
+  ["secrets"] {
+    check = "betterleaks fs --redact -- {{files}}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    stash = "git"
+    steps = checks
+  }
+  ["pre-push"] {
+    steps {
+      ["check"] {
+        check = "mise run check"
+      }
+    }
+  }
+  ["check"] {
+    steps = checks
+  }
+}
