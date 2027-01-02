@@ -1,3 +1,27 @@
+peer_summary() {
+    flags=unknown
+    if [ -r /sys/class/net/lo/flags ]; then read -r flags </sys/class/net/lo/flags; fi
+    summary="lo=$flags"
+    for peer in sender receiver; do
+        output=sender.log
+        if [ "$peer" = receiver ]; then output=$log; fi
+        network=unknown
+        while IFS= read -r line; do
+            case "$line" in
+                *"Established secure connection"*|*"Established connection"*) network=connected; break ;;
+                *"network is unreachable"*|*"no route to host"*) network=no-route ;;
+                *"cannot assign requested address"*) network=no-address ;;
+                *"connection refused"*) network=refused ;;
+                *"address already in use"*) network=port ;;
+                *"TLS handshake"*) network=handshake ;;
+                *"listener starting"*) network=listening ;;
+            esac
+        done <"$output"
+        summary="$summary $peer=$network"
+    done
+    trace "$summary"
+}
+
 fail_stage() {
     reason=unknown
     case "$1" in

@@ -53,17 +53,27 @@ source = source.replace('    stop_owned "$daemon"', '''    if [ -f "$base.export
     trace "receiver waited result=$result"''')
 source = source.replace('    stop_owned "$agent"', '''    stop_owned "$agent"
     trace "sender waited result=$result"
-    if [ "$created" = yes ]; then rm -rf "$lab"; fi''')
+    if [ "$created" = yes ]; then cd /tmp && rm -rf "$lab"; fi''')
 source = source.replace('"$home/syncthing"', '"$lab/syncthing"')
 source = source[:source.index('activity=$start')] + '''trace "started receiver=$daemon sender=$agent"
 seen=no
+sampled=no
 while :; do
     check_stop
     kill -0 "$daemon" 2>/dev/null || { wait "$daemon"; fail_stage receiver "$?"; }
     kill -0 "$agent" 2>/dev/null || { wait "$agent"; fail_stage sender "$?"; }
-    [ $(($(date +%s)-start)) -lt 90 ] || finish timeout
+    elapsed=$(($(date +%s)-start))
+    if [ "$elapsed" -ge 10 ] && [ "$sampled" = no ]; then peer_summary; sampled=yes; fi
+    if [ "$elapsed" -ge 90 ]; then
+        peer_summary
+        if [ ! -f "$base.export" ] && [ ! -f "$usb" ] && [ -d /mnt/ext1/applications/launcher-poc ]; then
+            echo "usb-test timeout elapsed=$elapsed partial=$seen $summary" >>/mnt/ext1/applications/launcher-poc/home.log
+        fi
+        finish timeout
+    fi
     if [ -f "$lab/in/.syncthing.sample.bin.tmp" ] && [ "$seen" = no ]; then
         seen=yes
+        peer_summary
         trace "partial file present"
         report transfer
     fi

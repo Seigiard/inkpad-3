@@ -39,7 +39,7 @@ pub const Status = struct {
             .errors => "Есть ошибки передачи",
             .failed => "Ошибка запуска или связи",
             .missing => "Syncthing не настроен",
-            .timeout => "Истекло 30 минут",
+            .timeout => "Время ожидания истекло",
             .switching => "Проверьте Wi-Fi",
         };
     }

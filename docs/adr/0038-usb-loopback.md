@@ -11,3 +11,7 @@ Back up applications/sync.app and temporarily replace it with build/launcher/usb
 ## PB740 profile generation failure
 
 The device returned exit code 1 from Syncthing generate for the sender before either peer ran. The original stderr was discarded. Generate both disposable identities with the same executable in an offline ARM container during the build. Embed only their test credentials, IDs and configuration version in the ignored diagnostic worker. Never publish this generated file or use the identities for ordinary sync. Both peers still run on the reader. Restore the regular worker after testing. The diagnostic logs a category for recognized peer startup errors without saving raw output.
+
+## Distinguish probe timeout from production timeout
+
+Launcher displays a duration-neutral timeout because the test allows 90 seconds and the regular worker allows 30 minutes. The test clock starts after the receiver spawns. Sample loopback flags and classify each peer's log after ten seconds and when a partial file appears. On timeout, record elapsed seconds, partial file observation and peer categories if no USB cancellation marker exists. Missing log patterns are inconclusive. Keep peer IDs and raw logs private.
