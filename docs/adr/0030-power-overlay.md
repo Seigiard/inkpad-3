@@ -1,8 +1,12 @@
 # Show confirmed power actions before handing control to firmware
 
-2027-01-01. Accepted for PB740. Extends [0029](0029-launcher-state.md) and preserves the [boot guard](0022-early-power.md).
+2027-01-01. Accepted for PB740. Extends [0029](0029-launcher-state.md) and
+preserves the [boot guard](0022-early-power.md).
 
-The native confirmation callback issued a power request while the desktop still looked interactive. A text field independent of the operation could go stale. Derive the caption and tap lock from the same tagged phase in [state.zig](../../launcher/state.zig).
+The native confirmation callback issued a power request while the desktop still
+looked interactive. A text field independent of the operation could go stale.
+Derive the caption and tap lock from the same tagged phase in
+[state.zig](../../launcher/state.zig).
 
 | Current phase | Event | Result |
 | --- | --- | --- |
@@ -17,6 +21,12 @@ The native confirmation callback issued a power request while the desktop still 
 | Any phase | Hide | Cancel timers and return to idle on next show |
 | Any phase | USB storage | Close this instance. Ignore late actions |
 
-The renderer dims the screen and centers the power caption. Wait for the panel update before changing boot files or requesting power. Keep sleep with the firmware lock screen. Keep the active sync check before dispatch.
+The renderer dims the screen and centers the power caption. Wait for the panel
+update before changing boot files or requesting power. Keep sleep with the
+firmware lock screen. Keep the active sync check before dispatch.
 
-The foreground traversal tests recovery on service readiness and timer delivery. USB exit is intentional. The event loop cannot recover from a blocking firmware call. A timeout does not cancel a pending firmware request or undo a prepared desktop change. Check physical timing on hardware. Restore the previous executable to revert.
+The foreground traversal tests recovery on service readiness and timer delivery.
+USB exit is intentional. The event loop cannot recover from a blocking firmware
+call. A timeout does not cancel a pending firmware request or undo a prepared
+desktop change. Check physical timing on hardware. Restore the previous
+executable to revert.

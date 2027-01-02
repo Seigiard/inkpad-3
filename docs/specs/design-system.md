@@ -1,18 +1,30 @@
 # InkPad 3 launcher design system
 
-Proposed for the [minimal launcher](minimal-launcher.md) on PocketBook PB740. The dimensions below need a physical trial.
+Proposed for the [minimal launcher](minimal-launcher.md) on PocketBook PB740.
+The dimensions below need a physical trial.
 
-Open the [component catalog](components.html) in a browser. It works offline and simulates device actions. It scales examples to the available width. Its two-column layout, theme switch, touch outlines and reset button are catalog tools. The launcher screen layout is defined in the launcher specification.
+Open the [component catalog](components.html) in a browser. It works offline and
+simulates device actions. It scales examples to the available width. Its
+two-column layout, theme switch, touch outlines and reset button are catalog
+tools. The launcher screen layout is defined in the launcher specification.
 
 ## Scope
 
-Build these six controls in InkView as screens need them. Keep one set of metrics and theme values for the launcher. Each control takes state and bounds, draws the state and emits a user action. The screen handles device calls and passes confirmed values or errors back to the control. Drawing must never start a device operation.
+Build these six controls in InkView as screens need them. Keep one set of
+metrics and theme values for the launcher. Each control takes state and bounds,
+draws the state and emits a user action. The screen handles device calls and
+passes confirmed values or errors back to the control. Drawing must never start
+a device operation.
 
-Keep the primary label **Открыть читалку** and the book symbol fixed. Show the selected reader only in settings. Leave the library, reading view and firmware dialogs to their owners.
+Keep the primary label **Открыть читалку** and the book symbol fixed. Show the
+selected reader only in settings. Leave the library, reading view and firmware
+dialogs to their owners.
 
 ## Starting values for the panel
 
-Use panel pixels at 1404 × 1872 in portrait. Measure text with the installed font before layout. Use fonts with Cyrillic glyphs. Allow labels to wrap before reducing type size.
+Use panel pixels at 1404 × 1872 in portrait. Measure text with the installed
+font before layout. Use fonts with Cyrillic glyphs. Allow labels to wrap before
+reducing type size.
 
 | Role | Initial value | Use |
 | --- | --- | --- |
@@ -32,11 +44,17 @@ Use panel pixels at 1404 × 1872 in portrait. Measure text with the installed fo
 | Rule | #ABABAB | #777777 | Separators |
 | Tint | #EEEEEE | #303030 | Inactive surface |
 
-Map the reference tones to available InkView grays. Keep each action identifiable in black and white. Invert ink and paper on press. Use a dashed border or an explicit reason for unavailable items. Show selection by knob position or a filled circle. Show progress with words and no animation. Keep a visible outline for keyboard focus.
+Map the reference tones to available InkView grays. Keep each action
+identifiable in black and white. Invert ink and paper on press. Use a dashed
+border or an explicit reason for unavailable items. Show selection by knob
+position or a filled circle. Show progress with words and no animation. Keep a
+visible outline for keyboard focus.
 
 ## Control contract
 
-For each control, specify its content, hit area, supported states, input, emitted action and redraw region. Use the same control for the same interaction across screens. The following table defines the minimum behavior.
+For each control, specify its content, hit area, supported states, input,
+emitted action and redraw region. Use the same control for the same interaction
+across screens. The following table defines the minimum behavior.
 
 | Control | States and input | Observable result |
 | --- | --- | --- |
@@ -49,11 +67,23 @@ For each control, specify its content, hit area, supported states, input, emitte
 
 ## Layout and verification
 
-- Define shared text styles, spacing, stroke widths, monochrome colors and touch sizes in one place. Use a visible shape, label or mark for each state in both themes.
-- **Provisional sizing for the first PB740 prototype.** At 300 dpi, try a minimum touch area of 96 × 96 pixels (about 8 mm). A small glyph can sit inside a larger touch area. Keep adjacent hit areas disjoint. Validate the size on the physical reader before freezing it.
-- Use one layout calculation for drawing and hit testing. Touch the center, inside edges and gap between adjacent controls. Each touch must activate only its intended target. Disabled controls emit no action.
-- Redraw the changed area including the previous value. An unchanged value must not request a refresh. Reserve full refreshes for screen or theme changes and visible ghosting. Check for stale digits when changing from 100% to 5%.
-- Before accepting a control, render its supported states in both themes with Russian labels at 1404 × 1872. Include a long network name and a sync error. Check clipping, contrast, input feedback and ghosting on the PB740. Record proposed size adjustments separately from verified results.
+- Define shared text styles, spacing, stroke widths, monochrome colors and touch
+  sizes in one place. Use a visible shape, label or mark for each state in both
+  themes.
+- **Provisional sizing for the first PB740 prototype.** At 300 dpi, try a
+  minimum touch area of 96 × 96 pixels (about 8 mm). A small glyph can sit
+  inside a larger touch area. Keep adjacent hit areas disjoint. Validate the
+  size on the physical reader before freezing it.
+- Use one layout calculation for drawing and hit testing. Touch the center,
+  inside edges and gap between adjacent controls. Each touch must activate only
+  its intended target. Disabled controls emit no action.
+- Redraw the changed area including the previous value. An unchanged value must
+  not request a refresh. Reserve full refreshes for screen or theme changes and
+  visible ghosting. Check for stale digits when changing from 100% to 5%.
+- Before accepting a control, render its supported states in both themes with
+  Russian labels at 1404 × 1872. Include a long network name and a sync error.
+  Check clipping, contrast, input feedback and ghosting on the PB740. Record
+  proposed size adjustments separately from verified results.
 
 ## Interaction checks
 
@@ -66,4 +96,7 @@ For each control, specify its content, hit area, supported states, input, emitte
 | Fail a network request | Show the error and a retry action. Keep the primary action available. |
 | Open the restart dialog and press Back | No restart occurs. Restore the screen under the dialog and focus the original button. |
 
-Use the browser examples to review wording and state changes. Verify actual device calls, touch geometry, refresh behavior and physical buttons separately on hardware. Record firmware version, theme, observed result and any revised metrics with the device trial.
+Use the browser examples to review wording and state changes. Verify actual
+device calls, touch geometry, refresh behavior and physical buttons separately
+on hardware. Record firmware version, theme, observed result and any revised
+metrics with the device trial.

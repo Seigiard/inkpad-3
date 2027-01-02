@@ -1,0 +1,23 @@
+[tools]
+hk = "2.19.0"
+pkl = "0.33.2"
+shellcheck = "0.12.0"
+ruff = "0.17.8"
+ty = "1.5.0"
+betterleaks = "2.0.3"
+rumdl = "0.5.0"
+"github:agent-sh/agnix" = "0.69.0"
+arbitre = "3.3.0"
+zig = "0.15.2"
+
+[tasks.check]
+description = "Check the working tree, Git history and launcher behavior"
+run = """
+set -eu
+hk check --all
+betterleaks git --revision HEAD --allow-external-objects --redact
+for module in state controls radio; do
+    zig test "launcher/$module.zig"
+    zig test "launcher/$module.zig" -O ReleaseSmall
+done
+"""
