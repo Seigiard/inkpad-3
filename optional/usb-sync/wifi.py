@@ -1,11 +1,12 @@
 """Start a disposable send-only peer and build the paired USB probe."""
+
 import ipaddress
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 build = root / "build/launcher"
@@ -15,14 +16,38 @@ if not address.is_private or address.is_loopback or address.is_unspecified:
 os.umask(0o077)
 lab = Path(tempfile.mkdtemp(prefix="wifi-", dir=build))
 print(lab, flush=True)
-docker = ["docker", "run", "--platform", "linux/arm/v7", "-v",
-          f"{build}/sync-device-bin:/syncthing:ro"]
+docker = [
+    "docker",
+    "run",
+    "--platform",
+    "linux/arm/v7",
+    "-v",
+    f"{build}/sync-device-bin:/syncthing:ro",
+]
 image = "arm32v7/debian:bookworm-slim"
-subprocess.run(docker + ["--rm", "--network", "none", "-v", f"{lab}:/lab",
-    image, "sh", "-ec", 'for side in sender receiver; do /syncthing generate --home="/lab/$side" >/dev/null; done'], check=True)
+subprocess.run(
+    docker
+    + [
+        "--rm",
+        "--network",
+        "none",
+        "-v",
+        f"{lab}:/lab",
+        image,
+        "sh",
+        "-ec",
+        'for side in sender receiver; do /syncthing generate --home="/lab/$side" >/dev/null; done',
+    ],
+    check=True,
+)
 send = lab / "sender"
 recv = lab / "receiver"
-ids = [ET.parse(side / "config.xml").find("device").attrib["id"] for side in (send, recv)]
+ids = []
+for side in (send, recv):
+    device = ET.parse(side / "config.xml").find("device")
+    if device is None:
+        raise ValueError(f"Missing device in {side.name} profile")
+    ids.append(device.attrib["id"])
 version = int(ET.parse(send / "config.xml").getroot().attrib["version"])
 
 
@@ -62,27 +87,44 @@ chmod 700 "$lab/syncthing" || finish failed
 check_stop
 """
 for name in ("cert.pem", "key.pem"):
-    setup += f"cat >receiver/{name} <<'PEM' || finish failed\n{(recv/name).read_text().strip()}\nPEM\n"
-setup += f'cat >receiver/config.xml <<XML || finish failed\n{config(False)}\nXML\ncheck_stop\n'
+    setup += f"cat >receiver/{name} <<'PEM' || finish failed\n{(recv / name).read_text().strip()}\nPEM\n"
+setup += f"cat >receiver/config.xml <<XML || finish failed\n{config(False)}\nXML\ncheck_stop\n"
 source = (root / "overlay/applications/sync.app").read_text()
-source = source.replace("home=/mnt/ext1/applications/syncthing", """bin=/mnt/ext1/applications/syncthing/syncthing
+source = source.replace(
+    "home=/mnt/ext1/applications/syncthing",
+    """bin=/mnt/ext1/applications/syncthing/syncthing
 lab=/tmp/inkpad-wifi-$$
 home=$lab/receiver
 created=no
 trace() {
     read -r up rest </proc/uptime
     echo "wifi-test $up $1" >>/tmp/inkpad-home/events
-}""")
-source = source[:source.index('[ -x "$home/syncthing" ]')] + setup + source[source.index("report wifi"):]
+}""",
+)
+source = (
+    source[: source.index('[ -x "$home/syncthing" ]')]
+    + setup
+    + source[source.index("report wifi") :]
+)
 source = source.replace('"$home/syncthing"', '"$lab/syncthing"')
-source = source.replace('report wifi', 'trace "initial radio ${2:-standalone}"\nreport wifi')
-source = source.replace('report peer', 'trace "network ready"\nreport peer')
-source = source.replace('    report "$result"', '    trace "restore=$restore result=$result"\n    report "$result"')
-source = source.replace('    stop_owned "$daemon"', '''    trace "stop $result"
+source = source.replace(
+    "report wifi", 'trace "initial radio ${2:-standalone}"\nreport wifi'
+)
+source = source.replace("report peer", 'trace "network ready"\nreport peer')
+source = source.replace(
+    '    report "$result"',
+    '    trace "restore=$restore result=$result"\n    report "$result"',
+)
+source = source.replace(
+    '    stop_owned "$daemon"',
+    """    trace "stop $result"
     stop_owned "$daemon"
     trace "receiver waited $result"
-    if [ "$created" = yes ]; then cd /tmp && rm -rf "$lab"; fi''')
-source = source[:source.index("start=$(date +%s)", source.index("daemon=$!"))] + """phase=waiting
+    if [ "$created" = yes ]; then cd /tmp && rm -rf "$lab"; fi""",
+)
+source = (
+    source[: source.index("start=$(date +%s)", source.index("daemon=$!"))]
+    + """phase=waiting
 read -r stamp rest </proc/uptime || finish failed
 deadline=$((${stamp%%.*} + 150))
 trace "receiver started"
@@ -107,13 +149,40 @@ while :; do
     sleep 1
 done
 """
+)
 assert "/Books" not in source and "generate --home" not in source
 worker = lab / "sync.app"
 worker.write_text(source)
 subprocess.run(["shellcheck", "-s", "sh", worker], check=True)
-subprocess.run(docker + ["-d", "--name", "inkpad-" + lab.name,
-    "--health-cmd", "grep -q ':6EF1 .* 0A ' /proc/net/tcp /proc/net/tcp6",
-    "--health-interval=15s", "--health-timeout=4s",
-    "-p", f"{address}:28401:28401/tcp", "-v", f"{send}:/sender", "-v", f"{sample}:/sample:ro",
-    "-e", "STMONITORED=yes", "-e", "STNOUPGRADE=1", "-e", "STNORESTART=1",
-    image, "timeout", "-k", "5", "1800", "/syncthing", "--home=/sender"], check=True)
+subprocess.run(
+    docker
+    + [
+        "-d",
+        "--name",
+        "inkpad-" + lab.name,
+        "--health-cmd",
+        "grep -q ':6EF1 .* 0A ' /proc/net/tcp /proc/net/tcp6",
+        "--health-interval=15s",
+        "--health-timeout=4s",
+        "-p",
+        f"{address}:28401:28401/tcp",
+        "-v",
+        f"{send}:/sender",
+        "-v",
+        f"{sample}:/sample:ro",
+        "-e",
+        "STMONITORED=yes",
+        "-e",
+        "STNOUPGRADE=1",
+        "-e",
+        "STNORESTART=1",
+        image,
+        "timeout",
+        "-k",
+        "5",
+        "1800",
+        "/syncthing",
+        "--home=/sender",
+    ],
+    check=True,
+)

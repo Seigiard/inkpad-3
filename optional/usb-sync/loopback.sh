@@ -1,3 +1,5 @@
+#!/bin/sh
+: "${log:?}" "${base:?}" "${usb:?}" "${lab:?}" "${bin:?}"
 peer_summary() {
     flags=unknown
     if [ -r /sys/class/net/lo/flags ]; then read -r flags </sys/class/net/lo/flags; fi
@@ -50,6 +52,7 @@ trace "setup"
 report peer
 mkdir "$lab" || fail_stage "mkdir" "$?"
 created=yes
+trace "lab created=$created"
 cd "$lab" || fail_stage "cd" "$?"
 export HOME="$lab" GOMAXPROCS=1 GOMEMLIMIT=32MiB STNOUPGRADE=1 STNORESTART=1 STMONITORED=yes
 cp "$bin" "$lab/syncthing" || fail_stage "copy-binary" "$?"
@@ -58,6 +61,7 @@ mkdir -p in/.stfolder out/.stfolder || fail_stage "folders" "$?"
 dd if=/dev/urandom of=out/sample.bin bs=4096 count=1024 2>/dev/null || fail_stage "payload" "$?"
 check_stop
 @PROFILES@
+: "${sender:?}" "${receiver:?}" "${version:?}"
 configure() {
     cat >"$1/config.xml" <<XML
 <configuration version="$version">
@@ -83,4 +87,5 @@ configure receiver in receiveonly 28402 || fail_stage "receiver-config" "$?"
 check_stop
 ./syncthing --home="$lab/sender" >sender.log 2>&1 &
 agent=$!
+trace "sender started pid=$agent"
 check_stop

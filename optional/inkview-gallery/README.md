@@ -1,6 +1,11 @@
 # InkView Gallery
 
-Standalone PB740 experiment for comparing firmware widgets before changing Launcher. Run `./launcher/build.sh` to prepare the pinned SDK and Zig. Then run `sh optional/inkview-gallery/build.sh` from the repository root. Copy only `build/launcher/InkViewGallery.app` to an unused `applications/InkViewGallery.app` path. Verify the copy and eject. Open Applications → InkViewGallery in portrait.
+Standalone PB740 experiment for comparing firmware widgets before changing
+Launcher. Run `./launcher/build.sh` to prepare the pinned SDK and Zig. Then run
+`sh optional/inkview-gallery/build.sh` from the repository root. Copy only
+`build/launcher/InkViewGallery.app` to an unused
+`applications/InkViewGallery.app` path. Verify the copy and eject. Open
+Applications → InkViewGallery in portrait.
 
 | Pair | What to check on hardware |
 | --- | --- |
@@ -11,6 +16,11 @@ Standalone PB740 experiment for comparing firmware widgets before changing Launc
 | Message and OpenKeyboard | Check text size, keyboard and dismissal. Use sample text only |
 | SetPanelType and OpenControlPanel | Toggle the panel twice. The frontlight window changes real device settings |
 
-The index and list row contents are drawn by the app. InkView owns the dialogs, list navigation and editor. The panel toggle is local to the app. The editor uses a unique file in /tmp and removes it on normal exit. The shade controls real device settings. Close it without changing them. The earlier OpenFrontLightConfig call showed no window on PB740.
+The index and list row contents are drawn by the app. InkView owns the dialogs,
+list navigation and editor. The panel toggle is local to the app. The editor
+uses a unique file in /tmp and removes it on normal exit. The shade controls
+real device settings. Close it without changing them. The earlier
+OpenFrontLightConfig call showed no window on PB740.
 
-Use the top-right exit action or Back. To uninstall, remove the verified gallery executable. No desktop, association or startup edits are required.
+Use the top-right exit action or Back. To uninstall, remove the verified gallery
+executable. No desktop, association or startup edits are required.

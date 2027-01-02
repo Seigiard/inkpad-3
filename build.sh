@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-repo=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+repo=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 archive=${1:?Pass the PocketBook 1.2.6 zip path}
 expected=5a555dbdacafea478c2d13e36dca870b36cb2b339375a3996f87373fc2148e86
 actual=$(shasum -a 256 "$archive")
