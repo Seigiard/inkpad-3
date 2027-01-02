@@ -4,10 +4,14 @@ This public repository tracks a physical PocketBook PB740. Kaft and KOReader
 share books. They have separate launchers and settings. The staging tree is
 reproducible. The reader also contains private, mutable data.
 
+- Run `mise run check` before finishing. All checks must pass.
+- Regenerate files under `build/` with the build scripts. Never edit them by hand.
+- Keep lint rules enabled. Get human approval for each exception and document
+  the specific path, rule and reason.
 - Before device work, read [the latest device log](docs/device-log.md) and
   [recovery steps](docs/recovery.md). Check the mounted model, firmware and
-  current files against the recorded state. If present, `private/context.md`
-  locates local backups and the original setup session.
+  current files against the recorded state. The optional context.md file in the
+  private directory lists local backups and the original setup session.
 - Before changing launch, input, storage or sync behavior, read
   [the ADRs](docs/adr/). Record each new durable decision in a numbered ADR.
   Include date, status, context, choice, alternatives, consequences and

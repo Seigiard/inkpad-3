@@ -18,6 +18,27 @@ need [hardware checks](docs/device-log.md).
 - [Design decisions](docs/adr/)
 - [Agent instructions](CLAUDE.md)
 
+## Check a change
+
+Install [mise](https://mise.jdx.dev/), review `mise.toml` and `hk.pkl`, then run
+these commands from the repository root in a full Git clone.
+
+```sh
+mise trust
+mise install
+mise exec -- hk install --mise
+mise run check
+```
+
+The commit hook checks staged files. Before a push, the full check also scans
+the history reachable from HEAD and runs the launcher tests in Debug and
+ReleaseSmall. GitHub Actions runs the same command on pull requests and pushes
+to main. It needs no device, private files or Kaft archive.
+
+Use `mise exec -- arbitre update --diff --freeze --min-age 7` to review action
+updates. Run the separate ARM simulation with `sh launcher/test-home.sh` on a
+Docker host that supports ARMv7.
+
 ## Rebuild on a Mac
 
 Download
