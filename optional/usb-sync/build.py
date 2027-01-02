@@ -15,6 +15,8 @@ trace() {
     read -r up rest </proc/uptime
     echo "usb-test $up $1" >>/tmp/inkpad-home/events
 }''')
+source = source.replace('stamp=$(birth "$$") || exit 1', 'trace "worker entered"\nstamp=$(birth "$$") || { trace "cannot read process start"; exit 1; }')
+source = source.replace('if ! claim; then', 'if ! claim; then\n    trace "claim failed"')
 source = source.replace('net=/ebrmain/bin/netagent', 'net=/bin/false')
 source = source.replace('    stop_owned "$daemon"', '''    if [ -f "$base.export" ] || [ -f "$usb" ]; then trace "USB requested"; fi
     trace "stop result=$result receiver=$daemon sender=$agent"
@@ -28,8 +30,8 @@ source = source[:source.index('activity=$start')] + '''trace "started receiver=$
 seen=no
 while :; do
     check_stop
-    kill -0 "$daemon" 2>/dev/null || finish failed
-    kill -0 "$agent" 2>/dev/null || finish failed
+    kill -0 "$daemon" 2>/dev/null || { wait "$daemon"; fail_stage receiver "$?"; }
+    kill -0 "$agent" 2>/dev/null || { wait "$agent"; fail_stage sender "$?"; }
     [ $(($(date +%s)-start)) -lt 90 ] || finish timeout
     if [ -f "$lab/in/.syncthing.sample.bin.tmp" ] && [ "$seen" = no ]; then
         seen=yes

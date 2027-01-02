@@ -34,3 +34,15 @@ test ! -e /mnt/ext1/Books
 if grep -l '^syncthing$' /proc/[0-9]*/comm; then exit 1; fi
 grep -q ' cancelled ' /tmp/inkpad-sync.state
 ARM
+
+# #given No executable is available to stage.
+docker run --network none --platform linux/arm/v7 --rm -i \
+    -v "$PWD/build/launcher/usb-test.app:/worker:ro" \
+    arm32v7/debian:bookworm-slim sh -es <<'ARM'
+mkdir /tmp/inkpad-home
+# #when
+sh /worker --launcher off
+# #then
+grep 'failed stage=copy-binary rc=1' /tmp/inkpad-home/events
+test ! -e /tmp/inkpad-sync.lock
+ARM

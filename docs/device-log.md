@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Loopback setup diagnostics.** The owner saw a generic startup or connection failure. The persistent trace only showed the preceding idle USB background and exit. The failing step remains unknown. Verified firmware, wrapper, Launcher and test worker. Saved and verified the first diagnostic script under private PB740-usb-diag-20270102-n2jnhxl4. Updated only `applications/sync.app` via `applications/sync.diag-new`. Removed the generated AppleDouble entry after signature verification. Verified bytes, executable access and SHA-256 13455464a743c729869ee04c75890d26e4c1da9f39f81d07fed171b4ed86d8aa. Ejected. Restore normal sync from PB740-usb-test-20270102-el3ky62s as below.
+
+The diagnostic records failure stage and exit code in the RAM trace and appends the error to `applications/launcher-poc/home.log` if no USB cancellation marker exists. It reads generated XML fields with shell builtins. The ARM container passed both cancellation during transfer and missing-executable diagnostics. Awaiting PB740 retry.
+
 **Temporary loopback worker installed.** The Mac mounted PB740 during the idle check. Two Launcher starts reached the task manager. The last USB trace was still in RAM. Verified firmware, Launcher, wrapper and original worker. Backed up only `applications/sync.app` to private PB740-usb-test-20270102-el3ky62s. Restore this file from the backup and verify SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5 before normal sync.
 
 Installed [0038](adr/0038-usb-loopback.md) via `applications/sync.usb-test-new`, removed generated AppleDouble after signature verification, checked identical bytes, executable access and SHA-256 71e9d87a324b4480ddc841cb816a99655fec86169ce2b24eb0a6b1623c419448. Ejected. In the offline ARM run, allocation rose from 384 to 640 KiB. Both waits finished 2.09 seconds after the worker observed cancellation. Hardware cancellation remains unverified.
