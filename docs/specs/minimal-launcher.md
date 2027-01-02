@@ -14,10 +14,8 @@ This document describes intended behavior. See the
 
 ## Next steps
 
-**Timing and panel checks.** Run the [four timing measurements](#performance-and-scope)
-   five times each. Verify visible readiness with an early tap. Check both
-   themes, touch boundaries and stale digits after changing brightness from
-   100% to 5%.
+**Panel checks during normal use.** In both themes, watch for missed taps
+near control edges and stale digits when changing brightness from 100% to 5%.
 
 Use the [acceptance matrix](#acceptance-on-pb740) for regression testing.
 The [device log](../device-log.md) records results in reverse chronological order.
@@ -196,10 +194,13 @@ the current persistent Home installation.
 
 ## Performance and scope
 
-Target one second from launcher process entry to a visible, tappable first
-screen. Measure firmware startup, launcher readiness, warm task switching and
-cold reader startup separately. Report five runs and the slowest result for
-each. The one-second target applies only to launcher readiness.
+The Launcher target is a visible, tappable screen within one second of
+process entry. The [recorded baseline](../device-log.md) measures the first
+display update call through its return. Physical readiness remains unmeasured.
+
+On 2027-01-02 the owner opted to skip dedicated timing runs. Revisit only
+for a noticeable delay or missed input. Measure the affected step separately
+from firmware boot, Launcher startup, task switching and cold reader startup.
 
 Prefer native C and InkView. Use a small settings file. Keep network requests,
 application discovery and book scanning off the startup path. Do not add a
@@ -211,7 +212,7 @@ sync on charge from the MVP.
 
 | Scenario | Evidence required |
 | --- | --- |
-| First boot offline | One screen fits. The primary action responds. Record the four timing measurements separately. |
+| First boot offline | One screen fits. The primary action responds. |
 | Switch readers when a second reader is installed | The selected app becomes visible and accepts input. Selection survives reboot. File associations and pairing stay unchanged. |
 | Missing reader or repeated taps | One launch at most. A failed launch leaves a usable chooser and controls. |
 | Light and power | Manual brightness, warmth and automatic mode survive switching apps. Sleep and wake preserve the foreground task. |
