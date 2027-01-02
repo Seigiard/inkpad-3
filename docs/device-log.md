@@ -2,6 +2,22 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Kaft exit prompt.** The second trial recorded sample-open and inactive.
+InkView reported an inactive task when the timer fired. The test skipped
+the exit. Installed b781cfa to request confirmation in the sample reader.
+ARM LuaJIT with simulated UI callbacks exercised confirmation, no input,
+cancellation, a different book and a document change. Panel results pending.
+
+Verified firmware, wrapper, Launcher and previous trial hash. Saved and
+verified `applications/KaftRecovery.app` and
+`applications/launcher-poc/recovery.log` under private
+PB740-kaft-prompt-20270102-0h40uqej. Restore both to revert.
+Installed via `applications/KaftRecovery.prompt-new`. Removed verified
+AppleDouble `applications/._KaftRecovery.app` and the saved result.
+Verified executable access, identical bytes and SHA-256
+94b19a0e8f5ae380eddaef3a09a62bf69293ef99da473f583c4e6651a27b60f3.
+Ejected.
+
 **Kaft exit timer retry.** The owner saw no automatic exit.
 `applications/launcher-poc/recovery.log` contained only `started`.
 The original timer missed a delayed book open in ARM simulation. The
