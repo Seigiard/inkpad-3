@@ -2,6 +2,12 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Sync diagnostics verified.** After a USB disconnect and reconnect, the
+Home log showed exactly two sessions. Manual Stop cancelled the first after
+5.17 seconds, before the receiver started. The second started its receiver
+after 8.20 seconds and completed normally after 60.47 seconds. No third
+session appeared before USB export. No device files changed during inspection.
+
 **Sync diagnostics trial.** The owner reported no obvious issue during the
 touch trial. The old logs could not establish the number of sessions.
 Verified firmware, Home wrapper, Launcher and previous worker. Saved and

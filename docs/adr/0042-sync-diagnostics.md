@@ -1,6 +1,6 @@
 # 0042 Record sync sessions in the Home trace
 
-2027-01-02. Local trial following [0041](0041-sync-touch.md).
+2027-01-02. Verified on PB740 following [0041](0041-sync-touch.md).
 
 Database timestamps after the touch trial could not show whether releasing
 Stop started another session. The last status alone loses that history.
