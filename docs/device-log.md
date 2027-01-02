@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**PC connection during Wi-Fi transfer.** The owner connected USB while Launcher displayed the receiving status. After restarting the expired test sender, the Mac logged a peer connection at 09:28:05 CET and EOF at 09:28:17. The container reported 1.23 MB of outgoing traffic. PB740 mounted. Receiver exit, lock release and Wi-Fi restoration still need the RAM trace after Home restarts. The sample was in RAM.
+
+Verified firmware, wrapper, Launcher and test worker. Saved the outgoing `applications/sync.app` in private PB740-usb-wifi-end-20270102-ubm2e6tg. Restored regular sync from PB740-usb-wifi-20270102-uj5emqb3 via `applications/sync.restore-new`. Removed generated AppleDouble after signature verification. Verified executable access, identical bytes to the overlay and SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Ejected. Removed both test containers and private build directories. To repeat, generate a fresh pair per [0039](adr/0039-usb-wifi.md).
+
 **Automatic Wi-Fi restored in the test worker.** The previous generator omitted the network setup block. The ARM check reproduced the missing enable request. With the corrected [0039](adr/0039-usb-wifi.md) worker the simulated agent received on then off for an initially disabled radio and no commands for an enabled radio. Both transfers grew before USB cancellation. Actual radio behavior remains pending.
 
 Verified firmware, wrapper, Launcher and previous probe. Saved the outgoing `applications/sync.app` under private PB740-usb-auto-20270102-g_yq5nl7. The previous sender is stopped. Restore normal sync from verified PB740-usb-wifi-20270102-uj5emqb3 instead. Replaced only `applications/sync.app` via `applications/sync.auto-new`, removed generated AppleDouble after signature verification, verified executable access and identical bytes with SHA-256 ab5a0b9b1071f2bfc20a2a70fca522ee1fc7d91627ffa385c306f446994df359. Ejected.
