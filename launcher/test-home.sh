@@ -1,7 +1,17 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
+root=$PWD
+zig=${ZIG:-$PWD/build/launcher/tools/ziglang/zig}
+out=${LAUNCHER_OUT:-$PWD/build/launcher}
+"$zig" build-obj launcher/stock-sim.zig -target arm-linux-gnueabi -mcpu cortex_a7 \
+    -O ReleaseSmall -lc -I"$out/sdk" -femit-bin="$out/stock-sim.o"
+cd "$out/sdk"
+"$zig" ld.lld --dynamic-linker /lib/ld-linux.so.3 -o ../stock-sim \
+    crt1.o crti.o ../stock-sim.o libc-2.23.so libc_nonshared.a ld-2.23.so crtn.o
+cd "$root/launcher"
 docker run -i --rm --network none --platform linux/arm/v7 \
+    -v "$out:/app:ro" \
     -v "$PWD/home.sh:/persistent:ro" \
     -v "$PWD/home-once.sh:/trial:ro" \
     -v "$PWD/../optional/autostart/system/bin/bookshelf.app:/previous:ro" \
@@ -125,4 +135,47 @@ chmod +x /tmp/fail/cp
 PATH=/tmp/fail:$PATH "$desktop"
 # #then
 test "$(tail -1 /tmp/events)" = stock
+
+# #given A temporary return must survive Home requests but not a cold boot.
+rmdir applications/launcher-poc/home.pending
+mkdir -p /tmp/inkpad-home
+mkdir -p system/config
+echo 'openlastbook=1' >system/config/global.cfg
+cp /app/sdk/ld-2.23.so /lib/ld-linux.so.3
+chmod +x /lib/ld-linux.so.3
+ln -s /app/sdk/libc-2.23.so /tmp/libc.so.6
+cat >applications/Launcher.app <<'APP'
+#!/bin/sh
+rmdir /mnt/ext1/applications/launcher-poc/home.pending
+echo launcher >>/tmp/events
+APP
+: >/tmp/events
+# #when
+LD_LIBRARY_PATH=/tmp /app/stock-sim
+"$desktop"
+rm -rf /tmp/inkpad-home
+"$desktop"
+# #then
+test "$(cat /tmp/events)" = "$(printf 'stock\nstock\nlauncher')"
+
+# #given A permanent return survives two cold boots.
+: >/tmp/events
+# #when
+LD_LIBRARY_PATH=/tmp /app/stock-sim permanent
+for boot in 1 2; do
+    rm -rf /tmp/inkpad-home
+    "$desktop"
+done
+# #then
+test "$(cat /tmp/events)" = "$(printf 'stock\nstock\nstock')"
+test "$(cat system/config/global.cfg)" = 'openlastbook=1'
+# #given The stock executable exists but its interpreter cannot start.
+rm applications/launcher-poc/home.disabled
+printf '%s\n' '#!/missing-interpreter' >/ebrmain/bin/bookshelf.app
+: >/tmp/events
+# #when
+LD_LIBRARY_PATH=/tmp /app/stock-sim permanent
+"$desktop"
+# #then
+test "$(cat /tmp/events)" = "$(printf 'launcher\nlauncher')"
 TEST

@@ -23,6 +23,7 @@ allow_restart() {
 }
 
 if [ -f /mnt/ext1/system/kaft-autostart.disabled ] &&
+    [ ! -e /tmp/inkpad-home/stock ] &&
     [ ! -e "$dir/home.disabled" ] && [ -x "$launcher" ] &&
     mkdir "$dir/home.pending" 2>/dev/null && sync; then
     # Leave neither the working directory nor the running executable on the USB volume.

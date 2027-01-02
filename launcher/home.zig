@@ -12,13 +12,20 @@ const Command = *align(1) const fn (c_long, c_long) callconv(.c) c_long;
 pub var persistent = false;
 pub var trial = false;
 
-pub fn disable() bool {
-    trace("stock requested");
+const Stock = @import("stock.zig").Mode;
+var handoff: ?Stock = null;
+
+pub fn selectStock(mode: Stock) bool {
+    if (!persistent or checking or handoff != null or ink.usbConnected() != 0) return false;
+    if (!mode.prepare()) return false;
+    handoff = mode;
+    trace(if (mode == .temporary) "stock until reboot" else "stock selected");
     saveTrace();
-    const file = iv.fopen(dir ++ "home.disabled", "w") orelse return false;
-    if (iv.fclose(file) != 0) return false;
-    std.os.linux.sync();
     return true;
+}
+
+pub fn finishHandoff() void {
+    if (handoff) |mode| mode.replace();
 }
 
 pub const probe = @hasDecl(iv, "INKPAD_HOME_PROBE");
@@ -273,6 +280,7 @@ pub fn beforePowerChange() void {
 }
 
 pub fn usbStoreIn() void {
+    handoff = null;
     cleanExit();
     if (!checking) return;
     stop();

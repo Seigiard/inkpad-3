@@ -31,3 +31,5 @@ cable cycles on hardware.
 
 [0035](0035-home-crash-loop.md) adds a guard for repeated failures after the
 initial service check.
+
+[0043](0043-stock-handoff.md) replaces the reboot on manual desktop return.

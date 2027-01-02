@@ -30,3 +30,5 @@ USB exit is intentional. The event loop cannot recover from a blocking firmware
 call. A timeout does not cancel a pending firmware request or undo a prepared
 desktop change. Check physical timing on hardware. Restore the previous
 executable to revert.
+
+[0043](0043-stock-handoff.md) replaces the reboot on manual desktop return.

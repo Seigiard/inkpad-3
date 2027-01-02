@@ -13,7 +13,7 @@ pub const Header = struct {
 pub const Light = struct { automatic: ?bool, warmth: i32, on: bool, value: i32 };
 pub const Point = struct { x: i32, y: i32 };
 pub const Target = enum { kaft, selected };
-pub const Power = enum { reboot, shutdown, restore, trial };
+pub const Power = enum { reboot, shutdown, temporary, restore, trial };
 pub const Phase = union(enum) {
     idle,
     waiting,
@@ -27,7 +27,7 @@ pub const Phase = union(enum) {
             .power => |op| switch (op) {
                 .reboot => "Перезагружаем…",
                 .shutdown => "Выключаем…",
-                .restore => "Возвращаем PocketBook…",
+                .temporary, .restore => "Открываем рабочий стол PocketBook…",
                 .trial => "Запускаем пробный режим…",
             },
             .idle, .failed => null,
@@ -40,7 +40,7 @@ pub const Phase = union(enum) {
             .reader => "Читалка не открылась. Нажмите ещё раз.",
             .reboot => "Перезагрузка не началась.",
             .shutdown => "Выключение не началось.",
-            .restore => "Не удалось отключить Launcher.",
+            .restore => "Не удалось открыть рабочий стол PocketBook.",
             .trial => "Проверка не пройдена. Запуск отменён.",
         };
     }
@@ -163,7 +163,7 @@ pub const State = struct {
                 self.phase = .{ .failed = switch (op) {
                     .shutdown => .shutdown,
                     .reboot => .reboot,
-                    .restore => if (action == .preparation_failed) .restore else .reboot,
+                    .temporary, .restore => .restore,
                     .trial => if (action == .preparation_failed) .trial else .reboot,
                 } };
             },
@@ -332,6 +332,7 @@ test "all reachable foreground phases recover without another tap or USB" {
         .preparation_failed,
         .{ .confirmed = .shutdown },
         .{ .confirmed = .reboot },
+        .{ .confirmed = .temporary },
         .{ .confirmed = .restore },
         .{ .confirmed = .trial },
     };

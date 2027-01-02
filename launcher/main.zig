@@ -52,7 +52,11 @@ fn powerTimeout(_: ?*anyopaque) callconv(.c) void {
 fn changePower(op: model.Power) void {
     iv.WaitForUpdateComplete();
     switch (op) {
-        .restore => if (!home.disable()) return dispatch(.preparation_failed),
+        .temporary, .restore => {
+            if (!home.selectStock(if (op == .temporary) .temporary else .permanent)) return dispatch(.preparation_failed);
+            iv.CloseApp();
+            return;
+        },
         .trial => if (!home.arm()) return dispatch(.preparation_failed),
         .shutdown, .reboot => home.beforePowerChange(),
     }
@@ -293,5 +297,6 @@ pub export fn main(argc: c_int, args: [*][*:0]const u8) c_int {
     home.trial = argc == 2 and std.mem.eql(u8, std.mem.span(args[1]), "--home-trial");
     _ = iv.clock_gettime(iv.CLOCK_MONOTONIC, &start);
     iv.InkViewMain(event);
+    if (!state.closing) home.finishHandoff();
     return 0;
 }

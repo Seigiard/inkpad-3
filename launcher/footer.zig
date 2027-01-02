@@ -53,18 +53,28 @@ pub fn settings() void {
     home.trace("settings");
     const name = if (selected_reader.*) |*app| app.name() else "Выбрать";
     options[1].text = @constCast(std.fmt.bufPrintZ(&reader_label, "Читалка · {s}", .{name}) catch "Читалка");
-    options[5].text = @constCast(if (home.persistent or home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
+    options[5].text = @constCast(if (home.persistent) "Рабочий стол PocketBook" else if (home.trial) "Вернуться в PocketBook" else "Выйти из Launcher");
     options[6] = if (home.available()) item(4, "Пробный запуск Launcher") else .{};
     if (home.armed()) options[6] = item(6, "Имитировать сбой Launcher");
     if (home.stallArmed()) options[6] = item(7, "Приостановить Launcher на 15 с");
     show(&options, setting);
 }
 
+var desktops = [_]iv.imenuex{ item(0, "Рабочий стол PocketBook"), item(1, "До перезагрузки"), item(2, "Сделать основным"), .{} };
+
+fn desktopAction(id: c_int) callconv(.c) void {
+    switch (id) {
+        1 => if (!blocked()) dispatch(.{ .confirmed = .temporary }),
+        2 => confirm(.restore),
+        else => {},
+    }
+}
+
 fn setting(id: c_int) callconv(.c) void {
     switch (id) {
         1 => chooseReader(),
         2 => launchApp("/ebrmain/bin/settings.app"),
-        3 => if (home.persistent) confirm(.restore) else iv.CloseApp(),
+        3 => if (home.persistent) show(&desktops, desktopAction) else iv.CloseApp(),
         4 => if (home.available()) confirm(.trial),
         5 => dispatch(.open_panel),
         6 => if (home.armed() and !blocked()) {
@@ -214,7 +224,8 @@ fn confirm(comptime op: model.Power) void {
     const prompt, const button = switch (op) {
         .shutdown => .{ "Выключить устройство?", "Выключить" },
         .reboot => .{ "Перезагрузить устройство?", "Перезагрузить" },
-        .restore => .{ "Вернуть рабочий стол PocketBook и перезагрузить устройство?", "Вернуть" },
+        .temporary => unreachable,
+        .restore => .{ "Сделать рабочий стол PocketBook основным? Чтобы вернуть Launcher, понадобится компьютер.", "Сделать основным" },
         .trial => .{ "Перезагрузить устройство для пробного запуска Launcher?", "Попробовать" },
     };
     iv.Dialog(iv.ICON_QUESTION, "PocketBook", prompt, "Отмена", button, struct {

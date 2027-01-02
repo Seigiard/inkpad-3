@@ -185,9 +185,18 @@ first, then the matching `system/bin/bookshelf.app` and
 After a successful PC link, inspect `applications/launcher-poc/home.log` on the
 following connection for events saved across the previous handoff.
 
-Use **Настройки → Вернуться в PocketBook → Вернуть и перезагрузить**. Stop sync
-first. This writes `applications/launcher-poc/home.disabled` before reboot. If
-reboot does not start, restart with the power button.
+Stop sync and open **Настройки → Рабочий стол PocketBook** in the
+[handoff build](adr/0043-stock-handoff.md).
+
+- **До перезагрузки** selects PocketBook until the next cold boot. Sleep
+  and USB do not reset this choice.
+- **Сделать основным** asks for confirmation and creates
+  `applications/launcher-poc/home.disabled`. To re-enable Launcher, connect
+  over USB, back up and move this empty file off the device, eject and reboot.
+  Keep any crash guard in place until the cause is understood.
+
+Both choices preserve the firmware startup preference. On the earlier build,
+**Настройки → Вернуться в PocketBook** disables Launcher and requests a reboot.
 
 If Launcher hangs during startup, restart with the power button. A pending
 launch sends the next desktop request to PocketBook. The guard can clear
