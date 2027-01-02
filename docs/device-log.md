@@ -2,6 +2,10 @@
 
 ## 2027-01-02 · PB740 · U740.6.8.4473
 
+**Wi-Fi cancellation probe installed.** Verified firmware, wrapper, Launcher, regular worker and Syncthing executable. Two ARM container receivers connected in succession through the Mac LAN address. Both partial files grew from 512 to 768 KiB. Each receiver wait completed 1.06 seconds after cancellation. Both released the lock. PB740 transfer and cancellation remain pending.
+
+Saved and verified `applications/sync.app` in private PB740-usb-wifi-20270102-uj5emqb3. Restore that file for normal sync and verify SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Installed the temporary [0039](adr/0039-usb-wifi.md) receiver via `applications/sync.wifi-new`, removed generated AppleDouble after signature verification, verified executable access and identical bytes with SHA-256 dd1feef0f4e72412cc287b02b9df5e9d0527b9b40d91efc0bd0ae9be13136553. Ejected. Real pairing and books unchanged.
+
 **Restored normal sync after the loopback test.** The trace showed lo=0x8 and both peers reported no-address. USB cancellation started at uptime 593.28 s. The receiver wait completed at 594.30 s. There was no sender wait or lock release record. The Mac mounted the volume. This confirms cancellation during peer wait only. See [0038](adr/0038-usb-loopback.md).
 
 Verified firmware, wrapper, Launcher and diagnostic bytes. Saved and verified the outgoing `applications/sync.app` under private PB740-usb-end-20270102-wg108zde for diagnostic rollback. Restored the regular worker from PB740-usb-test-20270102-el3ky62s via `applications/sync.restore-new`. Removed the generated AppleDouble entry after signature verification. Verified executable access, identical bytes to the overlay and SHA-256 e456a4ca3038ebc2534b06a6a3cef34b5b11565cf5089a07388dc6ba1d5e61f5. Kept Launcher and USB mount unchanged. Active transfer cancellation remains unverified.
