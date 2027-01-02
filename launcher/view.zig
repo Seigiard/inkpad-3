@@ -111,7 +111,12 @@ fn primary(notice: [*:0]const u8) void {
     text(area, small, ink, iv.ALIGN_CENTER, notice);
 }
 
-fn slider(input: controls.Input, id: Control, name: [*:0]const u8, value: i32) void {
+fn slider(input: controls.Input, id: Control) void {
+    const name, const value = switch (id) {
+        .brightness => .{ "Яркость", input.level },
+        .warmth => .{ "Теплота", input.warmth },
+        else => unreachable,
+    };
     const b = id.box();
     const cy = b.y + @divTrunc(b.h, 2);
     const color = if (input.enabled(id)) ink else gray();
@@ -159,8 +164,8 @@ fn lighting(input: controls.Input) void {
     } else {
         text(b, small, ink, iv.ALIGN_CENTER, "Системная шторка ›");
     }
-    slider(input, .brightness, "Яркость", input.level);
-    slider(input, .warmth, "Теплота", input.warmth);
+    slider(input, .brightness);
+    slider(input, .warmth);
 }
 
 pub fn portrait() bool {
@@ -252,9 +257,17 @@ pub fn render(previous: *const model.State, state: *const model.State, force: bo
     }
     const before = previous.input;
     const after = state.input;
-    if (before.level != after.level or before.warmth != after.warmth or before.automatic != after.automatic) {
+    const brightness = before.level != after.level;
+    const warmth = before.warmth != after.warmth;
+    if (before.automatic != after.automatic or (before.level > 0) != (after.level > 0) or (brightness and warmth)) {
         lighting(after);
         partial(controls.light_area);
+    } else if (brightness or warmth) {
+        const id: Control = if (brightness) .brightness else .warmth;
+        const b = id.box();
+        iv.FillArea(b.x, b.y, b.w, b.h, paper);
+        slider(after, id);
+        partial(b);
     }
     if (!std.meta.eql(previous.network, state.network)) {
         network(state.network);
