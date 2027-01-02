@@ -232,7 +232,10 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
         iv.EVT_SAVESTATE => home.trace("save state"),
         iv.EVT_FSINCOMING => home.trace("filesystem incoming"),
         iv.EVT_FSCHANGED => home.trace("filesystem changed"),
-        iv.EVT_USBSTORE_OUT => home.trace("USB storage out"),
+        iv.EVT_USBSTORE_OUT => {
+            home.trace("USB storage out");
+            sync.resumeStorage();
+        },
         iv.EVT_NET_CONNECTED, iv.EVT_NET_DISCONNECTED, iv.EVT_PANEL_NETWORK => pollNetwork(null),
         iv.EVT_PANEL_FRONT_LIGHT, iv.EVT_FOCUS => {
             if (ready and state.visible and state.portrait) {
@@ -258,7 +261,7 @@ fn event(kind: c_int, x: c_int, y: c_int) callconv(.c) c_int {
             home.trace("exit");
             if (!state.closing and ink.usbConnected() > 0) {
                 sync.requestHandoff();
-                home.cleanExit();
+                home.usbStoreIn();
                 sync.finishHandoff();
             }
             home.stop();

@@ -27,6 +27,7 @@ fi
 SH
 cat >"$home/syncthing" <<'SH'
 #!/bin/sh
+[ "$STMONITORED" = yes ] || exit 1
 if [ "$SESSION" = slow ]; then trap '' TERM; fi
 echo $$ >>/tmp/started
 exec sleep 25
@@ -44,7 +45,7 @@ await_file /tmp/started
 daemon=$(cat /tmp/started)
 # #when
 touch "$base.$owner.usb"
-for i in $(seq 1 140); do [ -f "$base.lock" ] || break; sleep .1; done
+for i in $(seq 1 30); do [ -f "$base.lock" ] || break; sleep .1; done
 # #then
 test ! -f "$base.lock"
 if kill -0 "$daemon" 2>/dev/null; then echo 'released a live daemon' >&2; exit 1; fi
@@ -75,4 +76,19 @@ wait "$b"
 wait "$c"
 test ! -e "$base.lock"
 echo 'exclusive recovery OK'
+
+# #given A different process has reused the stale owner's PID.
+echo "$$ 0" >"$base.lock"
+rm /tmp/started
+# #when
+sh /worker --launcher on &
+owner=$!
+await_file /tmp/started
+kill -TERM "$owner"
+wait "$owner"
+# #then
+test ! -f "$base.lock"
+! kill -0 "$(cat /tmp/started)" 2>/dev/null || exit 1
+grep -q "^$owner cancelled " "$base.state"
+echo 'recycled PID and worker termination OK'
 ARM

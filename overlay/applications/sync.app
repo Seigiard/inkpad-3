@@ -21,29 +21,48 @@ notify() {
     fi
 }
 
+cancelled=no
+trap 'cancelled=yes' TERM INT HUP
+
+# Field 22 follows the parenthesized process name and 19 other fields.
+birth() {
+    read -r line <"/proc/$1/stat" || return 1
+    fields=${line##*) }
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19; do fields=${fields#* }; done
+    echo "${fields%% *}"
+}
+
 # Every claimant must pass the same gate, including when the old owner exits
 # between reading its PID and removing a stale lock.
 claim() {
     mkdir "$base.recover" 2>/dev/null || return 1
-    trap 'rm -f "$base.$$.owner"; rmdir "$base.recover"; exit 1' TERM INT HUP
+
     if [ -f "$base.lock" ]; then
-        owner=$(cat "$base.lock" 2>/dev/null)
+        token=$(cat "$base.lock" 2>/dev/null)
+        owner=${token%% *}
         case "$owner" in
             ''|*[!0-9]*) : ;;
-            *) if ! kill -0 "$owner" 2>/dev/null; then rm -f "$base.lock"; fi ;;
+            *) if ! kill -0 "$owner" 2>/dev/null ||
+                { [ "$token" != "$owner" ] && stamp=$(birth "$owner") && [ "$token" != "$owner $stamp" ]; }; then
+                rm -f "$base.lock"
+            fi ;;
         esac
     fi
     claimed=no
-    if echo "$$" > "$base.$$.owner" && ln "$base.$$.owner" "$base.lock" 2>/dev/null; then
+    if echo "$identity" > "$base.$$.owner" && ln "$base.$$.owner" "$base.lock" 2>/dev/null; then
         claimed=yes
     fi
     rm -f "$base.$$.owner"
-    trap - TERM INT HUP
     rmdir "$base.recover"
     [ "$claimed" = yes ]
 }
 
-if [ "$standalone" = yes ] && [ -f "$base.export" ]; then exit 0; fi
+if [ "$standalone" = yes ] && [ -f "$base.export" ]; then
+    notify "Отключите USB и откройте Launcher"
+    exit 0
+fi
+stamp=$(birth "$$") || exit 1
+identity="$$ $stamp"
 if ! claim; then
     notify "Синхронизация уже запущена"
     exit 0
@@ -73,6 +92,7 @@ await_child() {
     while owned "$1" && [ "$retries" -gt 0 ]; do
         retries=$((retries-1))
         sleep 1
+        if [ "$1" = "$daemon" ] && { [ -f "$usb" ] || [ -f "$base.export" ]; }; then break; fi
     done
     if owned "$1"; then
         result=cleanup
@@ -104,7 +124,7 @@ cleanup() {
     report "$result"
     if [ -f "$usb" ] || [ -f "$base.export" ]; then standalone=no; fi
     rm -f "$log" "$usb" "$stop" "$base.$$.keep" "$base.$$.new"
-    if [ "$(cat "$base.lock" 2>/dev/null)" = "$$" ]; then rm -f "$base.lock"; fi
+    if [ "$(cat "$base.lock" 2>/dev/null)" = "$identity" ]; then rm -f "$base.lock"; fi
     case "$result" in
         done) notify "Сеанс завершён. Изменений: $changes" ;;
         busy) notify "Syncthing уже работает" ;;
@@ -113,10 +133,10 @@ cleanup() {
     esac
 }
 trap cleanup EXIT
-trap 'finish cancelled' TERM INT HUP
+
 
 check_stop() {
-    if [ -f "$base.export" ] || [ -f "$usb" ] || [ -f "$stop" ]; then finish cancelled; fi
+    if [ "$cancelled" = yes ] || [ -f "$base.export" ] || [ -f "$usb" ] || [ -f "$stop" ]; then finish cancelled; fi
 }
 
 check_stop
@@ -138,7 +158,7 @@ check_stop
 if pidof syncthing >/dev/null 2>&1; then restore=no; finish busy; fi
 report peer
 check_stop
-STNORESTART=1 STNOUPGRADE=1 "$home/syncthing" --home="$home" >"$log" 2>&1 &
+STMONITORED=yes STNORESTART=1 STNOUPGRADE=1 "$home/syncthing" --home="$home" >"$log" 2>&1 &
 daemon=$!
 start=$(date +%s)
 activity=$start

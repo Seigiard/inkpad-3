@@ -48,7 +48,7 @@ pub const Status = struct {
 pub var status: Status = .{};
 pub var available = false;
 var child: c_int = 0;
-var cancelling = false;
+var cancelling: c_int = 0;
 var override: ?Phase = null;
 
 pub fn resumeStorage() void {
@@ -77,13 +77,29 @@ fn read() Status {
     var phase: [24]u8 = undefined;
     if (iv.fscanf(file, "%d %23s %u", &result.pid, &phase, &result.count) != 3) return result;
     result.phase = std.meta.stringToEnum(Phase, std.mem.sliceTo(&phase, 0)) orelse .failed;
-    if (result.running() and (result.pid <= 1 or number(base ++ ".lock") != result.pid or iv.kill(result.pid, 0) != 0)) result.phase = .failed;
+    if (result.running() and (result.pid <= 1 or liveOwner() != result.pid)) result.phase = .failed;
     return result;
 }
 
 fn liveOwner() c_int {
-    const pid = number(base ++ ".lock");
-    return if (pid > 1 and iv.kill(pid, 0) == 0) pid else 0;
+    const file = iv.fopen(base ++ ".lock", "r") orelse return 0;
+    defer _ = iv.fclose(file);
+    var pid: c_int = 0;
+    var stamp: c_ulonglong = 0;
+    const count = iv.fscanf(file, "%d %llu", &pid, &stamp);
+    if (count < 1 or pid <= 1 or iv.kill(pid, 0) != 0) return 0;
+    if (count == 1) return pid;
+    var buf: [512]u8 = undefined;
+    const path = std.fmt.bufPrintZ(&buf, "/proc/{d}/stat", .{pid}) catch return pid;
+    const stat = iv.fopen(path, "r") orelse return pid;
+    defer _ = iv.fclose(stat);
+    if (iv.fgets(&buf, buf.len, stat) == null) return pid;
+    const line = std.mem.sliceTo(&buf, 0);
+    const end = std.mem.lastIndexOfScalar(u8, line, ')') orelse return pid;
+    var fields = std.mem.tokenizeScalar(u8, line[end + 1 ..], ' ');
+    for (0..19) |_| _ = fields.next() orelse return pid;
+    const birth = std.fmt.parseInt(u64, fields.next() orelse return pid, 10) catch return pid;
+    return if (stamp == birth) pid else 0;
 }
 
 pub fn observeNetwork(network: wifi.Display) void {
@@ -108,9 +124,9 @@ pub fn poll() void {
     if (child > 0 and next.pid != child and !next.running()) next = .{ .phase = .starting, .pid = child, .last = next.last };
     if (next.running()) {
         override = null;
-        if (cancelling) next.phase = .stopping;
+        if (cancelling == next.pid) next.phase = .stopping else cancelling = 0;
     } else {
-        cancelling = false;
+        cancelling = 0;
         if (override) |phase| next.phase = phase;
     }
     status = next;
@@ -125,7 +141,7 @@ fn signal(pid: c_int, suffix: [*:0]const u8) bool {
 }
 
 pub fn stop() void {
-    if (status.running() and status.pid > 1 and !cancelling) cancelling = signal(status.pid, "stop");
+    if (status.running() and status.pid > 1 and cancelling != status.pid and signal(status.pid, "stop")) cancelling = status.pid;
 }
 
 pub fn requestHandoff() void {
@@ -136,12 +152,12 @@ pub fn requestHandoff() void {
     if (owner > 1) _ = signal(owner, "usb");
     if (child > 1 and child != owner) _ = signal(child, "usb");
     if (child <= 1 and owner <= 1) return;
-    cancelling = true;
+    cancelling = if (owner > 1) owner else child;
 }
 
 // Only the final USB event or exit may wait. Background and hide can both precede it.
 pub fn finishHandoff() void {
-    if (!cancelling and child == 0 and liveOwner() == 0) return;
+    if (cancelling == 0 and child == 0 and liveOwner() == 0) return;
     for (0..60) |_| {
         poll();
         if (child == 0 and liveOwner() == 0) {
@@ -172,7 +188,11 @@ pub fn tap() void {
 
 pub fn start() void {
     poll();
-    if (!available or status.running() or child > 0) return;
+    if (!available) {
+        iv.Message(iv.ICON_WARNING, "Syncthing", "Syncthing не настроен", 2500);
+        return;
+    }
+    if (status.running() or child > 0) return;
     if (ink.usbConnected() > 0) {
         iv.Message(iv.ICON_WARNING, "Syncthing", "Отключите USB-кабель", 2500);
         return;
