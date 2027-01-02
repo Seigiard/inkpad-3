@@ -61,21 +61,25 @@ pub fn settings() void {
     show(&options, setting);
 }
 
-var desktops = [_]iv.imenuex{ item(0, "Рабочий стол PocketBook"), item(1, "До перезагрузки"), item(2, "Сделать основным"), .{} };
-
-fn desktopAction(id: c_int) callconv(.c) void {
-    switch (id) {
-        1 => if (!blocked()) dispatch(.{ .confirmed = .temporary }),
-        2 => confirm(.restore),
-        else => {},
-    }
+fn chooseDesktop() void {
+    if (blocked()) return;
+    iv.Dialog3(iv.ICON_QUESTION, "Рабочий стол PocketBook", "Открыть до перезагрузки или сделать основным?", "Отмена", "До перезагрузки", "Сделать основным", struct {
+        fn answer(id: c_int) callconv(.c) void {
+            const op: model.Power = switch (id) {
+                2 => .temporary,
+                3 => .restore,
+                else => return,
+            };
+            if (!blocked()) dispatch(.{ .confirmed = op });
+        }
+    }.answer);
 }
 
 fn setting(id: c_int) callconv(.c) void {
     switch (id) {
         1 => chooseReader(),
         2 => launchApp("/ebrmain/bin/settings.app"),
-        3 => if (home.persistent) show(&desktops, desktopAction) else iv.CloseApp(),
+        3 => if (home.persistent) chooseDesktop() else iv.CloseApp(),
         4 => if (home.available()) confirm(.trial),
         5 => dispatch(.open_panel),
         8 => if (home.canEnable()) confirm(.enable),
@@ -226,9 +230,8 @@ fn confirm(comptime op: model.Power) void {
     const prompt, const button = switch (op) {
         .shutdown => .{ "Выключить устройство?", "Выключить" },
         .reboot => .{ "Перезагрузить устройство?", "Перезагрузить" },
-        .temporary => unreachable,
+        .temporary, .restore => unreachable,
         .enable => .{ "Сделать Launcher основным и перезагрузить устройство?", "Перезагрузить" },
-        .restore => .{ "Сделать рабочий стол PocketBook основным? Вернуть Launcher можно через «Приложения → Launcher → Настройки».", "Сделать основным" },
         .trial => .{ "Перезагрузить устройство для пробного запуска Launcher?", "Попробовать" },
     };
     iv.Dialog(iv.ICON_QUESTION, "PocketBook", prompt, "Отмена", button, struct {

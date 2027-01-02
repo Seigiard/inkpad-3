@@ -33,3 +33,5 @@ for re-enabling Launcher.
 [0044](0044-enable-launcher.md) adds on-device return to Launcher.
 
 [0045](0045-home-exit-event.md) revises the timing of the handoff.
+
+[0046](0046-desktop-dialog.md) combines both choices in one native dialog.

@@ -159,13 +159,13 @@ The firmware startup setting controls only the reader. Turning it off
 keeps the minimal launcher as Home. Disable any earlier delayed-launch wrapper
 when making the launcher the home task.
 
-Under **Настройки → Рабочий стол PocketBook**, offer two explicit handoffs
-without a PC.
+Under **Настройки → Рабочий стол PocketBook**, offer both choices in one
+native dialog with **Отмена**. Each choice takes effect immediately.
 
 | Choice | Current session | Next cold boot |
 | --- | --- | --- |
 | **До перезагрузки** | Hand Home to the stock desktop and exit the minimal launcher. Sleep and wake keep the stock desktop. | Restore the minimal launcher and its saved reader preference. |
-| **Сделать основным** | Confirm the change. Disable the custom home override. Preserve the firmware startup setting. Hand Home to the stock desktop. | Keep stock Home until the user explicitly enables the minimal launcher again. |
+| **Сделать основным** | Disable the custom home override. Preserve the firmware startup setting. Hand Home to the stock desktop. | Keep stock Home until the user explicitly enables the minimal launcher again. |
 
 Cancel leaves the active desktop and boot choice unchanged. A failed handoff
 must leave one working desktop. Do not delete the launcher, reader settings,
